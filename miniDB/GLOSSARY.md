@@ -39,3 +39,33 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | SSE | A one-way news ticker from server to browser. | Server-Sent Events: HTTP response kept open, streaming `text/event-stream` messages. |
 | Recursive descent | Reading a sentence by calling one small function per grammar rule. | Top-down parser with one function per non-terminal. |
 | SIGKILL | Pulling the plug on a process. | Signal 9: the process is terminated immediately, no cleanup handlers run. |
+
+## Added in M1
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Fan-out | How many drawers a signpost card can point to. | Max children of an internal node (340 here). Higher fan-out = shorter tree. |
+| Separator key | The label on a signpost between two drawers. | Key in an internal node; child i holds keys in `[keys[i], keys[i+1])`. |
+| Copy up | When an entry card splits, the first line of the new card is also written on the signpost above. | Leaf split: right leaf's first key goes to the parent and stays in the leaf. |
+| Push up | When a signpost card splits, its middle label moves up and is removed from both halves. | Internal split: middle separator moves to the parent, kept in neither half. |
+| Underflow | A card that has become less than half full. | Node size below `ceil(max/2)` after a delete. |
+| Borrow (redistribute) | Take one line from a neighbour card that has spare. | Move one entry from a sibling and fix the parent separator. |
+| Merge (coalesce) | Glue two half-empty cards into one. | Combine siblings, remove the separator (pull it down for internal nodes), free a page. |
+| Root collapse | The top signpost has only one drawer left, so remove it. | Root with one child is replaced by that child; height - 1. |
+| Leaf chain | Each entry card says which card comes next. | `next_leaf` links for range scans. |
+| Header page | The card that says where the top of the catalog is. | Fixed page storing the root page id and size limits. |
+| Global depth | How many binary digits the directory board looks at. | `g`: directory has 2^g entries. |
+| Local depth | How many digits all tickets in one bin share. | `d` per bucket, `d <= g`; bucket is shared by 2^(g-d) entries. |
+| Directory doubling | Make the board twice as big so it can tell one more digit apart. | Copy entries `[0, 2^g)` to `[2^g, 2^(g+1))`, `g++`. |
+| Mixing hash / avalanche | Scramble the number so every digit depends on every digit. | splitmix64 finaliser: each input bit flips ~half the output bits. |
+| Zipfian distribution | A few items are very popular, most are rare. | P(rank i) proportional to 1/(i+1)^theta. |
+| Warm / cold run | Desk already has the boxes / desk empty at start. | Pool (and OS cache) pre-populated or not before timing. |
+| Page cache (OS) | The building's own shelf between the basement and our desk. | Kernel's in-memory cache of file pages. |
+| `fadvise` / `mincore` | Ask the building to clear its shelf / ask what is on it. | Kernel hint to drop cached file pages / query residency. |
+| cachegrind | A simulator that counts every cache miss. | Valgrind tool simulating L1/LL caches. |
+| perf | The CPU's own counters. | Linux tool reading hardware performance counters. |
+| Median, p50, p99 | The middle measurement; the value 99% of measurements are below. | Percentiles; robust to outliers, show tail latency. |
+| Torn page | A box half old, half new after a power cut. | Partial write of a page during a crash. |
+| Bulk loading | Build the catalog bottom-up from sorted cards, all full. | Construct a B+ tree from sorted data level by level. |
+| Invariant | A rule that must always be true. | Property checked after every operation (e.g. all leaves same depth). |
+| Brute-force model test | Check the fast version against a slow, obviously correct version. | Differential testing with a reference implementation. |

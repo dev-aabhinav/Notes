@@ -1,0 +1,314 @@
+# Walkthrough: `engine/src/b_plus_tree.cpp`
+
+Read first: `b_plus_tree_page.h.md` (node layout), `b_plus_tree.h.md` (API), `page_guard.h.md`.
+Full sequence diagrams: `miniDB/docs/ARCHITECTURE.md` section 4.2-4.4.
+
+**Analogy for the whole file.** The catalog is a tree of drawers. *Find* follows signposts down to one
+card. *Insert* writes a line on a card; if the card is full, it is cut into two cards and a new signpost
+is added to the drawer above (which may itself overflow and split, possibly all the way up, creating a
+new top drawer). *Remove* erases a line; if a card becomes less than half full it borrows a line from a
+neighbour card, or the two cards are glued into one and a signpost is removed above (which may cascade
+up, possibly removing the top drawer).
+
+Three rules hold after every operation (the test helper `TreeChecker` verifies all of them):
+1. Every leaf is at the same depth.
+2. Every node except the root is at least half full (`>= ceil(max/2)`).
+3. Keys are sorted inside nodes, every key in child i is in `[keys[i], keys[i+1])`, and the leaf chain
+   visits all leaves left to right.
+
+---
+
+## Constructor (line 13)
+**Create mode** (`header_page_id == kInvalidPageId`):
+```cpp
+if (leaf_max_size_ < 2 || leaf_max_size_ > kLeafCapacity ||
+    internal_max_size_ < 3 || internal_max_size_ > kInternalCapacity) throw std::invalid_argument(...);
+```
+- A leaf with max 1 cannot split into two non-empty halves; an internal node needs at least 3 children
+  to split into two nodes of >= 2 children (an internal node with 1 child is not a valid node).
+- Above the physical capacity the arrays would overflow the page: memory corruption.
+
+```cpp
+PageGuard header = NewPageGuard(bpm_, &header_page_id_);
+TreeHeaderPage* h = header.As<TreeHeaderPage>();
+h->root_page_id = kInvalidPageId; h->leaf_max_size = ...; h->internal_max_size = ...;
+header.MarkDirty();
+```
+An empty tree has a header but no root. `MarkDirty` is technically redundant (new pages are born dirty)
+but states intent.
+
+**Open mode:** read the stored limits from the header page, ignoring the arguments.
+
+## RootPageId / SetRootPageId / IsEmpty (lines 46-61)
+Every operation starts by reading the header page to find the root (1 extra page access per operation,
+almost always a hit). Root changes are rare (only when the tree grows or shrinks a level).
+
+## Find (line 64)
+```cpp
+page_id_t root = RootPageId();
+if (root == kInvalidPageId) return std::nullopt;
+PageGuard guard = FetchPageGuard(bpm_, root);
+while (GetNodeType(guard.Data()) == NodeType::kInternal) {
+    page_id_t child = guard.As<InternalNode>()->ChildFor(key);
+    guard = FetchPageGuard(bpm_, child);
+}
+return guard.As<LeafNode>()->Lookup(key);
+```
+- Each loop iteration: binary search in the node (`upper_bound` over up to 339 separators), fetch the
+  child, release the parent (move-assignment of the guard, after the child is pinned).
+- Cost: `1 + Height()` page accesses; at most 2 pins at a time. CPU: `Height x log2(340)` comparisons.
+- When the function returns, `guard`'s destructor unpins the leaf.
+
+## Insert (line 91)
+
+### 1. Empty tree
+Create a leaf with the single key, make it the root. Height 0 -> 1.
+
+### 2. Walk down, remembering the path
+```cpp
+std::vector<page_id_t> path;
+PageGuard guard = FetchPageGuard(bpm_, root);
+while (internal) { path.push_back(guard.PageId()); guard = FetchPageGuard(bpm_, ...ChildFor(key)); }
+```
+`path.back()` is always the parent of the current node. Only page **ids** are kept, not pins: we hold
+one or two pins at a time, so a tiny pool works (test `InsertsWorkWithATinyPoolAndLeakNoPins`, 4 frames).
+
+### 3. Duplicate check, then the easy case
+```cpp
+int pos = leaf->LowerBound(key);
+if (pos < n && leaf->keys[pos] == key) return false;   // unique keys
+if (n < leaf_max_size_) {
+    std::copy_backward(leaf->keys + pos, leaf->keys + n, leaf->keys + n + 1);
+    std::copy_backward(leaf->values + pos, leaf->values + n, leaf->values + n + 1);
+    leaf->keys[pos] = key; leaf->values[pos] = value; ++leaf->header.size;
+    guard.MarkDirty(); return true;
+}
+```
+**`std::copy_backward`** shifts `[pos, n)` one slot right, copying from the end backwards, so it never
+overwrites an element before it has been copied (overlapping ranges). Plain `std::copy` to the right
+would smear `keys[pos]` over everything. Worst case 255 moves: cheap, all in one page.
+
+### 4. Leaf split (copy up)
+```cpp
+page_id_t right_pid;
+PageGuard right_guard = NewPageGuard(bpm_, &right_pid);   // FIRST
+```
+**Allocate before modifying anything.** If the pool is full, `NewPageGuard` throws and the tree is
+untouched. Modify first and throw later, and the tree is left half-split (corrupt).
+
+```cpp
+std::vector<KeyType> tmp_keys(leaf->keys, leaf->keys + n);   // + same for values
+tmp_keys.insert(tmp_keys.begin() + pos, key);
+int total = n + 1;
+int left_count = (total + 1) / 2;   // left gets the bigger half
+```
+Build the n+1 sorted entries in a temporary vector (simplest correct approach; a real engine would
+avoid the allocation), then copy the first `left_count` back into the old leaf and the rest into the new
+right leaf.
+
+```cpp
+right->header.next_leaf = leaf->header.next_leaf;
+leaf->header.next_leaf = right_pid;
+```
+Splice the new leaf into the chain: left -> right -> old neighbour. **Swap these two lines** and
+`right` would point to itself: range scans would loop forever.
+
+```cpp
+KeyType separator = right->keys[0];
+```
+**COPY UP.** The right leaf's first key becomes the separator in the parent, *and stays in the leaf*,
+because leaves must hold every key (range scans read only leaves). Compare with internal splits (push up).
+
+Whiteboard (test `WhiteboardLeafSplitCopiesUp`, leaf_max = 4):
+```
+insert 10 20 30 40      [10 20 30 40]
+insert 50               temp [10 20 30 40 50]
+                        left [10 20 30]   right [40 50]   parent gets (40)
+                                (40)
+                        [10 20 30]  [40 50]
+```
+
+```cpp
+guard.MarkDirty(); right_guard.MarkDirty();
+guard.Release(); right_guard.Release();
+InsertIntoParent(path, left_pid, separator, right_pid);
+```
+Release both pins *before* going up: the parent work may need frames (another split, a new root).
+
+## InsertIntoParent (line 603)
+
+### No parent: new root (the only way the tree grows taller)
+```cpp
+if (path.empty()) {
+    root = new internal node; children[0] = left; children[1] = right; keys[1] = separator; size = 2;
+    SetRootPageId(root_pid); return;
+}
+```
+Trees grow **at the top**, which is exactly why every leaf stays at the same depth.
+
+### Parent has room
+```cpp
+int pos = node->ChildIndex(separator) + 1;
+shift children[pos..n) and keys[pos..n) right by one; children[pos] = right; keys[pos] = separator;
+```
+`left` is the child whose range contained `separator`, so `right` goes immediately after it.
+(`ChildIndex(separator)` finds `left`'s slot because the separator is >= left's lower bound.)
+
+### Parent full: internal split (push up)
+```cpp
+tmp_children / tmp_keys = node's arrays with (right, separator) inserted at pos
+int left_count = (total + 1) / 2;
+KeyType push_up = tmp_keys[left_count];
+sibling gets tmp_children[left_count..], keys tmp_keys[left_count+1..] (its keys[0] unused, set to 0)
+node keeps tmp_children[0..left_count)
+InsertIntoParent(path, parent_pid, push_up, new_pid);   // recursion: may ripple to the root
+```
+**PUSH UP.** The middle separator moves to the grandparent and is kept in *neither* half. Internal keys
+are only signposts; keeping it would leave a separator with no child to its right.
+
+Whiteboard (test `WhiteboardInternalSplitPushesUp`, leaf_max = 2, internal_max = 3), inserting 1..7:
+```
+after 6:          (3 | 5)
+           [1 2]  [3 4]  [5 6]
+insert 7: leaf [5 6] splits -> [5 6] [7], separator 7 goes up -> root would need 4 children
+root splits: tmp keys [_ 3 5 7], left_count = 2, push_up = 5
+                     (5)
+             (3)             (7)
+        [1 2]  [3 4]    [5 6]  [7]
+```
+
+Recursion depth = tree height (3 at 1M keys), so the recursion is not a stack risk.
+
+## Remove (line 199)
+
+### 1. Walk down recording (page id, child index)
+The child index is how we find the **siblings** later (children[index - 1] and children[index + 1]).
+
+### 2. Delete from the leaf
+Shift left with `std::copy` (left shifts are safe with forward copy). Not found: return `false`.
+Note: if the deleted key was the leaf's first key, the parent's separator is **not** updated. That is
+still correct: the separator only needs to be `<=` every key in the right child, and it still is.
+(`TreeChecker` checks `[low, high)` bounds, not equality.)
+
+### 3. Root leaf
+A root leaf may shrink to any size; at 0 the tree becomes empty (header root = invalid, page freed).
+
+### 4. Leaf underflow (size < ceil(max/2)): FixLeafUnderflow (line 312)
+Order of attempts: **borrow from left, borrow from right, merge**.
+
+**Borrow from left** (left has more than the minimum): move its *last* entry to the front of our leaf,
+then `p->keys[index] = leaf->keys[0]` (the separator must equal the new first key of our leaf).
+
+Test `WhiteboardLeafBorrowFromLeft` (leaf_max = internal_max = 3, min leaf = 2):
+```
+(30) [10 15 20] [30 40]  --remove 40-->  [30] underfull, left has 3 > 2: borrow 20
+(20) [10 15] [20 30]
+```
+**Borrow from right**: move its *first* entry to our end, then `p->keys[index + 1] = right->keys[0]`
+(the right leaf's first key changed).
+```
+(30) [10 20] [30 40 50]  --remove 10-->  [20] underfull, borrow 30 from the right
+(40) [20 30] [40 50]
+```
+Why prefer borrowing? It changes 3 pages and never cascades. Merging frees a page but can cascade upward.
+
+**Merge**: always pour the **right** node into the **left** one, so the left page survives and the right
+page is freed (one rule for both cases: if we have a left sibling, we are the right node; otherwise our
+right sibling is). Then `left->next_leaf = right->next_leaf`, remove the separator and child pointer
+from the parent (`RemoveFromInternal`), and `FreePage(right_pid)`.
+A merge always fits: we are below the minimum and the sibling is at the minimum, so together
+`< ceil(max/2) + ceil(max/2) <= max + 1`, i.e. at most `max`.
+```
+(30) [10 20] [30 40]  --remove 10-->  [20] underfull, right has only 2: MERGE -> [20 30 40]
+root now has 1 child -> ROOT COLLAPSE, height 2 -> 1
+```
+
+Note the leaf guard is released before re-fetching left and right: at most parent + 2 leaves are pinned
+(test `DeletesWorkWithATinyPoolAndLeakNoPins`, 4 frames including the header).
+
+### 5. Walking up after a merge (lines 262-299)
+The parent lost a child. Loop: if it is the root, collapse it if it has 1 child (**the only way the tree
+gets shorter**); else if it is still at least half full, stop; else fix it with *its* parent using
+`FixInternalUnderflow` and continue upward only if that merged.
+
+## FixInternalUnderflow (line 419)
+Same three options, but separators **rotate through the parent**, because internal keys are signposts:
+
+**Borrow from left = rotate right:**
+```
+parent separator comes DOWN as our new first key (keys[1]),
+left sibling's last key goes UP to replace it,
+left sibling's last child moves to become our children[0].
+```
+**Borrow from right = rotate left:** mirror image.
+
+**Merge = pull down** (the reverse of push up): the parent's separator comes down between the two
+nodes' keys, then all the right node's children and keys follow:
+```cpp
+left->keys[ln] = p->keys[remove_index];      // pulled down
+left->children[ln] = right->children[0];
+for (j = 1; j < rn; ++j) { left->keys[ln + j] = right->keys[j]; left->children[ln + j] = right->children[j]; }
+```
+**Forget to pull the separator down** and the merged node would have one fewer key than it needs for
+its children: every key in the old right node's first child would become unreachable.
+
+Test `WhiteboardInternalMergePullsSeparatorDown` (inserts 10..80, then remove 10):
+```
+                  (50)                                   (50 | 70)
+          (30)             (70)          -->    [20 30 40]  [50 60]  [70 80]
+    [10 20]  [30 40]  [50 60]  [70 80]
+```
+Test `WhiteboardInternalBorrowRotatesThroughParent` shows the borrow version (with 90, 100 added).
+
+## RemoveFromInternal (line 303)
+Removes `children[index]` and `keys[index]` (index >= 1) by shifting both arrays left.
+
+## Iterator (lines 532-581)
+```cpp
+void BPlusTreeIterator::SkipToValid() {
+    while (guard_.IsValid() && index_ >= guard_.As<LeafNode>()->Size()) {
+        page_id_t next = guard_.As<LeafNode>()->header.next_leaf;
+        if (next == kInvalidPageId) { guard_.Release(); return; }   // past the end
+        guard_ = FetchPageGuard(bpm_, next);                          // pin next, unpin current
+        index_ = 0;
+    }
+}
+```
+`Begin(lo)` can land past the last key of a leaf (lo larger than all its keys) and must hop to the next one (test
+`BeginFindsFirstKeyAtOrAfterLo`: `Begin(25)` over `[10 20] [30 40]` returns 30). It is a `while`
+rather than an `if` so the code stays correct even if it ever met an empty leaf; in a valid tree one hop
+is always enough.
+`Begin()` with no argument = `Begin(numeric_limits<KeyType>::min())`.
+
+## Height (line 584) and Stats (line 690)
+`Height` follows `children[0]` down; valid because all leaves are at the same depth.
+`Stats` is a breadth-first walk of every page: O(pages), only for tests and reports.
+
+## FreePage (line 192)
+`DeletePage` returns false only if the page is pinned. For the tree that would be a bug in the tree
+itself (we always release before freeing), so it throws `std::logic_error` instead of continuing
+with a corrupt structure.
+
+## Known limitations (honest list)
+| Limitation | Why acceptable now / when addressed |
+|---|---|
+| Not thread-safe | M3: latch crabbing |
+| No logging of changes | M2: every node change gets a WAL record |
+| Unique int64 keys only | M5/M6 add a RID value; duplicate secondary keys can be made unique as (key, rid) |
+| Temporary vectors in splits | simple and correct; an allocation per split is negligible vs page I/O |
+| Freed pages not reused on disk | DiskManager has no free list |
+
+## Tests
+- `b_plus_tree_search_test.cpp`: search on hand-built trees, cost model, no pin leaks, reopen.
+- `b_plus_tree_insert_test.cpp`: split shapes on a whiteboard, 20,000 random inserts with tiny nodes
+  (height >= 6) vs `std::map`, 100k keys in 3 orders, tiny pool, reopen, leaf fill.
+- `b_plus_tree_delete_test.cpp`: every borrow/merge/collapse shape, mixed workloads vs `std::map`,
+  delete-everything to empty, range queries, iterator pinning.
+
+## Interview angles
+- "Copy up vs push up?" Leaf split copies the separator (leaves keep all keys); internal split pushes it
+  up (signposts only).
+- "How does a B+ tree stay balanced?" It only grows by splitting the root and only shrinks by collapsing
+  the root, so all leaves move together; half-full minimum bounds the height at O(log_{170} n).
+- "Why borrow before merge?" Local, no cascade, no page freed. Postgres's B-tree actually never merges
+  non-empty pages (it only removes empty ones), trading space for simpler concurrency.
