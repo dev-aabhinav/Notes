@@ -130,3 +130,8 @@ page table, pin/unpin, replacer bookkeeping) twice per lookup, not of the hashin
   chains. Both grow incrementally.
 - "When does a hash index beat a B+ tree?" Equality lookups only (2 page reads vs height+1); it cannot do
   ranges or ordered scans. Postgres has hash indexes but B-trees are the default for this reason.
+
+## M2 note
+Logic unchanged. With 512 directory entries per page (was 1024), the directory spans more than one page
+from global depth 10 (was 11); `GrowsPastOneDirectoryPage` still covers the page-copy branch. The max
+depth is 18, and `UnsplittableBucketThrowsAtMaxDepth` now stops there.

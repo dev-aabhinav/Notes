@@ -155,3 +155,24 @@ Each uses a 1- or 2-frame pool so a leaked pin makes the next `NewPage` throw:
 "What is RAII and where did you use it?" The page guard: constructor takes ownership of a pin,
 destructor releases it, so pins cannot leak on early returns or exceptions; it is move-only so a pin
 has exactly one owner. Same idea as `std::lock_guard` for mutexes, which I will use in M3.
+
+## M2 changes: writes are declared and logged
+
+New members: `writing_` (BeginWrite was called), `txn_` (whose change), `snapshot_`
+(`std::unique_ptr<char[]>`, the page bytes at BeginWrite). The move constructor and move assignment now
+also move these three, and reset `other.writing_`, so exactly one guard owns the snapshot.
+
+New API:
+- `void BeginWrite(Transaction* txn)`: call before changing any byte. With a log manager it snapshots the
+  page; without one it simply means "this page will be dirty". Idempotent.
+- `void MarkDirty()`: kept for code that does not log (the hash table, M1 tests); **throws
+  `std::logic_error` under a log manager**, because such a change could not be logged.
+- `Release()` moved to `page_guard.cpp`: it diffs the page against the snapshot, appends one
+  `PAGE_WRITE`, stamps the page LSN, then unpins. See `engine/src/page_guard.cpp.md`.
+
+Why the destructor may now terminate the process: logging happens in `Release()`, which the destructor
+calls, and destructors are `noexcept`. If the log append fails, there is no safe way to continue (a change
+would exist in memory with no log record), so termination is the intended outcome.
+
+Tests: `WalTest.BeginWriteLogsExactlyTheChangedBytes`, `UnchangedPageProducesNoRecord`,
+`UnloggedWritesAreRefusedUnderWal`.

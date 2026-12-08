@@ -1,0 +1,69 @@
+# Walkthrough: `engine/src/log_manager.cpp` (M2)
+
+Read `log_manager.h.md` first.
+
+## Helpers (anonymous namespace, line 13)
+`WriteAll` / `ReadUpTo`: the same loop-until-done patterns as `DiskManager` (short writes and reads,
+`EINTR` retry). `ReadUpTo` returns fewer bytes at end of file instead of failing, because "the log ends
+here" is a normal answer during recovery.
+
+## Constructor (line 52)
+- `open(O_RDWR | O_CREAT, 0644)`, then `fstat` for the size.
+- **New or headerless file** (size < 16): write the 16-byte header (`"MDBWAL01"`, version 1), `ftruncate`
+  to exactly 16 bytes (a crash could have left a few garbage bytes), and **fsync** before anything else,
+  so a log file never exists without a valid header.
+- **Existing file:** check the magic bytes (refuse to treat some other file as a log), and assume the
+  whole file is log until recovery says otherwise.
+- `buffer_.reserve(kBufferSize)`: one allocation for the lifetime of the log manager; `clear()` later
+  keeps the capacity.
+
+## Destructor (line 94)
+`FlushAll()` inside try/catch (destructors must not throw). Losing these records on an I/O error is
+acceptable: any transaction that committed already forced its own records.
+
+## Append (line 107)
+```cpp
+if (buffer_.size() + kMaxLogRecordSize > kBufferSize) WriteBuffer();
+record.lsn = next_lsn_;
+if (txn) { record.txn_id = txn->id; record.prev_lsn = txn->prev_lsn; txn->prev_lsn = record.lsn; }
+SerializeLogRecord(record, &buffer_);
+next_lsn_ += record.size;
+... counters ...; if (append_observer_) append_observer_(*this, record);
+```
+- Make room *before* appending, so **a record never straddles** the buffer and the file. `ReadRecord`
+  relies on that: a record is entirely in one place.
+- The transaction chain is updated here, in one place, for every record type.
+
+## WriteBuffer (line 135) and Sync (line 145)
+`WriteBuffer`: one `pwrite` of the whole buffer at `written_end_`, advance `written_end_`, `clear()`.
+`Sync`: `fsync` (unless disabled for benchmarks), then `durable_end_ = written_end_` and notify the
+durable observer. The observer runs **after** fsync returns: the published value is never ahead of
+reality, which the power-loss test depends on.
+
+## FlushUntil (line 159)
+```cpp
+if (lsn < durable_end_) return;
+WriteBuffer();
+Sync();
+```
+Why `lsn < durable_end_` is enough: the buffer is always written whole, so a record that *starts* before
+the durable end also *ends* before it.
+
+## ReadRecord (line 179)
+1. Outside `[16, next_lsn)`: no record.
+2. `lsn >= written_end_`: decode straight from the buffer.
+3. Otherwise read the 40-byte header from the file, take its size (sanity-checked), read the whole record,
+   decode, and check that the LSN stored inside equals `lsn`. That last check catches a caller asking for
+   an offset that is not a record boundary but happens to look like one.
+
+Cost: two `pread`s and a copy per record. Recovery scans with it, which is why analysis and redo each
+cost about 2.5 ms per MB of log on the test VM (`bench/results/recovery_2026-12-08.md`). A sequential
+scanner reading large chunks would be faster: a known optimization.
+
+## TruncateTo (line 214)
+Validate the offset, `ftruncate` the file, reset all three positions to `end`, `Sync()` (so the
+shortened length is durable). After this, appends continue exactly where the valid log ended.
+
+## Tests (`wal_test.cpp`)
+`AppendAssignsGrowingLsnsAndChainsTransactions`, `ReadsFromBufferAndFromFile`,
+`FlushUntilSyncsOnlyWhenNeeded`, `ReopenedLogKeepsRecords`, `TruncateCutsTheTailAndAppendingContinues`.

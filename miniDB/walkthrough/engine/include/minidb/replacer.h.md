@@ -79,3 +79,6 @@ wipe the frame's access history (a deleted page's history must not influence the
 
 ## Tests
 Exercised by `lru_replacer_test.cpp`, `lru_k_replacer_test.cpp`, and through the buffer pool tests.
+
+## M2 note
+Unchanged. The buffer pool's default in `DatabaseOptions` is now LRU-2 (`ReplacementPolicy::kLRU2`).

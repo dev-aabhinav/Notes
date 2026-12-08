@@ -35,6 +35,10 @@ enum class NodeType : std::int32_t { kInvalid = 0, kLeaf = 1, kInternal = 2 };
 size must be exactly 4 bytes on every compiler. `kInvalid = 0` is deliberate: a freshly zeroed page
 (from `NewPage` or reading past EOF) reads as "invalid", never accidentally as a leaf.
 
+> **M2:** every node now starts with an 8-byte `PageHeader` (the page LSN) *before* the `NodeHeader`, so
+> the arrays start at byte 24 and capacities are 254 (leaf) and 339 (internal). The numbers below that
+> say 255 / 340 describe M1; see "M2 changes" at the end.
+
 ```cpp
 struct NodeHeader {
     NodeType type;
@@ -151,3 +155,21 @@ inline NodeType GetNodeType(const char* page_data) { return reinterpret_cast<con
 `BPlusTreeNodeTest.CapacitiesMatchTheMath` (255 / 340 / both exactly 4096 bytes),
 `LeafLowerBoundAndLookup` (before, equal, between, past the end), `InternalChildIndexBoundaries`
 (below all, equal goes right, above all).
+
+## M2 changes: the page LSN comes first
+
+```cpp
+struct LeafNode     { PageHeader page; NodeHeader header; KeyType keys[254]; ValueType values[254]; };   // 4088 B
+struct InternalNode { PageHeader page; NodeHeader header; KeyType keys[339]; page_id_t children[339]; }; // 4092 B data
+struct TreeHeaderPage { PageHeader page; page_id_t root_page_id; std::int32_t leaf_max_size; std::int32_t internal_max_size; };
+constexpr std::size_t kNodePrefixSize = kPageHeaderSize + sizeof(NodeHeader);   // 24
+```
+- Capacities are still *computed*: `(4096 - 24) / 16 = 254` and `(4096 - 24) / 12 = 339`.
+- **`sizeof(InternalNode)` is 4096, not 4092.** A struct's size is rounded up to a multiple of its
+  strictest member alignment (8, because of the `int64` keys) so that arrays of it stay aligned. The 4
+  padding bytes are invisible but real. The capacity test first expected 4092 and failed, which is how this
+  was noticed; the test now asserts 4096 with this explanation in a comment.
+- `GetNodeType` now reads at `page_data + kPageHeaderSize`.
+- New `static_assert(offsetof(LeafNode, header) == kPageHeaderSize)` (and for internal nodes).
+  **C++ feature: `offsetof(Struct, member)`**: the byte offset of a member, at compile time; valid for
+  standard-layout types. It pins the on-disk layout: if someone reorders members, the build fails.

@@ -28,3 +28,7 @@
 
 The whiteboard test is the one to reproduce in an interview: it shows both kinds of split and why a
 bucket with `d < g` can split without touching the directory size.
+
+## M2 change
+Max global depth is 18 (was 19) and a directory page holds 512 entries (was 1024); test comments updated.
+`GrowsPastOneDirectoryPage` still asserts depth > 10 and more than one directory page.

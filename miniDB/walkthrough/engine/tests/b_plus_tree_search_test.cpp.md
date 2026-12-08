@@ -35,3 +35,7 @@ faster than inserting keys one by one, and leaves come out 100% full).
 | `RandomQueriesMatchStdSet` | 5000 random keys in [-1M, 1M], leaf 7, fanout 5 (height >= 4), 20,000 random queries | matches `std::set`; negative keys included |
 
 Odd node sizes (7, 5) in the last test avoid accidentally passing only for "nice" round numbers.
+
+## M2 change
+`CapacitiesMatchTheMath` now expects 254 / 339 and `sizeof(LeafNode) == 4088`, `sizeof(InternalNode) ==
+4096` (4092 bytes of data plus 4 bytes of compiler padding; see `b_plus_tree_page.h.md`).

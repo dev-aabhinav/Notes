@@ -84,3 +84,16 @@ type. A stricter design would wrap each in a tiny struct).
 ## Interview angle
 "Why 4 KB pages?" Matches the OS page and SSD write unit, so one page read is one natural I/O; bigger
 pages give higher fan-out at the cost of read amplification for point lookups.
+
+## M2 additions
+
+```cpp
+using lsn_t = std::uint64_t;
+constexpr lsn_t kInvalidLsn = 0;
+using txn_id_t = std::uint64_t;
+constexpr txn_id_t kInvalidTxnId = 0;
+```
+- **LSN = byte offset of a log record in the log file.** 64-bit, unsigned (offsets are never negative).
+  0 is never a real record because the log file starts with a 16-byte header, so 0 can mean "no record":
+  the LSN of a page no logged change has touched, or "nothing to undo" at the end of a chain.
+- Transaction id 0 = "no transaction" (e.g. checkpoint records).

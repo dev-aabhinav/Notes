@@ -88,3 +88,24 @@ private:
 - `static` member function: does not use `this`; operates on the node passed in.
 - `FixLeafUnderflow`/`FixInternalUnderflow` return `true` if they **merged** (the parent lost a child and
   may itself underflow) and `false` if they **borrowed** (nothing changes above the parent).
+
+## M2 changes: transactions, logging, integrity check
+
+```cpp
+explicit BPlusTree(BufferPoolManager* bpm, page_id_t header_page_id = kInvalidPageId,
+                   int leaf_max_size = kLeafCapacity, int internal_max_size = kInternalCapacity,
+                   Transaction* txn = nullptr);
+bool Insert(KeyType key, ValueType value, Transaction* txn = nullptr);
+bool Remove(KeyType key, Transaction* txn = nullptr);
+std::string CheckIntegrity() const;
+```
+- `txn` may be null only when the buffer pool has no log manager (then nothing is logged: M1 behaviour,
+  which keeps every M1 test unchanged). With a log manager, a write without a transaction throws.
+- `CheckIntegrity()`: the invariant checker from `tests/tree_test_util.h`, rewritten without GoogleTest so
+  the crash tests, the `crash_test` tool and (M8) the dashboard's "Verify" button can use it. Returns ""
+  if valid, else the first violation.
+
+Private additions: `InsertImpl` / `RemoveImpl` (the M1 bodies), `LogOperationEnd(txn, op, key, value,
+undo_next)`, and a `Transaction*` parameter on `SetRootPageId`, `FixLeafUnderflow`,
+`FixInternalUnderflow` and `InsertIntoParent` (explicit parameter rather than hidden global state: you can
+see in every signature which functions modify pages).

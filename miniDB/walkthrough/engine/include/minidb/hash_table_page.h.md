@@ -84,3 +84,26 @@ drift apart. Beyond it, `Insert` throws `HashTableFullError`.
 ## Static asserts
 Sizes fit in a page; bucket capacity is exactly 255; directory page is exactly 4096 bytes; structs are
 standard-layout and trivially copyable (safe to view raw page bytes as them).
+
+## M2 changes
+
+Every hash page starts with `PageHeader page;` (8 bytes):
+
+| | M1 | M2 |
+|---|---|---|
+| Bucket | `local_depth, size, keys[255], values[255]` (4088 B) | `page_lsn, local_depth, size, keys[255], values[255]` (4096 B: the 8 spare bytes are used) |
+| Directory page | `buckets[1024]` | `page_lsn, buckets[512]` |
+| Meta page | `..., dir_pages[1020]` | `page_lsn, ..., dir_pages[1018]` |
+| Max global depth | 19 | 18 |
+
+**Why 512 and not 1022 directory entries per page?** `DoubleDirectory` copies whole directory pages
+(new page k + old_pages = copy of page k). That is correct only if every directory size 2^g that spans
+several pages is a multiple of the entries per page, i.e. entries per page must be a **power of two**.
+1022 is not; 512 is (half of each directory page is unused). A `static_assert` checks the power of two:
+`(x & (x - 1)) == 0` is true exactly for powers of two (a power of two has a single 1 bit).
+
+Max depth: 2^18 entries / 512 = 512 directory pages fit in the meta page's 1018 slots; 2^19 would need 1024.
+
+The hash table does **not** log its changes (it is not used by the SQL layer): it keeps calling
+`MarkDirty`, which throws if a log manager is attached. Making it crash-safe would follow the B+ tree's
+pattern (BeginWrite + an OP_END per operation).

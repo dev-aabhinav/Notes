@@ -193,3 +193,14 @@ return ::posix_fadvise(fd_, 0, 0, POSIX_FADV_DONTNEED) == 0;
 - "What happens if the machine crashes in the middle of WritePage?" Torn page; need checksums plus WAL
   full-page images or a doublewrite buffer.
 - "Why not fsync on every write?" Too slow; durability comes from the log, not from every data write.
+
+## M2 change: EnsurePage
+
+```cpp
+void DiskManager::EnsurePage(page_id_t page_id) {
+    if (page_id < 0) throw std::out_of_range(...);
+    if (page_id >= num_pages_) num_pages_ = page_id + 1;
+}
+```
+Used by recovery's redo and undo before fetching a page named in the log. It also keeps future
+`AllocatePage` calls from handing out an id the log already uses.

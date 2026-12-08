@@ -55,3 +55,11 @@ add_executable(tree_shape tools/tree_shape.cpp)
 ```
 A small diagnostic tool (tree height, leaf count, fill factor after N inserts). Built only when
 benchmarks/tools are enabled.
+
+## M2 changes
+- Library gains `log_record.cpp`, `log_manager.cpp`, `page_guard.cpp`, `transaction_manager.cpp`,
+  `recovery_manager.cpp`, `database.cpp`.
+- Tests gain `wal_test.cpp`, `recovery_test.cpp`, `crash_recovery_test.cpp` (127 tests in total).
+- New tool `crash_test` (`tools/crash_test.cpp`) with `target_include_directories(crash_test PRIVATE tests)`
+  so it can include `crash_workload.h`, the loop shared with the unit test. `PRIVATE`: only this tool sees
+  the tests folder.

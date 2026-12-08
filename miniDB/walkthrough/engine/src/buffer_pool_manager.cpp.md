@@ -173,3 +173,28 @@ After M3, a concurrent writer could be changing those bytes mid-write, so flushi
   its control. (Pavlo et al., "Are You Sure You Want to Use MMAP in Your DBMS?", CIDR 2022.)
 - "What happens if every frame is pinned?" We throw `BufferPoolFullError`; a multi-threaded engine could
   wait for an unpin instead.
+
+## M2 changes: `WriteBack` (line 54) enforces the WAL rule
+
+```cpp
+void BufferPoolManager::WriteBack(const Page& page) {
+    if (log_manager_ != nullptr) {
+        lsn_t page_lsn = GetPageLsn(page.data_);
+        if (page_lsn != kInvalidLsn && page_lsn >= log_manager_->DurableEnd()) ++wal_forced_flushes_;
+        log_manager_->FlushUntil(page_lsn);
+    }
+    disk_manager_->WritePage(page.page_id_, page.data_);
+}
+```
+All three write paths now go through it: eviction of a dirty victim (`GetFreeFrame`), `FlushPage`, and
+`FlushAllPages`. (The note in the GetFreeFrame section above, "M2 adds the WAL rule here", is now done.)
+
+**What breaks without it** (verified by mutation testing): a dirty page with an uncommitted change can
+reach the data file while its log record is still only in memory. Kill the process: the change is on
+disk, no record describes it, recovery cannot undo it. The power-loss crash test and five deterministic
+scenarios fail when this line is removed.
+
+A page with `page_lsn == 0` (never logged, e.g. a hash table page or an M1-style test) flushes nothing.
+
+Test: `WalTest.EvictingADirtyPageForcesTheLogFirst` (1-frame pool; evicting the dirty page moves
+`DurableEnd` past its LSN and counts one forced flush).

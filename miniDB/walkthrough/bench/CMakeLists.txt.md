@@ -20,3 +20,6 @@ build can be 2-20x slower, and those numbers would be wrong to report. Every rep
 
 What each benchmark measures is covered in the M1 walkthroughs of the benchmark sources and in
 `bench/README.md`.
+
+## M2 change
+`bench_recovery` added to the `foreach` list.

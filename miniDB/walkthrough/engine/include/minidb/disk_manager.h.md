@@ -88,3 +88,10 @@ private:
 
 "**Not thread-safe (except that pread/pwrite themselves are safe)**": the counters and `num_pages_` are
 plain integers; two threads incrementing them at once is a data race. M3 fixes this (atomics or a mutex).
+
+## M2 change: `EnsurePage(page_id)`
+
+Recovery may meet a log record for a page that was allocated (`AllocatePage` only bumps a counter) but
+never written before the crash, so the page lies beyond the end of the file and `CheckPageId` would
+reject it. `EnsurePage` raises `num_pages_` to include it; reading it returns zeros until it is written.
+This answers the "edge case to remember for M2" noted in `disk_manager.cpp.md`.

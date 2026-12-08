@@ -69,3 +69,36 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Bulk loading | Build the catalog bottom-up from sorted cards, all full. | Construct a B+ tree from sorted data level by level. |
 | Invariant | A rule that must always be true. | Property checked after every operation (e.g. all leaves same depth). |
 | Brute-force model test | Check the fast version against a slow, obviously correct version. | Differential testing with a reference implementation. |
+
+## Added in M2
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Write-ahead log (WAL) | Write in the register before touching the box. | Log records reach stable storage before the data pages they describe. |
+| WAL rule | A box may go back to the basement only after its register lines are in ink. | Before writing a dirty page, flush the log up to the page's LSN. |
+| Page LSN | The sticker on the lid: "contains changes up to line N". | LSN of the newest log record applied to the page, stored in its first 8 bytes. |
+| Durable | Survives a power cut. | fsynced to the storage device. |
+| Commit point | The moment the job officially happened. | The fsync that makes the COMMIT record durable. |
+| Steal / no-steal | May a box with unfinished work go back to the basement? | Steal: dirty pages of uncommitted transactions may be written to disk. |
+| Force / no-force | Must every box be shelved before saying "done"? | Force: all of a transaction's pages written at commit. miniDB is steal + no-force. |
+| Redo | Re-do the work the register says was done. | Re-apply logged changes (after-images) to pages that lack them. |
+| Undo | Erase unfinished work. | Reverse the changes of transactions that did not commit. |
+| Repeat history | Rebuild the exact moment of the fire first, then erase. | ARIES redo re-applies losers' changes too, then undo rolls them back. |
+| Loser / winner | A job that never finished / one that did. | Transaction without / with a COMMIT (or completed ABORT) in the log at crash time. |
+| Analysis pass | Read the register to see what was going on. | Find the log end, running transactions and where to start. |
+| Physical logging | "Bytes 24-40 of page 7 changed from X to Y." | Log records describing byte changes. |
+| Logical logging | "Inserted key 42." | Log records describing operations. |
+| Physiological logging | "On page 7, insert key 42 at slot 3." | Physical to a page, logical within it (what real engines do). |
+| CLR (compensation log record) | An "erased" note in the register that is itself never erased. | Redo-only record describing an undo step; undo_next skips what it undid. |
+| undo_next | "Continue erasing from line N." | In a CLR or OP_END, the next record of the transaction to undo. |
+| Nested top action | A multi-step chore that is kept as a whole once finished, even if the job is later cancelled. | A sub-operation (like a page split) whose effects are not undone page by page once complete. |
+| Checkpoint | A note: "all boxes shelved up to here". | Log record after flushing dirty pages; recovery starts from it. |
+| Sharp vs fuzzy checkpoint | Shelve everything first / just write down which boxes are still out. | Flush all dirty pages vs record the dirty page table. |
+| Master record | A card on the door saying where the last checkpoint note is. | Small file with the last checkpoint LSN, replaced atomically. |
+| Torn write / torn tail | A line cut off mid-word by the fire. | A partially written record (or page) after a crash. |
+| CRC / checksum | A number computed from a line's letters to detect smudges. | Cyclic redundancy check detecting accidental corruption. |
+| Idempotent | Doing it twice is the same as doing it once. | Re-running an operation does not change the result further. |
+| Group commit | Wait a moment so several jobs share one trip to dry the ink. | Batch several commits' log flushes into one fsync. |
+| SIGKILL / `kill -9` | Pulling the plug on one process. | Uncatchable signal: the process dies immediately, no cleanup. |
+| Mutation testing | Break the code on purpose and check the tests notice. | Inject faults to measure whether tests detect them. |
+

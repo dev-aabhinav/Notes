@@ -17,11 +17,24 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
    7. `engine/tools/tree_shape.cpp.md`, then `bench/` (start with `bench_util.h.md`)
    8. Build and CI: `CMakeLists.txt.md`, `engine/CMakeLists.txt.md`, `bench/CMakeLists.txt.md`,
       `.github/workflows/ci.yml.md`, `.gitignore.md`
-6. Later milestone summaries `milestones/M2-summary.md` ... `M11-summary.md`.
-7. `INTERVIEW_PREP.md` (completed in M11).
+6. `milestones/M2-summary.md`, then the M2 walkthroughs in this order:
+   1. `engine/include/minidb/page_header.h.md`, `crc32.h.md`
+   2. `log_record.h.md` + `engine/src/log_record.cpp.md`, `log_manager.h.md` + `.cpp.md`
+   3. `engine/src/page_guard.cpp.md` and the "M2 changes" sections of `page_guard.h.md`,
+      `buffer_pool_manager.h.md` / `.cpp.md`, `disk_manager.h.md`
+   4. "M2 changes" in `b_plus_tree.h.md`, `engine/src/b_plus_tree.cpp.md`, `b_plus_tree_page.h.md`,
+      `hash_table_page.h.md`
+   5. `transaction.h.md`, `transaction_manager.h.md` + `.cpp.md`
+   6. `recovery_manager.h.md` + `engine/src/recovery_manager.cpp.md` (the core of M2)
+   7. `database.h.md` + `.cpp.md`
+   8. tests: `wal_test.cpp.md`, `crash_workload.h.md`, `recovery_test.cpp.md`, `crash_recovery_test.cpp.md`;
+      then `engine/tools/crash_test.cpp.md`, `bench/bench_recovery.cpp.md`
+7. Later milestone summaries `milestones/M3-summary.md` ... `M11-summary.md`.
+8. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
 |---|---|---|
 | M0 Repo setup and decisions | [M0-summary.md](milestones/M0-summary.md) | no |
 | M1 Understand the existing engine | [M1-summary.md](milestones/M1-summary.md) | no |
+| M2 Write-ahead log and crash recovery | [M2-summary.md](milestones/M2-summary.md) | no |

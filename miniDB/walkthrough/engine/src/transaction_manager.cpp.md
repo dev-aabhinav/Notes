@@ -1,0 +1,43 @@
+# Walkthrough: `engine/src/transaction_manager.cpp` (M2)
+
+## Begin (line 10)
+Create the transaction, store it, append `BEGIN`. Not forced: if the process dies right after, nothing
+of this transaction can be on disk without later records anyway.
+
+## Commit (line 22)
+```cpp
+lsn_t lsn = log_->Append(COMMIT, txn);
+log_->FlushUntil(lsn);           // THE commit point
+txn->state = kCommitted;
+active_.erase(txn->id);          // destroys *txn
+```
+- **Commit = "the COMMIT record is durable".** The data pages can stay dirty in memory for a long time
+  (**no-force**): if the machine crashes, redo rebuilds them from the log.
+- Remove the `FlushUntil` and commits return before they are durable. The power-loss crash test and five
+  deterministic tests catch exactly this (verified by mutation testing, ADR 0020).
+- Cost: one fsync per commit, typically the slowest step of a transaction. M3/M9 can add group commit.
+
+## Abort (line 37)
+```cpp
+lsn_t next = txn->prev_lsn;
+while (next != kInvalidLsn) {
+    record = log_->ReadRecord(next);           // must exist: throw otherwise
+    next = UndoRecord(*record, txn, bpm_, log_);
+}
+FinishRollback(txn);
+```
+Walks the chain newest -> oldest. `UndoRecord` (in `recovery_manager.cpp`) returns where to continue, so
+it can jump over whole finished operations (`OP_END.undo_next`) and over compensations.
+Runtime rollback and recovery's undo share this single function: one implementation to get right.
+
+## FinishRollback (line 51)
+Append `ABORT` (not forced: if it is lost, recovery sees an unfinished rollback and completes it, which
+the CLRs make cheap), mark aborted, erase (destroys the object).
+
+## ActiveTransactions (line 63) / Adopt (line 72)
+`ActiveTransactions` feeds the checkpoint record. `Adopt` rebuilds a loser during recovery with its last
+LSN and bumps `next_txn_id_` past it.
+
+## Tests
+`RecoveryTest.RuntimeAbortRestoresTreeExactly` (abort after 150 removes with merges and 200 inserts with
+splits restores the exact tree), plus every crash test that includes aborts (20% of the random workload).

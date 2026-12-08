@@ -65,5 +65,24 @@ appears (the file listed here) and only referred to afterwards.
 | forwarding references (`Fn&&` in templates) | accept any callable | `bench/bench_util.h.md` |
 | `std::optional::emplace` | construct the value later | `bench/hash_growth.cpp.md` |
 
+## Added in M2
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| `std::memcpy` to read typed values from bytes | the defined way around strict aliasing and misalignment | `engine/include/minidb/page_header.h.md` |
+| `constexpr` functions, `inline constexpr` variables, `std::array` | values computed at compile time, shared by all .cpp files | `crc32.h.md` |
+| `offsetof` | byte offset of a member, at compile time | `b_plus_tree_page.h.md` (M2 section) |
+| struct tail padding | `sizeof` rounds up to the strictest alignment | `b_plus_tree_page.h.md` (M2 section) |
+| power-of-two test `(x & (x - 1)) == 0` | single set bit | `hash_table_page.h.md` (M2 section) |
+| `std::function` | holds any callable with a given signature | `log_manager.h.md` |
+| `static constexpr` data members | class-level compile-time constants | `log_manager.h.md` |
+| `std::unique_ptr<T[]>`, `std::make_unique<T[]>(n)` | owning pointer to an array (calls `delete[]`) | `engine/src/page_guard.cpp.md` |
+| `std::priority_queue` | max-heap; `top()` is the largest | `engine/src/recovery_manager.cpp.md` |
+| try / catch / rethrow to restore state | reset a flag even when an exception passes | `recovery_manager.cpp.md` |
+| member destruction order | reverse of declaration; matters for dependencies | `database.h.md` |
+| `fork`, `_exit`, `kill`, `waitpid` (POSIX) | real crashes in tests | `engine/tests/crash_workload.h.md` |
+| `mmap(MAP_SHARED)` + `std::atomic` across processes | memory both parent and child see | `crash_workload.h.md` |
+| placement new | construct an object in memory you already own | `crash_workload.h.md` |
+
 Coming in later milestones: `std::mutex`, `std::shared_mutex`, `std::lock_guard`/`unique_lock`,
 `std::atomic`, `std::condition_variable` (M3); `std::variant` and visitors for the SQL AST (M6).

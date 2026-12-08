@@ -115,3 +115,14 @@ private:
   destructor in `Replacer`, this is the safe way to hold "some replacer, decided at runtime".
 
 "**Not thread-safe**": every member above would race under concurrent calls. M3 adds a mutex.
+
+## M2 changes: the WAL rule
+
+- Constructor gains `LogManager* log_manager = nullptr`. `nullptr` = M1 behaviour (no logging), still used
+  by the index tests and the hash table.
+- `GetLogManager()`, `GetDiskManager()`: used by `PageGuard` (to log) and by recovery's undo (to make sure
+  a page id exists).
+- `WalForcedFlushes()`: how often writing a dirty page had to force the log first. A dashboard metric.
+- Private `WriteBack(const Page&)`: the **only** place dirty pages are written; it enforces the WAL rule.
+- The state diagram above is unchanged; what changed is *what happens before a dirty page's bytes reach
+  the disk*.

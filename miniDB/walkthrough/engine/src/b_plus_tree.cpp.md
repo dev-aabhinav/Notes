@@ -312,3 +312,44 @@ with a corrupt structure.
   the root, so all leaves move together; half-full minimum bounds the height at O(log_{170} n).
 - "Why borrow before merge?" Local, no cascade, no page freed. Postgres's B-tree actually never merges
   non-empty pages (it only removes empty ones), trading space for simpler concurrency.
+
+## M2 changes: every write is declared, every operation is closed
+
+### Insert / Remove wrappers (lines 108 and 231)
+```cpp
+bool BPlusTree::Insert(KeyType key, ValueType value, Transaction* txn) {
+    lsn_t before = txn ? txn->prev_lsn : kInvalidLsn;   // where the log was before this operation
+    if (!InsertImpl(key, value, txn)) return false;     // duplicate: nothing changed, nothing logged
+    LogOperationEnd(txn, OpKind::kInsert, key, value, before);
+    return true;
+}
+```
+`Remove` is the same, and `RemoveImpl` reports the removed **value**, which the OP_END stores so that
+rollback can put the exact pair back.
+
+### LogOperationEnd (line 91)
+Appends `OP_END{op, header_page_id_, key, value, undo_next = before}` unless there is no log manager, no
+transaction, or the transaction is compensating (an inverse operation run by rollback must not get an
+OP_END of its own; see `transaction.h.md`).
+
+### BeginWrite instead of MarkDirty
+Every `MarkDirty()` from M1 is gone. Each page that is about to change gets `guard.BeginWrite(txn)`
+**before** its first modified byte: the header page (constructor, `SetRootPageId`), the leaf (after the
+duplicate check), new pages (right leaf, new internal sibling, new root) right after `NewPageGuard`, the
+parent in `InsertIntoParent`, and in `FixLeafUnderflow`/`FixInternalUnderflow` the parent, the node and
+each sibling that might lend. A sibling that turns out not to lend produces no record (no bytes changed).
+
+Two small reorderings: in the empty-tree insert and the new-root case, the new page's guard is released
+(logging it) **before** `SetRootPageId`, so the log shows the node's content before the header points to it.
+
+### CheckIntegrity (line 840) and IntegrityWalk (line 770)
+Same rules as `TreeChecker` (same leaf depth, sizes within limits, keys sorted and within the parent's
+`[low, high)` bounds, intact leaf chain), returning a message instead of failing a test. The walk copies a
+node's children and keys and releases the page before recursing, so it works with tiny pools. Bounds use
+`has_low/has_high` flags instead of `INT64_MIN/MAX` sentinels, so a real key equal to `INT64_MAX` is still
+checked correctly.
+
+### What this means for recovery (ADR 0017)
+- A finished `Insert` = some `PAGE_WRITE`s + one `OP_END`: undone **logically** (Remove the key).
+- An interrupted `Insert` (crash or exception mid-split) = some `PAGE_WRITE`s, no `OP_END`: undone
+  **physically** from before-images. Tested by `CrashInTheMiddleOfASplitIsUndonePhysically`.
