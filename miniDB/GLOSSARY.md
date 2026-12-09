@@ -225,3 +225,20 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Try-lock | Try the door; if locked, do something else. | Acquire a lock only if free, never wait; cannot take part in a deadlock. |
 | Seed data (deterministic) | The same opening stock in every branch. | Data generated from a fixed random seed, identical on every run. |
 | X-Forwarded-For | The trail of couriers' stamps on a parcel. | Header listing client and proxy addresses; only the entries added by trusted proxies can be believed. |
+
+## Added in M8
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Single-page app (SPA) | One room whose walls change, instead of walking to a new room. | One HTML page; JavaScript redraws parts of it; no page reloads. |
+| Component | A reusable piece of the room's furniture. | A function that returns part of the UI from its inputs (props) and state. |
+| Hook | A clerk's standard procedure a component can call. | React functions (`useState`, `useEffect`...) that give components state and side effects. |
+| Bundle / code splitting | Packing the furniture into boxes; delivering some boxes only when a room is first opened. | The build combines modules into files; lazy parts are separate files loaded on demand. |
+| Load test | A timed drill. | Running a workload at full speed to measure throughput and latency. |
+| Throughput | How many requests per second. | Operations completed per unit time. |
+| Latency percentile (p50, p99) | The typical wait, and the wait only 1 in 100 exceed. | The value below which 50% / 99% of measured latencies fall. |
+| Tail latency | The slowest few requests. | High percentiles (p99, max): what an unlucky user sees. |
+| End-to-end test | A dress rehearsal with the real building. | Tests driving the real UI against the real server, like a user. |
+| Unit test | Checking one tool on the workbench. | Tests of one function or module in isolation. |
+| Colour-blind safe palette | Colours still distinguishable for people with colour vision deficiency. | Pairs keep a minimum perceptual distance under simulated deuteranopia / protanopia / tritanopia. |
+| Unframed request body | A parcel with no size written on it. | An HTTP request without Content-Length or chunked encoding; by HTTP/1.1 it has no body. |

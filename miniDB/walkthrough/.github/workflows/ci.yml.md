@@ -56,3 +56,9 @@ flowchart LR
 ## Why CI never produces benchmark numbers
 GitHub's runners are shared machines whose speed varies run to run. Benchmark numbers come only from
 runs we do by hand, saved with machine specs (honesty rule).
+
+## M8 changes: the `web` job
+Node 22 with npm's cache keyed on `web/package-lock.json`; builds only `minidb_server` and `minidb_crashlab`
+(Release, `-Werror`, no tests or benchmarks) because the end-to-end tests need them; then `npm ci` (exact lockfile
+install), type-check, unit tests, production build, and Playwright with Chromium (`--with-deps` installs the
+browser's system libraries on the runner).

@@ -94,3 +94,22 @@ data: {"batch":{"seq":...,"missed":...,"events":[...]},"metrics":{...}}
 - A client that disconnects mid-query: the query still finishes (it holds locks; aborting mid-statement is
   not supported); the response is discarded.
 - Server stopping: `stopping_` ends streams at their next tick, so `Stop()` does not wait for clients.
+
+## M8 changes
+- `VisibleIndex` (line 138): factored out of the tree handler so both tree endpoints apply the same visibility rule.
+- **`GET /api/tree/path` (line 554).** `key` is 1..n comma-separated values for the index's first columns. Each
+  value is parsed for its column's type: integers must be plain digits with an optional minus (at most 18 digits,
+  so `std::stoll` cannot overflow); strings must fit the column's length. Then `codec.LowerBound(values)` (the
+  smallest key with that prefix) is searched with `SearchPath`, and `found` says whether the key at the leaf
+  position starts with those values. Bad input is 400 with a message naming the column.
+- **`POST /api/loadtest` (line 621)**: token (so the rate limit applies), workload check (400), `Start` (409
+  with the reason), 202 with the run number. **`GET /api/loadtest` (line 645)**: the status, with the series as
+  compact arrays `[t_ms, ops_per_s, p50_us, p99_us, reads, writes]`.
+- **Body-less POSTs (session, load test, crash lab)** are registered with a third parameter, `const
+  httplib::ContentReader&`. httplib then calls the handler *before* reading a body. Without it, a POST with no
+  `Content-Length` header (plain `curl -X POST`, as in the README) made httplib read "until the connection
+  closes", which only ended at the 10 s read timeout: every such request took 10.0 s (measured with curl's timer;
+  0.4 ms with the fix). HTTP/1.1 defines such a request as having no body; browsers always send
+  `Content-Length: 0`, which is why the dashboard never saw it. Found when a captured "already running" 409
+  came back as "cooling down": the first POST had taken 10 s, so the run was over. The latest httplib (v0.70)
+  reads such requests the same way, so upgrading would not have fixed it.

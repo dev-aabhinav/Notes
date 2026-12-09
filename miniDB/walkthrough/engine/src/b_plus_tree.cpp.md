@@ -487,3 +487,10 @@ Eight `Publish` calls: leaf split (`a` = left page, `b` = new right page), new r
 root collapse, and four merges (merge with the right or left sibling, leaf or internal; `a` = the
 page that remains, `b` = the page removed). Nothing else changed. The events are what the dashboard's
 tree view animates.
+
+## M8 changes: `SearchPath` (line 879)
+The same descent as `FindLeaf` (read crabbing), remembering each page id. `guard = FetchPageRead(child)` latches
+the child *before* the assignment releases the parent's latch (the old guard is destroyed after the new one is
+constructed), so no writer can change the route between two levels. An empty tree gives an empty path.
+Test: `BPlusTreeSearchTest.SearchPathGoesFromRootToTheKeysLeaf` (20,000 keys: path length = height, starts
+at the root, ends at the leaf holding the key; a key beyond the largest ends after the last key of the last leaf).

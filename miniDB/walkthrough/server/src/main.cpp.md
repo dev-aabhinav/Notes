@@ -49,3 +49,6 @@ directory, so it works however the server is started.
 - **`pthread_sigmask` + `sigwait`**: block signals for the calling thread (and threads it creates later); wait
   for one synchronously.
 - **`std::getenv`**: read an environment variable (`nullptr` if unset).
+
+## M8 changes
+A `LoadTest` is created next to the crash lab and passed to the API; shutdown waits for a running load test too.

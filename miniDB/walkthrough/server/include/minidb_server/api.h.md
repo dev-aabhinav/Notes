@@ -21,3 +21,9 @@ announces notable events four times a second to everyone listening (SSE).
   faster and cannot accidentally depend on httplib. `std::unique_ptr<httplib::Server> http_` works with an
   incomplete type as long as the destructor is defined in the `.cpp`, where the type is complete; that is why
   `~ApiServer()` is declared here and defined in `api.cpp`.
+
+## M8 changes
+- New endpoints in the list: `GET /api/tree/path`, `POST /api/loadtest`, `GET /api/loadtest`.
+- The constructor takes a `LoadTest*` (may be null: then the endpoints answer 503).
+- `VisibleIndex(req, name)`: the index lookup shared by `/api/tree` and `/api/tree/path` (own index first, then
+  shared; never another visitor's, never the load test's).

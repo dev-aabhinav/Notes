@@ -138,3 +138,7 @@ conversion beats a user-defined conversion); `Find(std::string(...))` picks the 
 merges, new roots and root collapses become `split`, `merge`, `new_root`, `root_collapse` events
 (`b_plus_tree.cpp` lines 378-796). They are published while page latches are held; that is allowed
 because publishing only takes the event log's leaf mutex.
+
+## M8 changes
+`SearchPath(key)` returns `SearchPathResult { pages, leaf_index }`: the pages a lookup visits, root first, and
+the key's position in the leaf. For the dashboard's search animation (`GET /api/tree/path`).

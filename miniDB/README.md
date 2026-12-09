@@ -55,8 +55,14 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
     `crashlab_worker.cpp.md`, `api.h.md` + `.cpp.md`, `main.cpp.md`; then the tests `events_test.cpp.md`,
     `sql_policy_test.cpp.md`, `server/tests/server_test.cpp.md`, and `bench/server_startup.sh.md`,
     `bench/crashlab_runs.sh.md`
-12. Later milestone summaries `milestones/M8-summary.md` ... `M11-summary.md`.
-13. `INTERVIEW_PREP.md` (completed in M11).
+12. `milestones/M8-summary.md`, then `WEB_FEATURES.md`, then: `server/include/minidb_server/load_test.h.md` +
+    `.cpp.md`, the M8 sections of `b_plus_tree.*.md`, `api.*.md`, `server_test.cpp.md`; then the dashboard in this
+    order: `web/package.json.md`, `tsconfig.json.md`, `vite.config.ts.md`, `index.html.md`, `src/main.tsx.md`,
+    `src/lib/api.ts.md`, `src/lib/live.ts.md`, `src/App.tsx.md`, `src/components/*.md`, `src/lib/treeLayout.ts.md`,
+    `src/tabs/*.md`, `src/styles.css.md`, the unit tests, `playwright.config.ts.md`, `e2e/dashboard.spec.ts.md`;
+    then `bench/loadtest.sh.md` and the M8 section of `.github/workflows/ci.yml.md`
+13. Later milestone summaries `milestones/M9-summary.md` ... `M11-summary.md`.
+14. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -69,3 +75,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M5 Tables, catalog, indexes | [M5-summary.md](milestones/M5-summary.md) | no |
 | M6 SQL | [M6-summary.md](milestones/M6-summary.md) | no |
 | M7 HTTP API and live events | [M7-summary.md](milestones/M7-summary.md) | no |
+| M8 Web dashboard | [M8-summary.md](milestones/M8-summary.md) | no |

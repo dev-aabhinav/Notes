@@ -33,3 +33,12 @@ exercises routing, headers, JSON and the engine together, not mocks.
 ## C++ features used here
 - A lambda that returns `false` to stop a streaming download (`c.Get(path, [&](const char*, size_t) {...})`).
 - `std::atomic<bool>` flags shared between the test thread and the viewer thread.
+
+## M8 changes
+| Test | What it proves |
+|---|---|
+| `TreeSearchPath` | path starts at the root (compared with `/api/tree`'s first node), `found` true/false, composite-key prefixes (`pune` and `pune, 30`), 400 for a non-integer, too many values or an empty key, 404 for an unknown index |
+| `LoadTestRunsMeasuresAndCoolsDown` | 400 bad workload, 401 without a token, 202 then 409 while running; a mixed run finishes with no errors, writes > 0 and at most `max_inserts`, 4 windows of 250 ms in a 1 s run, p99 ≥ p50; the private table is invisible to visitors; 409 during the cooldown, then a read run with no writes |
+
+The fixture now builds a `LoadTest` with a 1 s duration and 1 s cooldown.
+| `BodylessPostsAnswerAtOnce` | a raw TCP `POST` without `Content-Length` to each body-less endpoint is answered within 2 s (201 or 401). httplib's own client always sends `Content-Length`, so the test writes the request by hand. Checked against the old handler: it fails ("no answer within 3 s"). |

@@ -169,4 +169,4 @@ appears (the file listed here) and only referred to afterwards.
 | `std::thread::detach` | let a thread run unjoined (only safe if nothing it uses is destroyed) | `server/src/crashlab_worker.cpp.md` |
 | CMake `FetchContent`, `SYSTEM` includes, generator expressions | download a pinned dependency; no warnings from it; build-time paths | `server/CMakeLists.txt.md` |
 
-Coming in later milestones: the dashboard (TypeScript, React) in M8.
+The dashboard's TypeScript and React features are in `WEB_FEATURES.md` (M8).
