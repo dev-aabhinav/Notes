@@ -28,3 +28,12 @@ lose data already handed to the OS; the power-loss loop did. That is the reason 
   runs under 4x load, 900 ASan tool kills and over 3,000 Release kills; one TSan failure in the same test was
   traced to "no progress" and fixed by `ensure_progress`, the most likely explanation for the ASan one too.
   CI runs ctest with `--output-on-failure`, so a recurrence will be diagnosable.
+
+## M4 additions: bank transfers with locks + kills
+`RunBankCrashLoop`: 20 accounts of 1,000; the child runs 4 teller threads doing SERIALIZABLE transfers through
+`TransactionalTree` (deadlock victims retry, 1 in 8 transfers aborted on purpose); killed at a random time
+(every other iteration after at least one commit); optional power loss. After every kill a recovered copy
+must sum to exactly 20,000 with no negative balance and a valid tree. A transfer applied halfway, a lost
+commit, or a rollback that clobbered another transfer would all change the sum.
+`MINIDB_BANK_KILLS` overrides the 20 kills (300 + 300 recorded in `bench/results/bank_crash_test_2026-12-09.md`).
+`LogFailure` appends any failure to `crash_test_failures.log` (see the M3 note on the unexplained failure).

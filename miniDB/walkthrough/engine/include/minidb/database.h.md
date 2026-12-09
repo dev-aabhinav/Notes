@@ -41,3 +41,9 @@ destructor would call into a destroyed log manager (use-after-free, which ASan w
 `Bpm()/Log()/Disk()/Txns()` give the layers above access. `LastRecovery()` returns what the opening
 recovery did. `ReadMasterRecord/WriteMasterRecord` are `static` (they do not need an open database) and
 public for tests and tools.
+
+## M4 changes
+- `DatabaseOptions::deadlock_detection_interval` (default 20 ms; 0 = no detector thread).
+- `Begin(IsolationLevel)`, `Locks()`.
+- Member order: `locks_` is declared before `txns_`, so it is destroyed after it (the transaction manager
+  points to the lock manager).

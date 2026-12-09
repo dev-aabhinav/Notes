@@ -36,3 +36,8 @@ std::map<txn_id_t, std::unique_ptr<Transaction>> active_;
 ## M3 changes
 `mutable std::mutex mu_` protects the map of running transactions and the id counter. `mutable` lets const
 methods (`ActiveTransactions`, `NextTxnId`) lock it: locking does not change the object's logical state.
+
+## M4 changes
+Constructor takes an optional `LockManager*`. `Begin(IsolationLevel)`. `Commit` releases locks **after** the
+commit record is durable; `Abort` (through `FinishRollback`) **after** the rollback finished. The locks are
+what make logical undo safe: nobody else can have changed a key this transaction wrote.

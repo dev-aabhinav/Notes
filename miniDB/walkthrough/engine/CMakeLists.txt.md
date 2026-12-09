@@ -69,3 +69,8 @@ benchmarks/tools are enabled.
   (`find_package(Threads)` is in the top-level CMakeLists): on Linux this adds `-pthread`.
 - Under `ENABLE_TSAN`, `gtest_discover_tests(... PROPERTIES ENVIRONMENT "TSAN_OPTIONS=suppressions=...")`
   gives every test process the suppression file and `halt_on_error=1` (any report fails the test).
+
+## M4 changes
+- Library gains `lock_types.cpp`, `lock_manager.cpp`, `transactional_tree.cpp` and links `Threads::Threads`
+  **PUBLIC** (the lock manager starts a thread, so everything that links the engine needs `-pthread`).
+- Tests gain `lock_manager_test.cpp`, `isolation_test.cpp` (159 tests in total).

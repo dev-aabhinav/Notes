@@ -26,3 +26,7 @@ A `std::thread` destroyed while still joinable calls `std::terminate`, so always
 a flag shared between threads (a plain `int` would be a data race, and TSan would report it).
 
 Op counts were reduced after a first version took 14 s in Release (it would take minutes under TSan).
+
+## M4 change
+Scanner loops are `do { ... } while (writers running)`: with a plain `while`, a scanner that started after the
+writers finished would scan zero times and the `scans > 0` assertion would depend on thread timing.

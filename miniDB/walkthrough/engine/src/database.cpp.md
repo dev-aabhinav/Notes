@@ -59,3 +59,8 @@ one, fsync the directory.
    transactions inside the log's critical section (see `log_manager.cpp.md`, M3).
 **C++ feature: `std::unique_lock`**: RAII exclusive ownership of a mutex (like `lock_guard`, but movable and
 able to unlock early).
+
+## M4 changes to the constructor
+Recovery runs with a temporary `TransactionManager` **without** a lock manager (single-threaded, no locks
+needed; losers are undone directly). Afterwards the real lock manager (with its detector thread) and the real
+transaction manager are created, continuing from the transaction id recovery reached.

@@ -102,5 +102,17 @@ appears (the file listed here) and only referred to afterwards.
 | `std::nth_element` | O(n) selection of the k-th smallest | `bench/bench_concurrency.cpp.md` |
 | predefined sanitizer macros (`__SANITIZE_THREAD__`) | compile-time "am I under TSan/ASan?" | `crash_recovery_test.cpp.md` (M3) |
 
-Coming in later milestones: `std::condition_variable` (M4 lock manager); `std::variant` and visitors for the
-SQL AST (M6).
+## Added in M4
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| custom hash functor + `operator==` for `unordered_map` keys | use your own struct as a key | `engine/include/minidb/lock_types.h.md` |
+| `static constexpr` local 2-D array | compile-time lookup table | `engine/src/lock_types.cpp.md` |
+| `std::condition_variable`, `wait` in a `while` loop | sleep until notified; re-check (spurious wake-ups) | `lock_manager.h.md` |
+| `wait_for` with a predicate | sleep at most a duration, or until a condition holds | `engine/src/lock_manager.cpp.md` |
+| `std::list` iterator stability | iterators stay valid while other elements change | `lock_manager.h.md` |
+| recursive lambda via `std::function` | a lambda that calls itself (DFS) | `lock_manager.cpp.md` |
+| joining a `std::thread` in a destructor | an unjoined thread terminates the program | `lock_manager.cpp.md` |
+| custom exception carrying data | `TransactionAbortedError::txn_id` | `lock_manager.h.md` |
+
+Coming in later milestones: `std::variant` and visitors for the SQL AST (M6).

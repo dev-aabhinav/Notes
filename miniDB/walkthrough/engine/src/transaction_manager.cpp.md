@@ -47,3 +47,8 @@ Each method locks `mu_` only around the map / counter, never while calling the l
 order "log mutex -> transaction manager mutex" used by checkpoints (which call `ActiveTransactions` inside
 the log's critical section) can never be reversed. `ActiveTransactions` skips transactions with
 `end_logged` set.
+
+## M4 changes
+`locks_->ReleaseAll(txn)` in `Commit` (after `FlushUntil`) and in `FinishRollback` (after the ABORT record).
+Releasing before the commit is durable would let others read data a crash could still take away
+("early lock release": a known optimization that needs extra care).

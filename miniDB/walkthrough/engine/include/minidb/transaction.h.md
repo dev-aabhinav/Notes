@@ -33,3 +33,9 @@ concurrent transactions on disjoint keys until strict 2PL arrives in M4.
   skips such transactions.
 - `lsn_t compensation_undo_next`: while rollback runs an inverse operation, the `undo_next` for the CLR that
   the tree writes at the end of that operation (still holding its latches).
+
+## M4 changes
+- `IsolationLevel isolation` (constructor argument, default SERIALIZABLE).
+- `std::unordered_map<ResourceId, LockMode, ResourceIdHash> locks`: what the transaction holds. Only the
+  owning thread touches it, always inside a LockManager call (under its mutex).
+- `std::atomic<bool> deadlock_victim`: set by the detector thread; atomic because another thread writes it.

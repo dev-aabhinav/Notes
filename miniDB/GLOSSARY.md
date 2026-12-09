@@ -128,3 +128,25 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | CLOCK replacement | A clock hand that gives each box a second chance. | LRU approximation using reference bits and a rotating hand; cheap to update without locks. |
 | Scalability / speedup | Does adding librarians make the library faster? | Throughput with N threads divided by throughput with 1. |
 
+## Added in M4
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Transaction | A job that happens completely or not at all, and as if alone. | Unit of work with ACID properties. |
+| ACID | All-or-nothing, rules kept, not disturbed by others, survives crashes. | Atomicity, Consistency, Isolation, Durability. |
+| Isolation level | How much of others' unfinished work a job may see. | READ UNCOMMITTED / READ COMMITTED / SERIALIZABLE (and others). |
+| Serializable | Results as if the jobs ran one after another. | Equivalent to some serial order of the transactions. |
+| Dirty read | Reading a note someone may still erase. | Reading data written by an uncommitted transaction. |
+| Non-repeatable read | Reading the same thing twice and getting two answers. | A committed update by another transaction between two reads. |
+| Phantom | A new row appears in a range you already read. | Another transaction inserts into a range read twice. |
+| Lost update | Two people update from the same old value; one update vanishes. | Concurrent read-modify-write without proper locking. |
+| Two-phase locking (2PL) | Take reservations while working; give them back only at the end. | Growing phase then shrinking phase; strict 2PL releases at commit/abort. |
+| Shared / exclusive lock (S/X) | "I read it" / "I change it". | Lock modes; S compatible with S only. |
+| Intention lock (IS/IX) | A note on the shelf: "someone is reading/writing a book in here". | Coarse-level mode announcing fine-level locks (hierarchical locking). |
+| Lock upgrade | Turning a reading reservation into a writing one. | Converting S to X on a resource already held. |
+| Waits-for graph | Who is waiting for whom. | Directed graph, edge T1 -> T2 if T1 waits for a lock T2 holds. |
+| Deadlock victim | The one sent home to break the circle. | Transaction aborted to break a waits-for cycle. |
+| Starvation | Waiting forever while others keep cutting in. | A request never granted; prevented by FIFO queues. |
+| Key-range / next-key locking | Reserving the gaps between books too. | Locking key intervals to prevent phantoms with finer granularity (InnoDB). |
+| Early lock release | Giving back reservations before the ink is dry. | Releasing locks before the commit record is durable. |
+

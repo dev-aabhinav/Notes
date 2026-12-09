@@ -90,3 +90,7 @@ std::shared_mutex latch_;
   while someone reads or writes it.
 - `std::shared_mutex` cannot be copied or moved, so neither can `Page`. Fine: `std::vector<Page>(n)`
   constructs pages in place and the vector never grows.
+
+## M4 note
+Unchanged. Page latches (physical, microseconds) and transaction locks (logical, whole transactions) are
+different mechanisms; see `lock_manager.h.md`.
