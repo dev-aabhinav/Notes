@@ -173,3 +173,28 @@ constexpr std::size_t kNodePrefixSize = kPageHeaderSize + sizeof(NodeHeader);   
 - New `static_assert(offsetof(LeafNode, header) == kPageHeaderSize)` (and for internal nodes).
   **C++ feature: `offsetof(Struct, member)`**: the byte offset of a member, at compile time; valid for
   standard-layout types. It pins the on-disk layout: if someone reorders members, the build fails.
+## M5: keys are byte strings
+
+**Library analogy.** The drawer used to hold only number cards. Now each drawer is made for cards of
+one fixed width (say 24 letters), and cards are filed by comparing letters left to right.
+
+- `NodeHeader.reserved` became `key_size`; `TreeHeaderPage` gained `key_size`.
+- The node structs hold ONLY the headers; the arrays that follow in the page are reached through
+  accessors (`KeyAt`, `ValueAt`, `ChildAt`, `SetKeyAt`, ...), because their sizes depend on the key size:
+  leaf capacity `(4096 - 24) / (key_size + 8)`, internal `(4096 - 24) / (key_size + 4)`.
+  8-byte keys: 254 and 339, exactly as before; 256-byte keys: 15 and 15.
+- `CompareKeys` = `memcmp`. `LowerBound` / `ChildIndex` are hand-written binary searches over it.
+- `InsertAt` / `RemoveAt` shift entries with `memmove` (source and destination overlap; `memcpy` would be undefined).
+- `EncodeInt64Key` / `DecodeInt64Key`: big-endian with the sign bit flipped, so memcmp order is numeric order.
+- Values and children are read with `memcpy`: after a key array of, say, 13-byte keys they are not 8-byte aligned.
+
+```mermaid
+flowchart LR
+    A["prefix 24 B"] --> K["keys: capacity x key_size"] --> V["values: capacity x 8 (leaf)<br/>children: capacity x 4 (internal)"]
+```
+
+**C++ notes.** `reinterpret_cast<char*>(this) + kNodePrefixSize`: the struct is laid over a whole 4 KB
+page buffer, so the bytes after it belong to the same buffer (the test builds nodes in an `alignas(8)`
+page-sized buffer for the same reason; a `LeafNode` on the stack would now overflow).
+What breaks if removed: `CheckKeySize` (in the tree) - a 7-byte key in an 8-byte tree would make memcmp
+read one byte past the caller's string.

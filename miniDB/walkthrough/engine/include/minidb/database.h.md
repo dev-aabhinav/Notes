@@ -47,3 +47,6 @@ public for tests and tools.
 - `Begin(IsolationLevel)`, `Locks()`.
 - Member order: `locks_` is declared before `txns_`, so it is destroyed after it (the transaction manager
   points to the lock manager).
+## M5
+`Catalog()` returns the catalog (page 0 + system tables). `catalog_` is declared after `txns_`, so it
+is destroyed first (its heaps and trees use the buffer pool and the transaction manager).

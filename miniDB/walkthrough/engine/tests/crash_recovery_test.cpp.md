@@ -42,3 +42,14 @@ must sum to exactly 20,000 with no negative balance and a valid tree. A transfer
 commit, or a rollback that clobbered another transfer would all change the sum.
 `MINIDB_BANK_KILLS` overrides the 20 kills (300 + 300 recorded in `bench/results/bank_crash_test_2026-12-09.md`).
 `LogFailure` appends any failure to `crash_test_failures.log` (see the M3 note on the unexplained failure).
+## M5: tables with indexes under kill -9
+
+`RunTableCrashLoop`: table `orders(id, customer, amount)`, UNIQUE index on id, index on (customer,
+amount), 40 rows of 100. Four threads, READ COMMITTED: pick two rows through the customer index,
+delete them (checking `Delete` returned the same ids - the ABA check), insert two new rows with new ids
+and amounts that add up to the same sum; 1 in 10 also tries a duplicate id (must throw, else the child
+aborts and the test fails); 1 in 8 rolls back. After every kill (and with power loss in the second test):
+row count, sum of amounts and heap/index consistency all exact.
+
+Also: the two 4-thread random-kill tests found two recovery bugs in M5 (see `recovery_manager.cpp.md`
+and `log_manager.cpp.md`); both now have deterministic tests in `recovery_test.cpp`.

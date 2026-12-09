@@ -106,3 +106,15 @@ shortened length is durable). After this, appends continue exactly where the val
   recovery reads only after the checkpoint, would never see that COMMIT, and would roll the committed
   transaction back. Found by reasoning about the race while making checkpoints concurrent (a test would
   rarely hit it).
+## M5: fsync the log found at open
+
+The constructor sets `durable_end_ = file size`: "everything here is durable". After a `kill -9`
+that was not true: the dead process's last appends may have reached the OS but never been fsynced.
+Recovery then acted on them (redo wrote data pages built from them), and a power loss afterwards could
+remove the records while the pages kept their effects. Fix: `fsync` the file in the constructor before
+claiming it. PostgreSQL fsyncs its data directory after a crash for the same reason.
+
+Test: `RecoveryTest.LogFoundAtOpenIsMadeDurableBeforeRecoveryUsesIt` (child A leaves unsynced log
+bytes, child B recovers with a tiny pool and dies at its first append, the parent cuts the log at the
+reported durable end). Honest limit: the simulation cannot tell whether an fsync happened; it checks
+that the claim is made before recovery acts. The fsync is what makes the claim true on a real disk.

@@ -57,3 +57,8 @@ Each check costs nanoseconds; each one closes a way for a damaged log to corrupt
 `LogRecordTest.EveryTypeRoundTrips` (all 6 payload shapes survive serialize/deserialize with every field
 equal) and `LogRecordTest.DamagedRecordsAreRejected` (truncated at 0, 10, 40 and size-1 bytes; a flipped
 bit in the header, the payload and the last byte; 200 zero bytes).
+
+## M5
+OP_END layout: `op:u8 | pad:1 | key_len:u16 | op_page:i32 | value:i64 | undo_next:u64 | key[key_len]`.
+The key goes last because its length varies. `Describe()` prints an 8-byte key as its int64 and heap
+operations as "heap insert row (page,slot)".

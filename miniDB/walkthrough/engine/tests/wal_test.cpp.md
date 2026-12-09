@@ -41,3 +41,8 @@ watch for a wrong early return; it cannot make the correct code fail.
 C++ used: `std::atomic<bool>` flags shared between threads, `std::this_thread::yield()` in a spin-wait,
 lambdas capturing by reference (`[&]`), `std::thread::join`.
 
+
+## M5
+- Round-trip test covers an OP_END with a 43-byte key (including NUL bytes) and checks `op` and `op_page`.
+- `ObserverHearsOfDurableBytesBeforeOtherThreads` gained an `armed` flag: setting an observer now calls
+  it once immediately, and that first call must not block.

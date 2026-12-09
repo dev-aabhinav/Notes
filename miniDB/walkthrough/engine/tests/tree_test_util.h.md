@@ -50,3 +50,6 @@ assert exact shapes like `(40) [10 20 30] [40 50]`.
 `namespace tree_test` keeps these names out of `minidb`; test files bring them in with
 `using namespace tree_test;` (fine in a .cpp test file, avoided in real headers because it leaks
 names into every includer).
+
+## M5
+Reads keys through `DecodeInt64Key(node->KeyAt(i))` and children through `ChildAt(i)`.

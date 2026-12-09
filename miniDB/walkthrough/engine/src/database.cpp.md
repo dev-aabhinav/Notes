@@ -64,3 +64,6 @@ able to unlock early).
 Recovery runs with a temporary `TransactionManager` **without** a lock manager (single-threaded, no locks
 needed; losers are undone directly). Afterwards the real lock manager (with its detector thread) and the real
 transaction manager are created, continuing from the transaction id recovery reached.
+## M5
+After recovery and the transaction manager: `catalog_ = std::make_unique<minidb::Catalog>(this)`
+(bootstrap or load), then the usual checkpoint. A brand-new database therefore always has page 0 = header.

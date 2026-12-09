@@ -39,3 +39,7 @@ Odd node sizes (7, 5) in the last test avoid accidentally passing only for "nice
 ## M2 change
 `CapacitiesMatchTheMath` now expects 254 / 339 and `sizeof(LeafNode) == 4088`, `sizeof(InternalNode) ==
 4096` (4092 bytes of data plus 4 bytes of compiler padding; see `b_plus_tree_page.h.md`).
+## M5
+Node tests now build nodes in an `alignas(8)` page-sized buffer (the arrays live after the struct),
+use `InsertAt` and encoded keys, and add `Int64KeyEncodingSortsNumerically` (INT64_MIN..INT64_MAX,
+across zero) and capacity checks for other key sizes (32 bytes: 101; 256 bytes: 15).

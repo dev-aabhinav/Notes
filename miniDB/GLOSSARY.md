@@ -150,3 +150,28 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Key-range / next-key locking | Reserving the gaps between books too. | Locking key intervals to prevent phantoms with finer granularity (InnoDB). |
 | Early lock release | Giving back reservations before the ink is dry. | Releasing locks before the commit record is durable. |
 
+## Added in M5
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Schema | The form every row must fill in. | Ordered list of columns with types, lengths and nullability. |
+| Tuple / row | One filled-in form. | A list of values matching a schema; stored as encoded bytes. |
+| NULL | "Unknown / empty", not zero. | A missing value; sorts first in miniDB indexes; NULL is not equal to NULL in UNIQUE. |
+| Slotted page | A box with a numbered pocket list in the lid. | Page with a slot array (offset, length) and variable-length records growing from the end. |
+| RID (record id) | A shelf mark: box and pocket. | (page id, slot); stable for the row's life. |
+| Table heap | The shelves where rows live, unordered. | Chain of slotted pages holding a table's rows. |
+| Tombstone | A red sticker "removed by X". | A deleted row kept in place until the deleter's transaction ends. |
+| Compaction | Pushing books together to make one big gap. | Moving records inside a page to coalesce free space; slots unchanged. |
+| Catalog | The library's register of its own shelves. | Metadata about tables, columns and indexes; in miniDB, system tables. |
+| System table | A shelf the library uses for itself. | `mdb_tables`, `mdb_columns`, `mdb_indexes`. |
+| DDL / DML | Changing the forms / filling them in. | CREATE TABLE/INDEX vs INSERT/DELETE/SELECT. |
+| Secondary index | A second card drawer, sorted by another field. | An index on non-primary columns mapping key -> RID. |
+| Composite key | Sort by city, then by age. | Index key over several columns, compared lexicographically. |
+| Key encoding (memcmp-ordered) | Writing values so a letter-by-letter comparison sorts them right. | Bytes whose memcmp order equals the values' order (big-endian, sign flip, padding, null flag). |
+| Unique constraint | No two cards with the same title. | No two rows with equal non-NULL key values. |
+| Index scan vs table scan | Use the drawer vs walk every shelf. | Seek + read matching entries + fetch rows by RID, vs read all rows. |
+| Selectivity | What fraction of books match. | Fraction of rows a predicate selects; decides index vs scan. |
+| ABA problem | You come back and the pocket holds a different book. | A location reused between your read and your action, so a check on the location alone is wrong. |
+| Key-value lock | Reserving a title, not a book. | A lock on a key value (here: hash of the unique key bytes). |
+| Physical vs logical undo | Restore the photo vs reverse the action. | Before-image restore vs inverse operation; physical only while nobody else touched the page. |
+

@@ -49,3 +49,8 @@ struct ResourceIdHash { std::size_t operator()(const ResourceId&) const; };
 ## IsolationLevel
 `kReadUncommitted`, `kReadCommitted`, `kSerializable`: what each does is the table in
 `transactional_tree.h.md`; tests in `isolation_test.cpp.md` demonstrate each anomaly.
+
+## M5
+`ResourceId::Table(first_page)` and `ResourceId::Row(first_page, packed_rid)` reuse the two existing
+kinds (an object and a value inside it). Page ids are unique, so a table and a tree never share a name.
+Unique key values are locked as `Key(index tree header, hash of the key bytes)`.

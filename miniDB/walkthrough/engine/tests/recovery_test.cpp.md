@@ -26,3 +26,16 @@ switched on just before the loser starts. `page_writes_in_op` resets at every `O
 
 ## M3 change
 Two scenarios use 16 frames instead of 8 (crabbing needs more pins per operation).
+## M5: two deterministic regression tests
+
+- `LogFoundAtOpenIsMadeDurableBeforeRecoveryUsesIt`: child A (big pool: no evictions, so its records
+  reach the file unsynced) leaves an uncommitted transaction; child B (16 frames) recovers and dies at
+  its first append; the parent cuts the log at the durable end last reported and recovers: only the
+  committed keys, valid tree. Shared memory (`mmap MAP_SHARED`) carries the reported durable end out
+  of the children.
+- `UnfinishedOperationsAreUndoneBeforeLogicalUndo`: builds the exact shape (leaves of 4, keys 0..170)
+  in which undoing loser A's inserts borrows from the leaf that loser B was in the middle of changing.
+  Thread B is parked inside the append observer while holding its leaf latch; thread A inserts 151,
+  152; then the process dies. With the old single-pass undo: "key outside parent range". My first two
+  attempts did NOT trigger the bug (a parent split separated the leaves; then no underflow): I printed
+  recovery's undo lines to see why, and derived the shape that does.

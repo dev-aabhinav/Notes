@@ -41,3 +41,6 @@ methods (`ActiveTransactions`, `NextTxnId`) lock it: locking does not change the
 Constructor takes an optional `LockManager*`. `Begin(IsolationLevel)`. `Commit` releases locks **after** the
 commit record is durable; `Abort` (through `FinishRollback`) **after** the rollback finished. The locks are
 what make logical undo safe: nobody else can have changed a key this transaction wrote.
+## M5
+`IsActive(id)`: true while the transaction runs or rolls back; false once its COMMIT is durable or
+its rollback finished. The table heap reclaims a tombstone only when its deleter is no longer active.

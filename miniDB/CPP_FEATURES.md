@@ -115,4 +115,21 @@ appears (the file listed here) and only referred to afterwards.
 | joining a `std::thread` in a destructor | an unjoined thread terminates the program | `lock_manager.cpp.md` |
 | custom exception carrying data | `TransactionAbortedError::txn_id` | `lock_manager.h.md` |
 
+## Added in M5
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| `std::string_view` | a (pointer, length) view of characters, no copy | `b_plus_tree.h.md` (M5) |
+| overload resolution: integral vs user-defined conversion | why `Find(5)` picks the int64 overload | `b_plus_tree.h.md` (M5) |
+| `std::memmove` vs `std::memcpy` | memmove is defined for overlapping ranges | `b_plus_tree_page.h.md` (M5) |
+| reading unaligned fields with `memcpy` | the defined way to read a u16/u64 at any address | `slotted_page.h.md` |
+| struct laid over a page buffer, arrays past its end | `reinterpret_cast<char*>(this) + offset` | `b_plus_tree_page.h.md` (M5) |
+| `alignas(8)` buffer | a stack buffer with a chosen alignment | `b_plus_tree_search_test.cpp.md` (M5) |
+| named constructors (static factories) | `Column::Varchar("name", 32)` | `schema.h.md` |
+| `std::optional<T>` as a return value | "maybe a row" without sentinels | `table_manager.h.md` |
+| function-local `static const` | built once on first use, thread-safe since C++11 | `catalog.cpp.md` |
+| function template taking any callable | `InTransaction(db, [&](Transaction*) {...})` | `catalog.cpp.md` |
+| `std::istringstream` | read words from a string with `>>` | `schema.cpp.md` |
+| lambda capturing `this` | a local helper using members | `slotted_page.cpp.md` |
+
 Coming in later milestones: `std::variant` and visitors for the SQL AST (M6).

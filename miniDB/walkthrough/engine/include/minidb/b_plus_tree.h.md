@@ -120,3 +120,15 @@ see in every signature which functions modify pages).
   `resume_from`.
 - `optimistic_retries_` is `mutable std::atomic<std::uint64_t>`: `mutable` because it is incremented by
   `RunWrite` (non-const) but read from const code; atomic because threads update it concurrently.
+## M5: byte-key API
+
+- Constructor: `BPlusTree(bpm, header, leaf_max = 0, internal_max = 0, txn = nullptr, key_size = 8)`;
+  0 means "as many as fit for this key size". An existing tree reads its key size from its header page.
+- Byte API: `Find/Insert/Remove/Begin(std::string_view key)`; `Remove` can return the removed value.
+- int64 API kept as inline wrappers that encode with `EncodeInt64Key`, so all M1-M4 callers and tests compile unchanged.
+- The iterator stores `resume_from_` as bytes; `Key()` decodes an int64, `KeyBytes()` returns the raw key.
+
+**C++ feature: overloads with `std::string_view`.** `Find(5)` picks the `int64` overload (an integral
+conversion beats a user-defined conversion); `Find(std::string(...))` picks the `string_view` one.
+`std::string_view` is a (pointer, length) view: no copy, but it must not outlive the string it views
+(the wrappers pass a temporary that lives until the end of the full expression - long enough).

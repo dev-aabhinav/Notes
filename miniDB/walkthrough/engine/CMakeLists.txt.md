@@ -74,3 +74,7 @@ benchmarks/tools are enabled.
 - Library gains `lock_types.cpp`, `lock_manager.cpp`, `transactional_tree.cpp` and links `Threads::Threads`
   **PUBLIC** (the lock manager starts a thread, so everything that links the engine needs `-pthread`).
 - Tests gain `lock_manager_test.cpp`, `isolation_test.cpp` (159 tests in total).
+## M5
+New library sources: `schema.cpp`, `key_codec.cpp`, `slotted_page.cpp`, `table_heap.cpp`,
+`catalog.cpp`, `table_manager.cpp`. New tests: `b_plus_tree_bytes_test.cpp`, `schema_test.cpp`,
+`table_heap_test.cpp`, `catalog_test.cpp`.

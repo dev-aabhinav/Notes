@@ -81,3 +81,6 @@ standard way to make commit throughput scale.
   without the lock (the buffer pool checks `DurableEnd` often).
 - `AppendCheckpoint(fill)`: runs `fill(record)` and appends the record inside ONE critical section (see
   `log_manager.cpp.md`).
+## M5
+`SetDurableObserver` now calls the observer at once with the current durable end, because the
+constructor makes the whole existing file durable (next section of `log_manager.cpp.md`).

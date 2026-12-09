@@ -26,3 +26,4 @@ What each benchmark measures is covered in the M1 walkthroughs of the benchmark 
 
 ## M3 change
 `bench_concurrency` and `bench_pool_contention` added; all benchmarks link `Threads::Threads`.
+`bench_table` added to the `foreach` list (M5).

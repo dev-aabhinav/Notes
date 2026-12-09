@@ -453,3 +453,21 @@ during the scan may or may not appear. Checked by scanner threads in `concurrenc
   Measured 1.9-3.8x faster than pessimistic at 4 threads.
 - "What does your logging design require from concurrency control?" That an operation keeps its changed
   pages latched until its end record is logged; otherwise physical undo can overwrite other work.
+## M5: the same algorithms over byte keys
+
+Every `keys[i]` / `values[i]` / `children[i]` became an accessor call; every copy loop became
+`InsertAt` / `RemoveAt`; splits collect entries into `std::vector<std::string>` (keys) before
+rebuilding both halves. The algorithms (crabbing, optimistic/pessimistic, borrow/merge) did not change.
+
+- `Next()` on the iterator: the key's successor for re-descent is "key + 1" as a big-endian number:
+  add 1 to the last byte, turning 0xFF bytes into 0x00 and carrying left; all 0xFF means "no successor".
+- `CheckKeySize`: wrong-size keys throw `std::invalid_argument`.
+- `CheckIntegrity` compares keys as `std::string` (whose `compare` orders bytes as unsigned, like memcmp).
+- OP_END now carries `std::string key` (`record.key.assign(key, key_size_)`).
+
+Internal-node subtleties worth re-deriving on a whiteboard:
+- borrow from the left: `InsertAt(0, ...)` shifts everything (including the unused `keys[0]`), then
+  `keys[1]` is set to the separator that came down from the parent;
+- borrow from the right: append (parent separator, right's child 0), raise right's `keys[1]`, then
+  `right->RemoveAt(0)` (its old `keys[1]` becomes the unused `keys[0]`).
+Tested by 6,000 random operations on 24-byte keys against `std::map` with integrity checks.

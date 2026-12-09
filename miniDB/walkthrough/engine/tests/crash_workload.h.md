@@ -85,3 +85,8 @@ sequenceDiagram
   ("killed by signal 6" = SIGABRT, usually an uncaught exception such as `BufferPoolFullError`).
   If the child dies while the parent waits for progress, its real status is kept (an early version of this
   change threw it away and would have reported "exited with code 0").
+## M5
+`DescribeMismatch`: when contents match neither `done` nor `done + 1` transactions, say which count
+(if any, within 3) they DO match, the key counts, the first differing key, the plan of the next
+transaction and what recovery did; and copy the crashed files aside (`<prefix>_failed.*`). Those
+copies replayed the undo-order bug deterministically and led straight to its fix.

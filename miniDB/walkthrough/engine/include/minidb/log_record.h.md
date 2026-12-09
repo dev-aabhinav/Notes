@@ -82,3 +82,8 @@ value is how recovery finds the end of the log.**
 "What is a CLR and why is it never undone?" A compensation log record describes an undo step. If a crash
 happens during rollback, recovery redoes the CLRs (so the undo work is not lost) and continues undoing
 from their `undo_next`, so nothing is undone twice and rollback always makes progress.
+
+## M5
+- `tree_header_page` -> `op_page`; `key` is now `std::string` (any key size).
+- `OpKind` gained `kHeapInsert = 3` and `kHeapDelete = 4` (table heap; `op_page` = the row's page,
+  `value` = its slot, no key).

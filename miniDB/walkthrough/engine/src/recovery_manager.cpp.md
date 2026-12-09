@@ -132,3 +132,32 @@ log_->FlushAll();
 - Logical undo: sets `txn->compensation_undo_next = record.undo_next`; the tree writes the closing CLR
   itself at the end of the inverse operation, while it still holds its latches (same reason as OP_END).
   `UndoRecord` appends a CLR itself only if the inverse operation changed nothing (no page, no race).
+## M5: two fixes found by the 4-thread crash tests
+
+### 1. Undo unfinished operations first
+Before: one newest-first pass over all losers' records. Counter-example (now
+`RecoveryTest.UnfinishedOperationsAreUndoneBeforeLogicalUndo`):
+
+```mermaid
+sequenceDiagram
+    participant B as loser B
+    participant A as loser A
+    participant L as B's leaf [120 130 140]
+    B->>L: insert 135: PAGE_WRITE logged, still latched (crash comes before OP_END)
+    A->>A: insert 151, 152 (split to the right; never touches L)
+    Note over B,A: crash
+    A->>L: recovery undoes A first (newer): Remove(151) underflows, BORROWS 140 from L
+    B->>L: then B's physical undo restores L's old bytes: 140 is back in L, and in its neighbour
+```
+Physical undo assumes nobody changed the page since; during normal running that held (latches), but
+recovery's own logical undos are new operations. Now phase 3a undoes every loser's trailing page
+writes (its unfinished operation) first, in newest-first order, skipping over CLR_PAGEs; phase 3b
+does everything else as before.
+
+**Library analogy.** Before re-shelving books by catalogue (logical undo), first put every
+half-moved book back exactly where its mover left it (physical undo) - otherwise a clerk re-shelving
+by catalogue may slide a book into a box that is later "restored" from an old photo.
+
+How it was found: the stress run showed "one key of an unacknowledged transaction left behind" and
+"key outside parent range"; the saved crashed files replayed deterministically; the log showed the
+order. The bug existed since M3; the M4 binary passed 360 runs where the M5 one failed 3 (timing).
