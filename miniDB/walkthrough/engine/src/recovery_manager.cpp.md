@@ -144,7 +144,7 @@ sequenceDiagram
     participant A as loser A
     participant L as B's leaf [120 130 140]
     B->>L: insert 135: PAGE_WRITE logged, still latched (crash comes before OP_END)
-    A->>A: insert 151, 152 (split to the right; never touches L)
+    A->>A: insert 151, 152 (split to the right, never touches L)
     Note over B,A: crash
     A->>L: recovery undoes A first (newer): Remove(151) underflows, BORROWS 140 from L
     B->>L: then B's physical undo restores L's old bytes: 140 is back in L, and in its neighbour

@@ -38,8 +38,13 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
    + `engine/src/lock_manager.cpp.md`, `transactional_tree.h.md` + `.cpp.md`, the M4 sections of
    `transaction.h.md`, `transaction_manager.*.md`, `database.*.md`; then `engine/tests/lock_manager_test.cpp.md`,
    `engine/tests/isolation_test.cpp.md`, and the M4 section of `crash_recovery_test.cpp.md`
-9. Later milestone summaries `milestones/M5-summary.md` ... `M11-summary.md`.
-10. `INTERVIEW_PREP.md` (completed in M11).
+9. `milestones/M5-summary.md`, then: `engine/include/minidb/key_codec.h.md`, `schema.h.md`, `rid.h.md`,
+   `slotted_page.h.md`, `table_heap.h.md`, `catalog.h.md`, `table_manager.h.md` (+ their `.cpp.md`), the M5
+   sections of `b_plus_tree_page.h.md`, `b_plus_tree.*.md`, `recovery_manager.cpp.md`, `log_manager.cpp.md`;
+   then the tests `schema_test`, `table_heap_test`, `catalog_test`, `b_plus_tree_bytes_test`, and the M5
+   sections of `recovery_test` and `crash_recovery_test`
+10. Later milestone summaries `milestones/M6-summary.md` ... `M11-summary.md`.
+11. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -49,3 +54,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M2 Write-ahead log and crash recovery | [M2-summary.md](milestones/M2-summary.md) | no |
 | M3 Concurrency | [M3-summary.md](milestones/M3-summary.md) | no |
 | M4 Transactions and locking | [M4-summary.md](milestones/M4-summary.md) | no |
+| M5 Tables, catalog, indexes | [M5-summary.md](milestones/M5-summary.md) | no |
