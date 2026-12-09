@@ -84,5 +84,23 @@ appears (the file listed here) and only referred to afterwards.
 | `mmap(MAP_SHARED)` + `std::atomic` across processes | memory both parent and child see | `crash_workload.h.md` |
 | placement new | construct an object in memory you already own | `crash_workload.h.md` |
 
-Coming in later milestones: `std::mutex`, `std::shared_mutex`, `std::lock_guard`/`unique_lock`,
-`std::atomic`, `std::condition_variable` (M3); `std::variant` and visitors for the SQL AST (M6).
+## Added in M3
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| `std::shared_mutex` | many readers OR one writer | `engine/include/minidb/page.h.md` (M3 section) |
+| `std::lock_guard` | RAII lock, released at scope end | `buffer_pool_manager.h.md` (M3 section) |
+| `std::atomic<T>`, `fetch_add`, `load`/`store` | indivisible, thread-visible reads and writes | `buffer_pool_manager.h.md`, `disk_manager.h.md` (M3) |
+| non-recursive mutexes (self-deadlock) | locking a mutex you already hold waits forever | `log_manager.cpp.md`, `extendible_hash_table.h.md` (M3) |
+| double-checked check with an atomic | cheap check without the lock, re-check with it | `log_manager.cpp.md` (M3) |
+| `mutable` members | changeable from const methods (locks, counters) | `transaction_manager.h.md` (M3) |
+| `std::unique_lock`, `std::shared_lock` | RAII exclusive / shared ownership of a mutex | `database.cpp.md`, `b_plus_tree.cpp.md` (M3) |
+| function templates taking lambdas | the compiler generates one version per lambda type | `b_plus_tree.cpp.md` (M3, RunWrite) |
+| `std::deque` reference stability | push_back never moves existing elements | `b_plus_tree.cpp.md` (M3, WriteContext) |
+| `std::thread`, `join` | run a function on another thread; wait for it | `engine/tests/concurrency_test.cpp.md` |
+| `std::memory_order_relaxed` | cheapest atomic ordering, for a lone flag | `bench/bench_concurrency.cpp.md` |
+| `std::nth_element` | O(n) selection of the k-th smallest | `bench/bench_concurrency.cpp.md` |
+| predefined sanitizer macros (`__SANITIZE_THREAD__`) | compile-time "am I under TSan/ASan?" | `crash_recovery_test.cpp.md` (M3) |
+
+Coming in later milestones: `std::condition_variable` (M4 lock manager); `std::variant` and visitors for the
+SQL AST (M6).

@@ -75,3 +75,18 @@ garbage (uninitialised memory), and the pool could think a frame is in use.
 ## Tests
 Covered through `buffer_pool_manager_test.cpp` (`NewPageIsPinnedDirtyAndZeroed`,
 `PinCountTracksMultipleUsers`, `DirtyFlagIsNotClearedByALaterCleanUnpin`).
+
+## M3 changes: a latch per frame
+```cpp
+void RLatch() / RUnlatch() / TryRLatch() / WLatch() / WUnlatch();
+std::shared_mutex latch_;
+```
+- **C++ feature: `std::shared_mutex`** (C++17): `lock_shared()` can be held by many threads at once;
+  `lock()` by one thread and only when nobody holds it shared. `try_lock_shared()` returns false instead of
+  waiting.
+- It protects the page's **bytes**. The metadata (`page_id_`, `pin_count_`, `is_dirty_`) is still protected
+  by the buffer pool's mutex.
+- Rules: pin, then latch; unlatch, then unpin. So a latched page is always pinned and can never be evicted
+  while someone reads or writes it.
+- `std::shared_mutex` cannot be copied or moved, so neither can `Page`. Fine: `std::vector<Page>(n)`
+  constructs pages in place and the vector never grows.

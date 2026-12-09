@@ -102,3 +102,29 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | SIGKILL / `kill -9` | Pulling the plug on one process. | Uncatchable signal: the process dies immediately, no cleanup. |
 | Mutation testing | Break the code on purpose and check the tests notice. | Inject faults to measure whether tests detect them. |
 
+## Added in M3
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Thread | One librarian. | An independent flow of execution sharing the process's memory. |
+| Data race | Two librarians writing on the same line at once without agreeing. | Concurrent accesses to the same memory, at least one a write, without synchronization: undefined behaviour in C++. |
+| Mutex | A key to a room: one person inside at a time. | Mutual-exclusion lock. |
+| Reader-writer latch (`shared_mutex`) | Many may read the box, or one may write in it. | Lock with shared and exclusive modes. |
+| Latch vs lock | Hands-off-this-page-for-a-moment vs reserve-this-row-for-my-whole-job. | Latch: short, protects in-memory structures; lock: transaction-long, protects logical data (M4). |
+| Latch crabbing / coupling | Grab the next rung before letting go of the current one. | Acquire the child's latch before releasing the parent's. |
+| Safe node | A signpost card that cannot overflow or become too empty with this change. | Insert: node not full; remove: node above minimum size. |
+| Optimistic latching | Assume the change is small; go back if it is not. | Shared latches down, exclusive on the leaf only; restart pessimistically if the leaf would split/merge. |
+| Pessimistic latching | Hold firmly everything that might change. | Exclusive latches from the top, released above safe nodes. |
+| Lock hierarchy | Everyone takes keys in the same order. | A fixed acquisition order that makes deadlock cycles impossible. |
+| Deadlock | Two people each holding the key the other needs. | A cycle of threads each waiting for a lock held by the next. |
+| Try-lock | Knock; if busy, walk away instead of waiting. | Non-blocking acquire that fails if the lock is held. |
+| Contention | Many people waiting for the same key. | Threads competing for one lock or cache line. |
+| futex | Asking the building manager to wake you when the key is free. | Linux kernel mechanism a contended mutex uses to sleep/wake threads (costly). |
+| Cache-line ping-pong | A notepad passed back and forth across the room. | A cache line written by several cores moving between their caches on every write. |
+| Quiesce | Wait until nobody is mid-task. | Block new operations and wait for running ones to finish (sharp checkpoint). |
+| ThreadSanitizer (TSan) | An inspector who watches every librarian's hands. | Compiler instrumentation that detects data races and lock-order inversions at runtime. |
+| Suppression | Telling the inspector which reports are known to be harmless. | A rule that hides matching sanitizer reports. |
+| B-link tree | Every card also points to its right neighbour, so readers need fewer latches. | Lehman-Yao tree with right-links and high keys; used by Postgres. |
+| CLOCK replacement | A clock hand that gives each box a second chance. | LRU approximation using reference bits and a rotating hand; cheap to update without locks. |
+| Scalability / speedup | Does adding librarians make the library faster? | Throughput with N threads divided by throughput with 1. |
+

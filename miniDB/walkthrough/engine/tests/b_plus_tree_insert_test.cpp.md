@@ -44,3 +44,8 @@ These two tests are the ones to redraw in an interview.
 Practical consequence: bulk-loading sorted data with plain inserts wastes half the space; real systems
 either bulk-load bottom-up or use a split point biased to the right for ascending inserts
 (e.g. SQLite and InnoDB detect sequential inserts).
+
+## M3 change
+`InsertsWorkWithATinyPoolAndLeakNoPins` became `InsertsWorkWithASmallPoolAndLeakNoPins` with 16 frames:
+a pessimistic insert now holds the header, its unsafe ancestors, the leaf and new pages at once (about
+height + 4 pages), not 4 pages as in M1. That is the honest cost of latch crabbing.

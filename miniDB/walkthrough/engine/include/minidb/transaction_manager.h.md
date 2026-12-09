@@ -32,3 +32,7 @@ std::map<txn_id_t, std::unique_ptr<Transaction>> active_;
   logs and tests deterministic. A handful of entries, so the O(log n) cost is irrelevant.
 - `NextTxnId` is restored after a crash from the checkpoint record and the highest id seen in the log, so
   ids are never reused (a reused id would merge two transactions' log chains in a later recovery).
+
+## M3 changes
+`mutable std::mutex mu_` protects the map of running transactions and the id counter. `mutable` lets const
+methods (`ActiveTransactions`, `NextTxnId`) lock it: locking does not change the object's logical state.

@@ -126,3 +126,20 @@ private:
 - Private `WriteBack(const Page&)`: the **only** place dirty pages are written; it enforces the WAL rule.
 - The state diagram above is unchanged; what changed is *what happens before a dirty page's bytes reach
   the disk*.
+
+## M3 changes: thread safety
+- `std::mutex latch_` protects page table, free list, replacer and every frame's metadata. Every public
+  method takes it with `std::lock_guard` (**C++ feature: RAII lock**: locked in the constructor, unlocked in
+  the destructor, so also on exceptions).
+- It is held **during disk I/O** on a miss and a dirty eviction: simple, but every thread waits for one
+  thread's disk read. And it is taken twice per page access (fetch, unpin): measured to be the scaling
+  bottleneck (22.6M -> 2.25M accesses/s from 1 to 2 threads, ADR 0021).
+- `hits_`, `misses_`, `wal_forced_flushes_` are `std::atomic<std::uint64_t>`: monitoring code may read
+  them while other threads update them. **C++ feature: `std::atomic`**: reads and writes are indivisible
+  and visible to other threads without a lock; `++` is an atomic read-modify-write.
+- `CheckpointLatch()`: a `std::shared_mutex` the B+ tree holds shared during each write operation and
+  `Database::Checkpoint` holds exclusively.
+- `FlushPage`/`FlushAllPages` read page bytes without page latches: precondition "no writer running",
+  which the checkpoint latch guarantees.
+- `BufferPoolFullError` comment: still fail-fast. With threads, waiting for a frame could deadlock (threads
+  holding pins while waiting for each other's).

@@ -67,3 +67,18 @@ shortened length is durable). After this, appends continue exactly where the val
 ## Tests (`wal_test.cpp`)
 `AppendAssignsGrowingLsnsAndChainsTransactions`, `ReadsFromBufferAndFromFile`,
 `FlushUntilSyncsOnlyWhenNeeded`, `ReopenedLogKeepsRecords`, `TruncateCutsTheTailAndAppendingContinues`.
+
+## M3 changes
+- `Append` = lock, `AppendLocked`, unlock, **then** call the append observer. The crash tests' observer
+  calls `FlushAll()`, which takes the same mutex; calling it under the lock would deadlock
+  (`std::mutex` is not recursive).
+- `AppendLocked` also sets `txn->end_logged` when it appends a COMMIT or ABORT.
+- `FlushUntil` checks `lsn < durable_end_` once without the lock (cheap common case) and again with it
+  (another thread may have flushed while we waited): the **double-checked** pattern, correct here because
+  `durable_end_` is atomic.
+- `AppendCheckpoint(fill)`: the checkpoint's list of running transactions is collected while the log mutex
+  is held, so no other record can be appended between taking the list and placing the checkpoint. Why that
+  matters: if a COMMIT slipped in between, the checkpoint would list a committed transaction as running;
+  recovery reads only after the checkpoint, would never see that COMMIT, and would roll the committed
+  transaction back. Found by reasoning about the race while making checkpoints concurrent (a test would
+  rarely hit it).

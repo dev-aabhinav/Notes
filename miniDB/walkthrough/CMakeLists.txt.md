@@ -120,3 +120,6 @@ cmake -B build -G Ninja && cmake --build build && ctest --test-dir build      # 
 cmake -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITIZERS=ON -DMINIDB_BUILD_BENCH=OFF
 cmake -B x -DENABLE_SANITIZERS=ON -DENABLE_TSAN=ON     # must fail with our FATAL_ERROR message
 ```
+
+## M3 change
+`find_package(Threads REQUIRED)`: provides the `Threads::Threads` target used by tests, tools and benchmarks.

@@ -52,3 +52,11 @@ private:
   the meta page (2 page accesses per lookup, not 3). Every change is written through with `SaveMeta()`.
 - Split/doubling counters are in memory only (they reset on reopen); they exist for `bench/hash_growth.cpp`.
 - **Never merges or shrinks**: after mass deletes, buckets stay allocated. A known simplification.
+
+## M3 changes: thread safety (ADR 0023)
+- `mutable std::shared_mutex dir_latch_` guards `global_depth_` and `dir_pages_`: shared for
+  Find/Insert/Remove, exclusive for split and doubling.
+- `*Locked` helpers (`BucketAtLocked`, `DirectorySizeLocked`) assume the latch is held. They exist because a
+  `std::shared_mutex` must not be locked twice by the same thread (undefined behaviour / self-deadlock):
+  internal code calls the `Locked` versions, public ones lock and delegate.
+- Split counters are atomics.

@@ -198,3 +198,8 @@ A page with `page_lsn == 0` (never logged, e.g. a hash table page or an M1-style
 
 Test: `WalTest.EvictingADirtyPageForcesTheLogFirst` (1-frame pool; evicting the dirty page moves
 `DurableEnd` past its LSN and counts one forced flush).
+
+## M3 change
+Every public method begins with `std::lock_guard<std::mutex> lock(latch_);`. `GetFreeFrame` and
+`WriteBack` are private and called with the lock held. Evicting a victim reads its bytes without a page
+latch: safe, because a victim has pin count 0 and latches are only held while pinned.

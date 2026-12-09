@@ -63,3 +63,9 @@ benchmarks/tools are enabled.
 - New tool `crash_test` (`tools/crash_test.cpp`) with `target_include_directories(crash_test PRIVATE tests)`
   so it can include `crash_workload.h`, the loop shared with the unit test. `PRIVATE`: only this tool sees
   the tests folder.
+
+## M3 changes
+- `tests/concurrency_test.cpp` added; `unit_tests` and `crash_test` link `Threads::Threads`
+  (`find_package(Threads)` is in the top-level CMakeLists): on Linux this adds `-pthread`.
+- Under `ENABLE_TSAN`, `gtest_discover_tests(... PROPERTIES ENVIRONMENT "TSAN_OPTIONS=suppressions=...")`
+  gives every test process the suppression file and `halt_on_error=1` (any report fails the test).

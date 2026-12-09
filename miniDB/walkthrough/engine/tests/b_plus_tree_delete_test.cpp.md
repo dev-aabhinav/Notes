@@ -43,3 +43,10 @@ Run twice: `MixedWorkloadTinyNodesMatchStdMap` (3/4) and `MixedWorkloadSmallestN
 - broken leaf chain after a merge (`CheckLeafChain` or the full-scan comparison fails),
 - separator not pulled down in an internal merge (keys become unreachable: `Find` mismatches),
 - pin leaks on rebalancing paths (tiny-pool tests throw).
+
+## M3 changes
+- `DeletesWorkWithASmallPoolAndLeakNoPins`: 24 frames. A pessimistic remove can hold the header, every
+  unsafe ancestor and a sibling per level (about 2 x height + 1); this tree is 10 levels deep (measured).
+- `FullScanHoldsOnePinAtATime` became `FullScanNeedsAtMostTwoFrames`: pin all frames but two with our own
+  pages, then scan. A scan holds at most 2 pins (parent + child on the way down; current + next leaf
+  while moving right), so it must still work.

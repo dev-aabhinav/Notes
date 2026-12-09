@@ -353,3 +353,103 @@ checked correctly.
 - A finished `Insert` = some `PAGE_WRITE`s + one `OP_END`: undone **logically** (Remove the key).
 - An interrupted `Insert` (crash or exception mid-split) = some `PAGE_WRITE`s, no `OP_END`: undone
   **physically** from before-images. Tested by `CrashInTheMiddleOfASplitIsUndonePhysically`.
+
+## M3 changes: latch crabbing (the file was restructured)
+
+> Line numbers in the M1/M2 sections above refer to older versions. The split, borrow, merge and
+> separator logic they explain is unchanged; what changed is **how pages are held**. Current line numbers:
+> `Find` 90, `LogOperationEnd` 118, `RunWrite` 143, `DescendToLeafForWrite` 197, `Insert` 235,
+> `InsertOptimistic` 243, `InsertPessimistic` 272, `InsertIntoParent` 372, `Remove` 462,
+> `RemoveOptimistic` 473, `RemovePessimistic` 501, `FixLeafUnderflow` 624, `FixInternalUnderflow` 715,
+> iterator `Next`/`SkipToValid` 825/837, `Begin` 861. Design: ADR 0022.
+
+**Analogy.** Climbing down a ladder of signposts in a crowd: you keep one hand on the rung you hold until
+the other hand has the next one (crabbing). Readers hold rungs lightly (many share them). A writer first
+tries to climb down lightly and only grabs the last rung firmly; if the job turns out to need changes
+higher up (a split), it climbs back up and goes down again holding firmly everything that might change.
+
+### Find (line 90): read crabbing
+```cpp
+PageGuard guard = FetchPageRead(bpm_, header_page_id_);   // header, shared
+root = ...; if (invalid) return nullopt;
+guard = FetchPageRead(bpm_, root);                          // latch root, THEN release header
+while (internal) guard = FetchPageRead(bpm_, child);        // latch child, THEN release parent
+```
+The order inside `guard = FetchPageRead(...)` is the whole trick: the right side (pin + latch the child)
+runs before the move-assignment releases the parent. Without the header latch held until the root is
+latched, a writer could replace the root in between and we would read a page that left the tree.
+
+### RunWrite (line 143): one driver for Insert and Remove
+```cpp
+std::shared_lock<std::shared_mutex> no_checkpoint(bpm_->CheckpointLatch());
+lsn_t before = txn ? txn->prev_lsn.load() : kInvalidLsn;
+WriteContext ctx(txn);
+try {
+    Attempt a = optimistic_ ? optimistic(ctx) : Attempt::kRetry;
+    if (a == kRetry) { ++retries; ctx.ReleaseAll(); changed = pessimistic(ctx); }
+    else changed = (a == kDone);
+    if (changed) { ctx.LogAll(); LogOperationEnd(txn, op, key, *value, before); }   // latches still held
+} catch (...) { ctx.RestoreAll(); ctx.ReleaseAll(); throw; }
+to_free = ctx.to_free; ctx.ReleaseAll(); for (pid : to_free) bpm_->DeletePage(pid);
+```
+- **C++ feature: function templates with lambda parameters.** `Optimistic` and `Pessimistic` are deduced
+  lambda types; `Insert` passes `[&](WriteContext& ctx) { return InsertOptimistic(key, value, ctx); }`.
+  The template is defined and used only in this .cpp, so it needs no header definition.
+- **C++ feature: `std::shared_lock`** = RAII *shared* ownership of a `shared_mutex` (the read-side twin of
+  `std::lock_guard`). Here: "no checkpoint may run while I am half-done".
+- **The heart of M3: `LogAll()` then `LogOperationEnd()` before `ReleaseAll()`.** All the operation's page
+  records, then its OP_END, are appended while every changed page is still write-latched. If the latches
+  were released first, another thread could change the same page and commit; a crash before our OP_END
+  would then make recovery physically undo our record and destroy their committed change. Shown by
+  experiment: moving `ReleaseAll()` before `LogOperationEnd` made a 4-thread crash run (seed 1) fail on its
+  first kill with "keys not sorted".
+- **`catch (...) { RestoreAll(); ... }`:** if anything throws half-way (most likely `BufferPoolFullError`
+  in the middle of a split), every page goes back to its snapshot before any latch is released, so no
+  thread ever sees half a split. (Only possible with a log manager: without one there is no snapshot.)
+- **Freed pages after the latches are gone:** `DeletePage` needs pin count 0. If a scan has one pinned
+  for an instant (try-latch), it refuses; the frame then just stays unreachable until evicted.
+
+### WriteContext (header, line 169)
+`header` (write-latched while the root may change), `path` (write-latched ancestors), `child_index`
+(remove: the child taken from each path node), `kept` (pages changed or freed), `to_free`.
+**`std::deque` instead of `std::vector`:** `push_back` on a deque never moves existing elements, so code
+can keep a `PageGuard&` to an element (`PageGuard& g = ctx.Keep(...)`) while adding more. With a vector,
+a reallocation would leave that reference dangling (use-after-free).
+
+### DescendToLeafForWrite (line 197): the optimistic descent
+Shared latches down; when the child turns out to be a leaf, release its shared latch and take the
+exclusive one **while still holding the parent's shared latch**. That keeps the leaf from being split or
+merged in the gap (both need the parent's write latch), so after re-latching it is still the right leaf.
+If the root itself is a leaf, the header's shared latch plays the parent's role.
+
+### Optimistic Insert (line 243) / Remove (line 473)
+If the leaf can absorb the change (room to insert; more than the minimum to remove, or more than 1 key in
+a root leaf), do it and return `kDone`. Otherwise return `kRetry` **before** changing anything.
+Measured retry rate: 0.6-2.9% of writes.
+
+### Pessimistic Insert (line 272) / Remove (line 501)
+Write latches from the header down. `SafeForInsert` / `SafeForRemove` decide when everything above can be
+released (`ctx.ReleaseAncestors()`). Every node stays in `ctx.path` until it is modified or released;
+modified pages move to `ctx.kept`. Splits use the path guards (`InsertIntoParent(ctx, ...)` takes the
+parent from `ctx.path.back()`) instead of re-fetching pages: re-fetching a page you already hold
+write-latched would wait for yourself forever (self-deadlock; `std::shared_mutex` is not recursive).
+
+### Fix*Underflow (lines 624, 715)
+Same borrow/merge logic as M1, but the underfull node is **passed in** (moved into `ctx.kept` at once, so a
+later exception still restores it), siblings are write-latched and kept until the end, and freed pages go
+to `ctx.to_free`. Latching the left sibling while holding the node is right-to-left; the comment above
+`FixLeafUnderflow` explains why that cannot deadlock (we hold the parent; scans never wait).
+
+### Iterator (lines 825, 837, 861)
+`resume_from_` remembers the smallest key the scan may still return. Moving right uses
+`TryFetchPageRead`; if a writer holds the next leaf, the iterator releases its leaf and does
+`*this = tree_->Begin(resume_from_)`. `Next()` stops at `INT64_MAX` (no `+ 1` overflow).
+Guarantee: every key present for the whole scan is returned once, in order; keys inserted or removed
+during the scan may or may not appear. Checked by scanner threads in `concurrency_test.cpp`.
+
+### Interview angles
+- "Why not just one lock for the tree?" Writers would serialize and readers would wait for every writer.
+- "Why optimistic first?" Most writes do not split or merge; they need only the leaf's exclusive latch.
+  Measured 1.9-3.8x faster than pessimistic at 4 threads.
+- "What does your logging design require from concurrency control?" That an operation keeps its changed
+  pages latched until its end record is logged; otherwise physical undo can overwrite other work.

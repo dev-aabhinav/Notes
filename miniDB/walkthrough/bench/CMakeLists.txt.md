@@ -23,3 +23,6 @@ What each benchmark measures is covered in the M1 walkthroughs of the benchmark 
 
 ## M2 change
 `bench_recovery` added to the `foreach` list.
+
+## M3 change
+`bench_concurrency` and `bench_pool_contention` added; all benchmarks link `Threads::Threads`.

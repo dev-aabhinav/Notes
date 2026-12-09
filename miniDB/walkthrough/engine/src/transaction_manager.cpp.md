@@ -41,3 +41,9 @@ LSN and bumps `next_txn_id_` past it.
 ## Tests
 `RecoveryTest.RuntimeAbortRestoresTreeExactly` (abort after 150 removes with merges and 200 inserts with
 splits restores the exact tree), plus every crash test that includes aborts (20% of the random workload).
+
+## M3 changes
+Each method locks `mu_` only around the map / counter, never while calling the log manager, so the lock
+order "log mutex -> transaction manager mutex" used by checkpoints (which call `ActiveTransactions` inside
+the log's critical section) can never be reversed. `ActiveTransactions` skips transactions with
+`end_logged` set.

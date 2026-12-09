@@ -25,3 +25,11 @@ struct Transaction {
 
 **No isolation yet:** two running transactions can see and overwrite each other's changes. Tests keep
 concurrent transactions on disjoint keys until strict 2PL arrives in M4.
+
+## M3 changes
+- `std::atomic<lsn_t> prev_lsn`: written by the thread running the transaction, read by a checkpoint in
+  another thread.
+- `std::atomic<bool> end_logged`: set (under the log mutex) when COMMIT or ABORT is appended; the checkpoint
+  skips such transactions.
+- `lsn_t compensation_undo_next`: while rollback runs an inverse operation, the `undo_next` for the CLR that
+  the tree writes at the end of that operation (still holding its latches).

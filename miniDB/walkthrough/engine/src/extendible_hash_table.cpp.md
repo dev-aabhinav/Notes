@@ -135,3 +135,12 @@ page table, pin/unpin, replacer bookkeeping) twice per lookup, not of the hashin
 Logic unchanged. With 512 directory entries per page (was 1024), the directory spans more than one page
 from global depth 10 (was 11); `GrowsPastOneDirectoryPage` still covers the page-copy branch. The max
 depth is 18, and `UnsplittableBucketThrowsAtMaxDepth` now stops there.
+
+## M3 changes
+- `Find` (line 95): shared directory latch + read latch on the bucket.
+- `Remove` (line 109): shared directory latch + write latch on the bucket.
+- `Insert` (line 134): in a loop, first shared directory latch + bucket write latch; if the bucket is full,
+  release BOTH, take the directory latch exclusively, recompute the bucket and **re-check it is still full**
+  (another thread may have split it while we held nothing), split if so, retry. The re-check is the classic
+  pattern after upgrading a lock by "release, then reacquire stronger": anything may have changed in between.
+- `SplitBucket`, `DoubleDirectory`, `SaveMeta`, `Stats` run under the directory latch and use latched guards.

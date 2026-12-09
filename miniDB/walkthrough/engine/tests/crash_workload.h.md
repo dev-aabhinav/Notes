@@ -71,3 +71,17 @@ sequenceDiagram
   Cutting at a random point in between models that and often lands mid-record (a torn tail).
 - `CRASH_DEBUG` environment variable: prints per-phase recovery timings every 50 iterations (how the copy
   fsync artifact was found).
+
+## M3 changes
+- **Several workload threads:** `CrashLoopOptions::threads`. Thread t uses keys `[t * 1500, (t+1) * 1500)`
+  and seed `seed + t * 7919` (thread 0 keeps the old seed). Threads share the tree, its pages, splits and
+  merges, but not keys (no isolation until M4). `SharedProgress::completed[t]` per thread; the parent checks
+  each thread's key range separately (each may have its own unacknowledged commit).
+- **`ensure_progress`:** on every other iteration the parent waits (up to 10 s) until some thread finished
+  a transaction before the random delay. Why: under TSan everything is 5-15x slower, children were killed
+  before doing anything, and the "made progress" assertion failed. That was a test design flaw (its
+  outcome depended on machine speed), so it was removed at the root instead of raising timeouts.
+- **Better failure message:** a child that did not die by SIGKILL is reported with its signal or exit code
+  ("killed by signal 6" = SIGABRT, usually an uncaught exception such as `BufferPoolFullError`).
+  If the child dies while the parent waits for progress, its real status is kept (an early version of this
+  change threw it away and would have reported "exited with code 0").

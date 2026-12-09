@@ -29,8 +29,13 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
    7. `database.h.md` + `.cpp.md`
    8. tests: `wal_test.cpp.md`, `crash_workload.h.md`, `recovery_test.cpp.md`, `crash_recovery_test.cpp.md`;
       then `engine/tools/crash_test.cpp.md`, `bench/bench_recovery.cpp.md`
-7. Later milestone summaries `milestones/M3-summary.md` ... `M11-summary.md`.
-8. `INTERVIEW_PREP.md` (completed in M11).
+7. `milestones/M3-summary.md`, then the M3 sections ("M3 changes") of: `page.h.md`, `page_guard.h.md` +
+   `.cpp.md`, `buffer_pool_manager.h.md`, `engine/src/b_plus_tree.cpp.md` (the core of M3),
+   `log_manager.cpp.md`, `transaction.h.md`, `database.cpp.md`, `recovery_manager.cpp.md`,
+   `extendible_hash_table.cpp.md`; then `engine/tests/concurrency_test.cpp.md`, `engine/tests/tsan.supp.md`,
+   `bench/bench_pool_contention.cpp.md`, `bench/bench_concurrency.cpp.md`
+8. Later milestone summaries `milestones/M4-summary.md` ... `M11-summary.md`.
+9. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -38,3 +43,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M0 Repo setup and decisions | [M0-summary.md](milestones/M0-summary.md) | no |
 | M1 Understand the existing engine | [M1-summary.md](milestones/M1-summary.md) | no |
 | M2 Write-ahead log and crash recovery | [M2-summary.md](milestones/M2-summary.md) | no |
+| M3 Concurrency | [M3-summary.md](milestones/M3-summary.md) | no |

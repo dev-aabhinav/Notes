@@ -72,3 +72,12 @@ so no separate definition in a .cpp is needed).
 ## Not thread-safe
 M3 adds a mutex and, later, **group commit** (many transactions' commits share one fsync), which is the
 standard way to make commit throughput scale.
+
+## M3 changes: thread safety
+- `std::mutex mu_` around appends, flushes, reads and truncation. It is held **during the fsync** in
+  `FlushUntil`: while one commit waits for the disk, every other thread's append waits too. Group commit is
+  the known next step.
+- `next_lsn_`, `durable_end_` and the counters are atomics, so `NextLsn()`/`DurableEnd()` are cheap reads
+  without the lock (the buffer pool checks `DurableEnd` often).
+- `AppendCheckpoint(fill)`: runs `fill(record)` and appends the record inside ONE critical section (see
+  `log_manager.cpp.md`).

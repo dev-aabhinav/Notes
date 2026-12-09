@@ -176,3 +176,21 @@ would exist in memory with no log record), so termination is the intended outcom
 
 Tests: `WalTest.BeginWriteLogsExactlyTheChangedBytes`, `UnchangedPageProducesNoRecord`,
 `UnloggedWritesAreRefusedUnderWal`.
+
+## M3 changes: latch modes
+```cpp
+enum class LatchMode { kNone, kRead, kWrite };
+PageGuard FetchPageRead(bpm, pid);     // pin + shared latch
+PageGuard FetchPageWrite(bpm, pid);    // pin + exclusive latch
+PageGuard NewPageWrite(bpm, &pid);     // new page, exclusive latch
+PageGuard TryFetchPageRead(bpm, pid);  // empty guard if a writer holds it (unpins again)
+PageGuard FetchPageGuard / NewPageGuard // pinned, NOT latched: single-threaded code only
+void LogPending();      // log the changes so far NOW, keep the latch, take a new snapshot
+void RestoreSnapshot(); // put the bytes back (failed operation)
+```
+- `Release()` order: **log** (still latched, so the record describes only our change) -> **unlatch** ->
+  **unpin**.
+- The latch is taken **after** `FetchPage` returns, i.e. after the pool's mutex is released: never wait for
+  a latch while holding the pool mutex (lock hierarchy, `ARCHITECTURE.md` 5.1).
+- `BeginWrite` on a read-latched guard throws: you cannot write under a shared latch.
+- Move operations now also carry `mode_`.

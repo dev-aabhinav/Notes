@@ -109,3 +109,14 @@ Private additions: `InsertImpl` / `RemoveImpl` (the M1 bodies), `LogOperationEnd
 undo_next)`, and a `Transaction*` parameter on `SetRootPageId`, `FixLeafUnderflow`,
 `FixInternalUnderflow` and `InsertIntoParent` (explicit parameter rather than hidden global state: you can
 see in every signature which functions modify pages).
+
+## M3 changes
+- Class comment documents read crabbing, optimistic and pessimistic writes, and the logging rule.
+- `SetOptimisticWrites(bool)` and `OptimisticRetries()` for benchmarks and tests.
+- Private `WriteContext` (see `b_plus_tree.cpp.md`, M3 section), `Attempt { kDone, kNotFound, kRetry }`,
+  `RunWrite`, `InsertOptimistic/Pessimistic`, `RemoveOptimistic/Pessimistic`, `DescendToLeafForWrite`,
+  `SafeForInsert/SafeForRemove`. `Fix*Underflow` now take the node's guard by value (ownership moves in).
+- `BPlusTreeIterator` stores `tree_` and `resume_from_` so it can re-descend; its constructor takes
+  `resume_from`.
+- `optimistic_retries_` is `mutable std::atomic<std::uint64_t>`: `mutable` because it is incremented by
+  `RunWrite` (non-const) but read from const code; atomic because threads update it concurrently.

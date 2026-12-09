@@ -10,3 +10,6 @@ recovery. Exit status 0 = PASS.
 
 Measured (`bench/results/crash_test_2026-12-08.md`, shared VM): 1,000 kills PASS and 1,000 kills with
 power loss PASS; recovery median 1.147 ms (kill only) and 1.319 ms (power loss).
+
+## M3 change
+Fifth argument `threads` (default 1); with more than one thread the child pool is 16 frames per thread.

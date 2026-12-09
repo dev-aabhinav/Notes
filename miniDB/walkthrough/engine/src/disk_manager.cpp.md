@@ -204,3 +204,6 @@ void DiskManager::EnsurePage(page_id_t page_id) {
 ```
 Used by recovery's redo and undo before fetching a page named in the log. It also keeps future
 `AllocatePage` calls from handing out an id the log already uses.
+
+## M3 change
+Atomic counters (`.load()`, `.store()`, `fetch_add`); behaviour unchanged.

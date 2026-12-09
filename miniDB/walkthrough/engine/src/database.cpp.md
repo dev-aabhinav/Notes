@@ -51,3 +51,11 @@ Order is everything:
 ## Interview angle
 "How do you update a small metadata file atomically?" Write a temp file, fsync it, rename over the old
 one, fsync the directory.
+
+## M3 changes to Checkpoint
+1. `std::unique_lock<std::shared_mutex> quiesce(bpm_->CheckpointLatch());`: waits until no index write
+   operation is running and keeps new ones out (they hold the latch shared). Readers are not blocked.
+2. The checkpoint record is appended with `log_->AppendCheckpoint(...)`, which collects the running
+   transactions inside the log's critical section (see `log_manager.cpp.md`, M3).
+**C++ feature: `std::unique_lock`**: RAII exclusive ownership of a mutex (like `lock_guard`, but movable and
+able to unlock early).

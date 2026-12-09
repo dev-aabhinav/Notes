@@ -71,3 +71,11 @@ reset all fields, snapshot_.reset();
   reach disk before their log record exists (and the WAL rule then ensures the record is durable first).
 - If `Append` throws (log file unwritable), the exception leaves a noexcept destructor and the process
   terminates. Deliberate: see the comment in `page_guard.h` (Postgres also PANICs on WAL write failure).
+
+## M3 changes
+- `LogPending()` (line 33): if something changed since the snapshot, append the record now, mark dirty and
+  re-snapshot. Called by the B+ tree for every changed page at the end of an operation, **before** the
+  OP_END and before any latch is released.
+- `RestoreSnapshot()` (line 42): copy the snapshot back. Used when an operation throws half-way.
+- `Release()` (line 90): after logging, `RUnlatch()` or `WUnlatch()` according to the mode, then unpin.
+- `BeginWrite()` (line 11) refuses a read-latched guard.

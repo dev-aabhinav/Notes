@@ -95,3 +95,8 @@ Recovery may meet a log record for a page that was allocated (`AllocatePage` onl
 never written before the crash, so the page lies beyond the end of the file and `CheckPageId` would
 reject it. `EnsurePage` raises `num_pages_` to include it; reading it returns zeros until it is written.
 This answers the "edge case to remember for M2" noted in `disk_manager.cpp.md`.
+
+## M3 change
+`num_pages_`, `num_reads_`, `num_writes_` are atomics. `AllocatePage` uses `fetch_add(1)` (atomic "return
+the old value, then add 1"). The buffer pool only calls the disk manager under its own mutex; the atomics
+are for monitoring threads that read the counters.

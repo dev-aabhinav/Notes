@@ -124,3 +124,11 @@ log_->FlushAll();
 - "What if the system crashes during recovery?" Redo is idempotent thanks to page LSNs; undo progress is
   logged as CLRs and never undone, so the next recovery continues where this one stopped. Tested by killing
   recovery after its 30th CLR.
+
+## M3 changes to UndoRecord
+- Physical undo: takes the checkpoint latch shared and the page's **write latch** (raw `WLatch`, because a
+  guard with `BeginWrite` would log an undoable PAGE_WRITE) around the memcpy, the CLR_PAGE append and
+  the page LSN update.
+- Logical undo: sets `txn->compensation_undo_next = record.undo_next`; the tree writes the closing CLR
+  itself at the end of the inverse operation, while it still holds its latches (same reason as OP_END).
+  `UndoRecord` appends a CLR itself only if the inverse operation changed nothing (no page, no race).

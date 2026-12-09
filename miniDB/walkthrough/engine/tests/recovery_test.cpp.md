@@ -23,3 +23,6 @@ that recovery resumes rather than restarts.
 
 `armed` in the split test: the observer must ignore the splits of the earlier committed transaction; it is
 switched on just before the loser starts. `page_writes_in_op` resets at every `OP_END`.
+
+## M3 change
+Two scenarios use 16 frames instead of 8 (crabbing needs more pins per operation).
