@@ -175,3 +175,26 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Key-value lock | Reserving a title, not a book. | A lock on a key value (here: hash of the unique key bytes). |
 | Physical vs logical undo | Restore the photo vs reverse the action. | Before-image restore vs inverse operation; physical only while nobody else touched the page. |
 
+## Added in M6
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Lexer / tokenizer | Splitting a request slip into words. | Turns text into tokens (keywords, names, literals, symbols) with positions. |
+| Parser, AST | Filling in a structured form from the words. | Checks the grammar and builds an abstract syntax tree. |
+| Recursive descent | One checklist per kind of phrase, calling each other. | A parser with one function per grammar rule. |
+| Binder | Checking the form against the real shelves. | Resolves names to columns and checks types. |
+| Three-valued logic | Yes, no, or "can't tell". | SQL's TRUE / FALSE / UNKNOWN; comparisons with NULL are UNKNOWN. |
+| Query plan | The route for fetching the books. | A tree of operators that computes a query's result. |
+| Cost-based optimizer | Estimate the effort of each route, take the cheapest. | Chooses plans by estimated cost from statistics. |
+| Selectivity / cardinality | What fraction of cards match / how many. | Estimated fraction / number of rows a condition keeps. |
+| Access path | Walk the shelf, or use an index drawer. | Full table scan vs index scan for one table. |
+| Volcano / iterator model | Clerks on a line asking the previous one for the next card. | Operators with open / next / close, pulling rows. |
+| Blocking operator | A clerk who must see everything first. | Sort, aggregate, join inner: consume all input before output. |
+| Nested loop / index nested loop join | Compare every pair / look each one up in a drawer. | Join algorithms: all pairs vs index lookup per outer row. |
+| Sort elimination | The drawer is already in the order you want. | Skipping a sort because an index delivers the order. |
+| EXPLAIN / EXPLAIN ANALYZE | Show the route / walk it and time each step. | Print the plan with estimates / run it and add actual rows and time. |
+| Autocommit | Each request is final on its own. | Every statement is its own transaction unless BEGIN was issued. |
+| Halloween problem | Promoting a card, then finding it again further on and promoting it again. | An update scan re-visiting rows it already updated. |
+| Differential testing | Two independent clerks answer the same question; compare. | Comparing a system's results with a separate reference implementation on random inputs. |
+| In-sample vs out-of-sample | Grading a student on the exact questions they studied. | Evaluating a fitted model on the data it was fitted on vs on new data. |
+

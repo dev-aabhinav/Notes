@@ -50,3 +50,6 @@ public for tests and tools.
 ## M5
 `Catalog()` returns the catalog (page 0 + system tables). `catalog_` is declared after `txns_`, so it
 is destroyed first (its heaps and trees use the buffer pool and the transaction manager).
+
+## M6
+`Stats()`: the planner's `sql::StatsManager`, shared by all sessions (declared after `catalog_`).

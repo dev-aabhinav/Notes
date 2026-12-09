@@ -44,3 +44,8 @@ sequenceDiagram
 - A duplicate found while holding the key lock is certain (committed row or own transaction).
 - The partial work of a failed insert is removed with forward operations; commit or abort both end clean.
 - IndexScan collects RIDs first, then fetches rows: no heap latch while a leaf latch is held.
+
+## M6
+- `DeleteIf(txn, table, rid, still_matches)`: Delete only if the row, once X-locked and re-read, still
+  satisfies the condition (DELETE / UPDATE ... WHERE under READ COMMITTED; the ABA case).
+- `ScanEach` / `IndexScanEach`: streaming versions with a callback that can stop (LIMIT budgets).

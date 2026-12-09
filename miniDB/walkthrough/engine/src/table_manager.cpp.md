@@ -19,3 +19,9 @@ Read `table_manager.h.md` first.
 
 Mutations caught by the tests (M5): no wait on unique conflicts, readers without a table lock, delete
 leaving index entries, failed insert leaving partial work, no unique key lock on insert, and on delete.
+
+## M6
+- `IndexScanEach` reads RIDs in batches of 64 while holding a leaf latch, releases the iterator, fetches
+  the rows and calls the callback with no latch held; the next batch starts at `NextKey(last)` (+1 as a
+  big-endian number). A mutation resuming AT the last key duplicated rows and was caught.
+- `Scan` / `IndexScan` are now thin wrappers that collect into a vector.

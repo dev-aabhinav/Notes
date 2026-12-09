@@ -78,3 +78,7 @@ benchmarks/tools are enabled.
 New library sources: `schema.cpp`, `key_codec.cpp`, `slotted_page.cpp`, `table_heap.cpp`,
 `catalog.cpp`, `table_manager.cpp`. New tests: `b_plus_tree_bytes_test.cpp`, `schema_test.cpp`,
 `table_heap_test.cpp`, `catalog_test.cpp`.
+
+## M6
+`src/sql/*.cpp` (lexer, parser, expression, binder, stats, executor, planner, session); tests
+`sql_parser_test`, `sql_test`, `sql_differential_test`; the `minidb_sql` tool (always built).

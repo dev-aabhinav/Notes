@@ -43,8 +43,12 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
    sections of `b_plus_tree_page.h.md`, `b_plus_tree.*.md`, `recovery_manager.cpp.md`, `log_manager.cpp.md`;
    then the tests `schema_test`, `table_heap_test`, `catalog_test`, `b_plus_tree_bytes_test`, and the M5
    sections of `recovery_test` and `crash_recovery_test`
-10. Later milestone summaries `milestones/M6-summary.md` ... `M11-summary.md`.
-11. `INTERVIEW_PREP.md` (completed in M11).
+10. `milestones/M6-summary.md`, then the SQL layer in pipeline order: `sql/lexer.h.md`, `sql/ast.h.md`,
+    `sql/parser.h.md`, `sql/expression.h.md`, `sql/binder.h.md`, `sql/stats.h.md`, `sql/planner.h.md`,
+    `sql/executor.h.md`, `sql/session.h.md` (+ their `.cpp.md`); then `sql_differential_test.cpp.md` and
+    `bench/bench_sql.cpp.md`
+11. Later milestone summaries `milestones/M7-summary.md` ... `M11-summary.md`.
+12. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -55,3 +59,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M3 Concurrency | [M3-summary.md](milestones/M3-summary.md) | no |
 | M4 Transactions and locking | [M4-summary.md](milestones/M4-summary.md) | no |
 | M5 Tables, catalog, indexes | [M5-summary.md](milestones/M5-summary.md) | no |
+| M6 SQL | [M6-summary.md](milestones/M6-summary.md) | no |

@@ -132,4 +132,17 @@ appears (the file listed here) and only referred to afterwards.
 | `std::istringstream` | read words from a string with `>>` | `schema.cpp.md` |
 | lambda capturing `this` | a local helper using members | `slotted_page.cpp.md` |
 
-Coming in later milestones: `std::variant` and visitors for the SQL AST (M6).
+## Added in M6
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| `std::variant`, `std::holds_alternative`, `std::get` | a type-safe "one of these types" | `sql/ast.h.md` |
+| trees of `std::unique_ptr` + a `Clone()` method | owned recursive structures, deep copy on demand | `sql/expression.h.md` |
+| `__builtin_add_overflow` and friends | checked integer arithmetic (signed overflow is undefined) | `sql/expression.h.md` |
+| `[[noreturn]]` | the function always throws (or exits) | `sql/parser.cpp.md` |
+| non-virtual interface idiom | public non-virtual `Next` wraps private virtual `DoNext` | `sql/executor.h.md` |
+| `dynamic_cast` on pointers | "is this executor a scan?" (nullptr if not) | `sql/executor.h.md` |
+| `<cctype>` with `unsigned char` | `isalpha(c)` on a negative char is undefined behaviour | `sql/lexer.cpp.md` |
+| small function templates for readability | `Is<SelectStmt>(stmt)` | `sql/session.cpp.md` |
+
+Coming in later milestones: HTTP server threads and JSON (M7).
