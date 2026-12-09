@@ -42,3 +42,6 @@ exercises routing, headers, JSON and the engine together, not mocks.
 
 The fixture now builds a `LoadTest` with a 1 s duration and 1 s cooldown.
 | `BodylessPostsAnswerAtOnce` | a raw TCP `POST` without `Content-Length` to each body-less endpoint is answered within 2 s (201 or 401). httplib's own client always sends `Content-Length`, so the test writes the request by hand. Checked against the old handler: it fails ("no answer within 3 s"). |
+
+## M9 changes
+`CheckpointerTest.CheckpointsTruncateTheLogWhileTheServerRuns`: see `checkpointer.cpp.md`.

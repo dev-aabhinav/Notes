@@ -21,3 +21,8 @@
 **Measured cost** (`bench/results/server_startup_2026-12-09.md`, shared 4-vCPU VM): the first start takes
 5.6-6.4 s and leaves an 11 MB data file and a **1.59 GB** log (byte-range page logging, ADR 0017; the log is
 never truncated). Later starts take ~0.06 s. The log size is a deployment problem: see the M7 summary.
+
+## M9 changes
+A checkpoint every 20 batches (10,000 rows) and after each index. Each one truncates the log (nothing else runs
+during seeding). Measured: the log's peak during the first start fell from 1.59 GB to ~385 MB; what remains is one
+index build over 50,000 rows, a single transaction whose log cannot be cut until it commits.

@@ -242,3 +242,17 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Unit test | Checking one tool on the workbench. | Tests of one function or module in isolation. |
 | Colour-blind safe palette | Colours still distinguishable for people with colour vision deficiency. | Pairs keep a minimum perceptual distance under simulated deuteranopia / protanopia / tritanopia. |
 | Unframed request body | A parcel with no size written on it. | An HTTP request without Content-Length or chunked encoding; by HTTP/1.1 it has no body. |
+
+## Added in M9
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Read-only transaction | Looking at books without writing in the register. | A transaction that changes nothing; it needs no log records and no fsync. |
+| Lazy BEGIN | Writing your name in the register only when you first change something. | The BEGIN record is appended just before a transaction's first real record. |
+| Log truncation | Starting a fresh register when nothing in the old one can be needed. | Removing log records that recovery can never need again. |
+| Base LSN | The number of the first entry in the current register book. | The LSN of the first record in the log file; offsets are computed from it. |
+| Quiet checkpoint | A checkpoint taken while nobody is in the middle of a change. | A checkpoint whose record lists no running transaction. |
+| Atomic rename | Swapping the new register onto the shelf in one motion. | `rename(2)` replaces a file so readers see either the old or the new one, never a mix. |
+| Directory fsync | Making the library's index card for the swap permanent. | fsync of the directory, which makes a rename (or create) durable. |
+| Before/after measurement | Timing the same race before and after a change, same track, same day. | Benchmarks of old and new code under identical conditions, to attribute a difference to the change. |
+| Tail latency (p99) | The wait the unlucky 1 in 100 have. | The 99th percentile of latency. |

@@ -11,3 +11,7 @@ Measures what the first start of `minidb_server` costs: time from launch until `
 
 Result: `bench/results/server_startup_2026-12-09.md`: first start 5.6-6.4 s, later starts ~0.06 s,
 11 MB data file, 1.59 GB log.
+
+## M9 changes
+A background sampler records the log file's size every 50 ms during the first start and reports the peak (a small
+disk must hold the peak, not the final size). It stops when the server answers `/api/health`.

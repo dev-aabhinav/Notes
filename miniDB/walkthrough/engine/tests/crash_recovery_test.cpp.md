@@ -53,3 +53,6 @@ row count, sum of amounts and heap/index consistency all exact.
 
 Also: the two 4-thread random-kill tests found two recovery bugs in M5 (see `recovery_manager.cpp.md`
 and `log_manager.cpp.md`); both now have deterministic tests in `recovery_test.cpp`.
+
+## M9 changes
+The bank and table crash loops use `SimulatePowerLoss` and record the starting durable end as an LSN.

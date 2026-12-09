@@ -72,3 +72,13 @@ After recovery and the transaction manager: `catalog_ = std::make_unique<minidb:
 - Lines 109-112: the event log is connected **after recovery**. Recovery can touch thousands of pages; its
   summary is reported separately (`LastRecovery()`), and the live stream starts clean.
 - Line 160: every checkpoint publishes `checkpoint` with its LSN.
+
+## M9 changes: truncation at quiet checkpoints (line 173)
+The checkpoint's fill function also notes whether the list of running transactions is empty (`quiet`). After the
+master record points at the new checkpoint, a quiet checkpoint calls `RestartAt`. Everything that makes this safe is
+already true at that moment:
+- the checkpoint latch is held exclusively: no page change and no new data record can happen;
+- every page has been flushed and the data file fsynced: nothing before the checkpoint is needed for redo;
+- no transaction with records is running: nothing is needed for undo;
+- the master record (already durable) names the checkpoint, which becomes the new log's first record.
+The Database constructor and destructor checkpoint, so **every open and close truncates** when nothing is running.

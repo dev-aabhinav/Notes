@@ -61,8 +61,13 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
     `src/lib/api.ts.md`, `src/lib/live.ts.md`, `src/App.tsx.md`, `src/components/*.md`, `src/lib/treeLayout.ts.md`,
     `src/tabs/*.md`, `src/styles.css.md`, the unit tests, `playwright.config.ts.md`, `e2e/dashboard.spec.ts.md`;
     then `bench/loadtest.sh.md` and the M8 section of `.github/workflows/ci.yml.md`
-13. Later milestone summaries `milestones/M9-summary.md` ... `M11-summary.md`.
-14. `INTERVIEW_PREP.md` (completed in M11).
+13. `milestones/M9-summary.md`, then: the M9 sections of `engine/include/minidb/log_manager.h.md`,
+    `engine/src/log_manager.cpp.md` (the core), `transaction_manager.cpp.md`, `database.*.md`,
+    `recovery_manager.cpp.md`; `engine/tests/txn_logging_test.cpp.md`; the M9 section of
+    `engine/tests/crash_workload.h.md` (the hidden race); then `server/include/minidb_server/checkpointer.h.md`,
+    `server/src/checkpointer.cpp.md`, and the M9 sections of `seed.cpp.md` and `bench/server_startup.sh.md`
+14. Later milestone summaries `milestones/M10-summary.md`, `M11-summary.md`.
+15. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -76,3 +81,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M6 SQL | [M6-summary.md](milestones/M6-summary.md) | no |
 | M7 HTTP API and live events | [M7-summary.md](milestones/M7-summary.md) | no |
 | M8 Web dashboard | [M8-summary.md](milestones/M8-summary.md) | no |
+| M9 Performance: read-only transactions, log truncation | [M9-summary.md](milestones/M9-summary.md) | no |

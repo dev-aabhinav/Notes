@@ -124,3 +124,42 @@ that the claim is made before recovery acts. The fsync is what makes the claim t
 - Line 210: after a flush (write + fsync), publish `log_flush` with the durable end.
 - `RecentLsns` (line 296): reads the ring starting at the oldest slot (`recent_next_`), skips empty slots
   (`kInvalidLsn`) and any LSN at or beyond `next_lsn_` (after `TruncateTo` cut a torn tail at startup).
+
+## M9 changes
+
+### Header and offsets
+- `MakeHeader` (line 36), `ReadHeader` (line 74): version 1 -> header 16, base 16; version 2 -> header 24, base from
+  bytes 16-23; unknown version -> error; a file too short for its header -> treated as new (its creation was cut
+  short, so it holds no records).
+- `Offset(lsn)` (in the header): `header_size + (lsn - base)`. `WriteBuffer`, `ReadRecord`, `TruncateTo` and
+  `RestartAt` all go through it, so the mapping lives in one place.
+- `ReadRecord` returns nothing for an LSN before the base: the dashboard's log tail simply skips truncated records.
+
+### Lazy BEGIN (`AppendLocked`, line 234)
+If a transaction's `prev_lsn` is still invalid and the record is not a BEGIN, a BEGIN is appended first, under the
+same mutex. The log is byte-for-byte what it would have been, except that read-only transactions are absent. It is
+recursive (`AppendLocked(begin)` inside `AppendLocked`), which is fine: the mutex is taken by the caller, not here.
+
+### `TruncateTo` (line 374): report before shrinking
+Recovery cuts a torn tail with `ftruncate`. The test observer is now told the new durable end *before* the file
+shrinks. The other order left a window: a kill between `ftruncate` and the report made a crash test believe bytes
+were durable that no longer existed. Its simulated power loss then cut "at" an LSN past the end of the file, which
+silently *extended* the file with zeros. It was found when the M9 helper started refusing exactly that (see
+`crash_workload.h.md`, M9). The race existed since M2 but was hidden.
+
+### `RestartAt` (line 395)
+1. Under the log mutex: flush everything; check that the checkpoint record is the **last** record (anything after
+   it would be lost; if something slipped in, do nothing and wait for the next quiet checkpoint).
+2. Write `<log>.tmp`: a version 2 header with `base = checkpoint_lsn`, then the checkpoint record's bytes. fsync it.
+3. `rename(tmp, log)`: atomic, so any reader of the path sees the old log or the new one, never a mix. Then fsync
+   the **directory** (line 26): a rename is a change to the directory, and is only durable once that is synced.
+4. Switch to the new file descriptor, set the base. LSNs are unchanged: the next record goes right after the
+   checkpoint, at the same LSN it would have had.
+
+**Crash at each step:** before the rename, the old log is intact and the leftover `.tmp` is deleted at the next
+open (line 129); after it, the new log starts with the checkpoint the master record points to. Both are tested
+(`TxnLoggingTest.ACrashDuringTruncationLosesNothing`, kill at step 1 and step 2).
+
+### C++ / POSIX first used here
+- **`rename(2)` as an atomic replace**, plus **fsync of a directory** to make it durable (the master record had used
+  the same pattern since M2; the log now does too).

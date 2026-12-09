@@ -39,3 +39,6 @@ Two scenarios use 16 frames instead of 8 (crabbing needs more pins per operation
   152; then the process dies. With the old single-pass undo: "key outside parent range". My first two
   attempts did NOT trigger the bug (a parent split separated the leaves; then no underflow): I printed
   recovery's undo lines to see why, and derived the shape that does.
+
+## M9 changes
+The test that cuts the log back to its durable end converts the LSN to a file offset (`FileOffsetOf`).

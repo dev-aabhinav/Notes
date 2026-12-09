@@ -33,3 +33,6 @@ build that worked yesterday fails today with no change on our side.
 
 ## M8 changes
 `src/load_test.cpp` joins `minidb_server_lib`.
+
+## M9 changes
+`src/checkpointer.cpp` joins `minidb_server_lib`.

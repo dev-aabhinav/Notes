@@ -86,3 +86,6 @@ New library sources: `schema.cpp`, `key_codec.cpp`, `slotted_page.cpp`, `table_h
 ## M7 changes
 `src/events.cpp` and `src/sql/deadline.cpp` join the library; `tests/events_test.cpp` and
 `tests/sql_policy_test.cpp` join `unit_tests`.
+
+## M9 changes
+`tests/txn_logging_test.cpp` joins `unit_tests`.

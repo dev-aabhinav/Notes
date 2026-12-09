@@ -55,3 +55,16 @@ Releasing before the commit is durable would let others read data a crash could 
 ## M7 changes
 `commit` (line 39) is published after the COMMIT record is durable; `abort` (line 70) after the rollback
 and ABORT record. So the dashboard never shows "commit" for a transaction a crash could still undo.
+
+## M9 changes: transactions that only read leave no trace
+- `Begin` no longer appends BEGIN (the log manager writes it before the first real record).
+- `Commit` (line 25): if `prev_lsn` is invalid (nothing in the log), no COMMIT record and **no fsync**. Locks are
+  released as always. **Why this is safe:** everything a reader saw was committed durably, because under strict 2PL a
+  writer keeps its X locks until after its COMMIT fsync returns. (READ UNCOMMITTED may see uncommitted data: by
+  definition, and unchanged by this.)
+- `FinishRollback` (line 66): no ABORT record for a transaction with nothing to undo.
+- `ActiveTransactions` (line 87): lists only transactions with records. A read-only transaction has nothing to undo,
+  and if it writes later, its first record comes after the checkpoint record (both are appended under the log mutex,
+  and the list is taken inside it), so recovery sees it by scanning from the checkpoint.
+
+Measured: 20 SELECTs went from 20 fsyncs and 40 records to none; read throughput about 6.5x.

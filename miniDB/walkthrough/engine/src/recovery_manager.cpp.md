@@ -161,3 +161,12 @@ by catalogue may slide a book into a box that is later "restored" from an old ph
 How it was found: the stress run showed "one key of an unacknowledged transaction left behind" and
 "key outside parent range"; the saved crashed files replayed deterministically; the log showed the
 order. The bug existed since M3; the M4 binary passed 360 runs where the M5 one failed 3 (timing).
+
+## M9 changes
+- Line 181: during the scan, any checkpoint record raises `max_txn_id` to its `next_txn_id - 1`. Without it, a full
+  scan of a truncated log (no master record) could find no transaction ids at all and start again at 1. Ids appear in
+  row tombstones on data pages, so a reused id could make a new transaction mistake an old deletion for its own.
+  Test: `TxnLoggingTest.TransactionIdsAreNotReusedAfterTruncation` (deletes the master record), checked by removing
+  the line (the test fails).
+- The comment on the full-scan fallback now says why it is still safe: the log's head is only cut at a quiet checkpoint,
+  which is then the first record.

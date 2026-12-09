@@ -52,3 +52,6 @@ directory, so it works however the server is started.
 
 ## M8 changes
 A `LoadTest` is created next to the crash lab and passed to the API; shutdown waits for a running load test too.
+
+## M9 changes
+A `Checkpointer` is created right after the database is open and seeded, and destroyed (thread stopped) before it.

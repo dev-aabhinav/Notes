@@ -90,3 +90,11 @@ sequenceDiagram
 (if any, within 3) they DO match, the key counts, the first differing key, the plan of the next
 transaction and what recovery did; and copy the crashed files aside (`<prefix>_failed.*`). Those
 copies replayed the undo-order bug deterministically and led straight to its fix.
+
+## M9 changes: `SimulatePowerLoss` (line 163)
+The power-loss simulation used to treat the durable end (an LSN) as a file size. Since truncation, LSN != offset.
+The helper now works in LSNs (`LogManager::EndLsnOf`) and converts only for the cut (`FileOffsetOf`). It also
+**refuses** a durable end past the file's end instead of "cutting" there: `truncate(2)` beyond the end *extends* a
+file with zeros, which is how the old code had silently hidden a real race (see `log_manager.cpp.md`, M9,
+`TruncateTo`). The first runs with the strict check failed 3 times in 8; with the race fixed, 8 in 8 passed.
+Used by the tree crash loop here and by the bank and table crash tests.

@@ -91,3 +91,33 @@ constructor makes the whole existing file durable (next section of `log_manager.
 - `SetEventLog`: publishes `log_flush` (the new durable end) after every flush.
 - `mu_` became `mutable`: `RecentLsns` is a const reader but must lock.
 - `recent_` is a 64-entry ring (`recent_next_ % 64`), the same trick as the event log, under `mu_`.
+
+## M9 changes: a base LSN, truncation, lazy BEGIN
+
+**Library analogy.** The register used to be one book that only ever got thicker. Now, at a moment when nobody is
+in the middle of anything and every change is already on the shelves, the clerk starts a fresh book whose first
+line is "checkpoint at entry 25,080,176". The entry numbers continue from the old book (they never restart), and
+the cover of the new book says which number its first line has.
+
+- **Format version 2** (24-byte header): magic, version 2, and `base_lsn`, the LSN of the first record in the file.
+  LSN x is at file offset `24 + (x - base)`. Version 1 logs (16-byte header, LSN = offset) are still read.
+- `RestartAt(checkpoint_lsn)`: rewrites the log as just that checkpoint record (see the `.cpp` walkthrough).
+- `FirstLsn()` is now the base, not a constant.
+- `FileOffsetOf(path, lsn)`, `EndLsnOf(path)`: static helpers for tests that cut log files by hand.
+- `SetRestartObserver`: tests kill the process at each step of a truncation.
+- `Truncations()`: a counter for tests and the dashboard.
+
+```mermaid
+flowchart LR
+    subgraph before["before RestartAt(C)"]
+        A["header base=24"] --> R1["... 1.5 GB of records ..."] --> CK1["CHECKPOINT at LSN C"]
+    end
+    subgraph after["after"]
+        B["header base=C"] --> CK2["CHECKPOINT at LSN C"] --> N["new records: LSN C+size, ..."]
+    end
+    before -->|"write .tmp, fsync, rename, fsync dir"| after
+```
+
+**Why LSNs must not restart.** Every data page stores the LSN of the last change applied to it. Redo repeats a
+record only if its LSN is greater than the page's LSN. If LSNs restarted at 24, new records would look *older*
+than changes already on the pages, and redo would skip them.
