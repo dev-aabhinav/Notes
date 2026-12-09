@@ -471,3 +471,13 @@ Internal-node subtleties worth re-deriving on a whiteboard:
 - borrow from the right: append (parent separator, right's child 0), raise right's `keys[1]`, then
   `right->RemoveAt(0)` (its old `keys[1]` becomes the unused `keys[0]`).
 Tested by 6,000 random operations on 24-byte keys against `std::map` with integrity checks.
+
+### M5: the scan iterator no longer recurses
+When the try-latch on the next leaf fails, the iterator lets go and re-descends from the root. It used
+to do that with `*this = tree_->Begin(resume_from_)`; the new iterator's constructor called
+`SkipToValid`, which could fail again and call `Begin` again: one stack level per failed try. Under
+TSan with heavy eviction the stack showed more than 20 levels. Now `SkipToValid` re-descends with
+`FindLeaf` (shared with `Begin`) and simply continues its loop. Correctness was never at stake (the
+recursion always ended), but an unbounded recursion in a loop that contention can prolong is a latent
+stack overflow. `BPlusTree` declares `friend class BPlusTreeIterator` so the iterator can call the
+private `FindLeaf`.

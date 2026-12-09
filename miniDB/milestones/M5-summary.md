@@ -50,6 +50,7 @@ flowchart TD
 | Test model: a second simulated power cut could remove bytes the first kept | a "matches done - 1" failure after the two fixes | after a cut, the surviving file is durable |
 | Slotted page: compaction could drop the free slot Insert had just picked | while writing it | choose the slot again after compacting |
 | My own mistake: mutation helper left a mutated binary (two false failures) | the next full run | helper now rebuilds after restoring |
+| Scan iterator re-descended by recursion (one stack level per failed try-latch, unbounded) | a TSan lock-order report whose stack showed 20+ nested `SkipToValid` / `Begin` frames | re-descend inside the loop (`FindLeaf`); suppression names the iterator (the try-latch was inlined) |
 
 The M4 binary passed 360 stress runs where the pre-fix M5 binary failed 3: the undo-order bug existed
 since M3 but M5's timing exposed it. The M3 result files ("1,000 / 1,000 passed") were true for those

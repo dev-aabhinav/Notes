@@ -17,3 +17,12 @@ test in its own process (as ctest and CI do) gave 134/134 clean with `halt_on_er
 
 The file also documents the lock hierarchy: checkpoint latch -> hash directory latch -> page latches (tree
 order) -> buffer pool mutex -> log mutex.
+
+## M5
+Added `deadlock:minidb::BPlusTreeIterator::SkipToValid`. The scan only try-latches while holding a
+leaf, so it cannot deadlock; the existing `Page::TryRLatch` entry stopped matching when the compiler
+inlined it into `SkipToValid` (the report's top frame was `SkipToValid` itself). Lesson: suppress by a
+function that is sure to appear in the stack, and say why.
+Also learned: running a TSan test with `--gtest_repeat` inside one process exhausts TSan's stack
+history and produces reports with `<null>` stacks that no suppression can match; ctest runs each test
+in its own process, which is what CI does.
