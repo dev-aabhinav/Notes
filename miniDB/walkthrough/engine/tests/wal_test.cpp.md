@@ -21,3 +21,23 @@ Unit tests for the log's building blocks, no crashes involved. Fixture `WalTest`
 `EXPECT_EQ(r->after.size(), 105u)`: the range is from the first changed byte (100) to the last (204),
 inclusive: 105 bytes, including the 95 unchanged bytes in between. That one assertion documents why the
 log volume is high (ADR 0017).
+
+## M4: `ObserverHearsOfDurableBytesBeforeOtherThreads`
+
+A regression test for the bug behind the rare 4-thread power-loss failure (see `log_manager.cpp.md`, Sync).
+It makes the race deterministic instead of waiting for a lucky kill:
+
+1. The observer sets `in_observer` and then **spins until `release`**, so thread `flusher` is held inside
+   `Sync`, after the fsync.
+2. A second thread calls `FlushUntil` for the same LSN.
+3. After 100 ms the test checks whether that call already returned. It must not: the bytes are durable,
+   but the observer has not finished, so nobody else may treat them as durable yet.
+4. `release` lets both threads finish; both are joined, so nothing outlives the test.
+
+With the old order (store, then observer) the second call returned through the lock-free fast path and
+the test failed; with the fix it waits for the mutex. The 100 ms is only how long the test is willing to
+watch for a wrong early return; it cannot make the correct code fail.
+
+C++ used: `std::atomic<bool>` flags shared between threads, `std::this_thread::yield()` in a spin-wait,
+lambdas capturing by reference (`[&]`), `std::thread::join`.
+

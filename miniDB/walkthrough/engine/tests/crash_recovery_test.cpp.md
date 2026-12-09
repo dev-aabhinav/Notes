@@ -28,6 +28,11 @@ lose data already handed to the OS; the power-loss loop did. That is the reason 
   runs under 4x load, 900 ASan tool kills and over 3,000 Release kills; one TSan failure in the same test was
   traced to "no progress" and fixed by `ensure_progress`, the most likely explanation for the ASan one too.
   CI runs ctest with `--output-on-failure`, so a recurrence will be diagnosable.
+  **Solved in M4:** CI caught it with output ("iteration 22, thread 1: contents match neither 128 nor 129
+  finished transactions"). Cause: `LogManager::Sync` published `durable_end_` before telling the test's
+  observer, so the simulated power cut could remove a commit that was really durable. Fixed by swapping
+  the two lines; a deterministic test now covers it (`wal_test.cpp.md`). A test-only bug, not a durability
+  bug, and "no progress" was not the explanation after all.
 
 ## M4 additions: bank transfers with locks + kills
 `RunBankCrashLoop`: 20 accounts of 1,000; the child runs 4 teller threads doing SERIALIZABLE transfers through

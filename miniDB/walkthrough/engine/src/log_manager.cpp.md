@@ -40,6 +40,30 @@ next_lsn_ += record.size;
 durable observer. The observer runs **after** fsync returns: the published value is never ahead of
 reality, which the power-loss test depends on.
 
+**M4 fix: the observer is now called BEFORE `durable_end_` is stored** (it used to be after).
+
+```cpp
+if (durable_observer_) durable_observer_(written_end_);   // 1. tell the test
+durable_end_.store(written_end_);                          // 2. let other threads see it
+```
+
+Library analogy: the archivist photocopies the day's notes into the fireproof safe (fsync), then writes
+"safe up to page 40" on the board. Other clerks read the board and go home happy. The inspector (the
+test) keeps their own record. In the old order the board was updated first and the inspector second; a
+clerk could read the board and leave, the building burned before the inspector wrote anything, and the
+inspector later "lost" a page that was in fact in the safe.
+
+What went wrong in code: thread A, inside `Sync` (holding the log mutex), stored `durable_end_`. Thread B,
+whose COMMIT was already in that flushed buffer, called `FlushUntil`, took the **lock-free fast path**
+(`lsn < durable_end_`), returned, and the workload counted B's transaction as finished. A kill landed
+before A called the observer, so the test still had the old durable end, and its simulated power cut was
+allowed to cut **below** B's COMMIT. Recovery correctly treated B as unfinished, and the test reported
+"contents match neither N nor N+1". The engine was durable all along: only the test's knowledge of
+durability lagged.
+
+What breaks if the order is reversed again: `WalTest.ObserverHearsOfDurableBytesBeforeOtherThreads`
+fails at once, and the 4-thread power-loss crash test fails rarely (about once in a few dozen runs).
+
 ## FlushUntil (line 159)
 ```cpp
 if (lsn < durable_end_) return;

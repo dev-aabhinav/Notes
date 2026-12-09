@@ -26,7 +26,7 @@ flowchart LR
 ## Verified results
 | Check | Result | Source |
 |---|---|---|
-| Tests in Release, ASan+UBSan, TSan | 159 / 159; 10 full Release runs and 3 each sanitizer run after the flakiness fixes, all green | local; CI |
+| Tests in Release, ASan+UBSan, TSan | 160 / 160 after the observer fix (3 Release runs, 1 ASan, 1 TSan); before it, 159 / 159 in 10 Release and 3 runs of each sanitizer | local; CI |
 | Every M4 commit builds and passes on its own | yes (147 -> 156 -> 158 -> 159) | checked |
 | Injected bugs caught (writes without X lock; scans without tree S lock; no FIFO) | 3 / 3 | mutation runs |
 | Bank transfers with locks, 4 threads, random kills | 300 / 300 recoveries with the exact total (4,421 transfers) | `bench/results/bank_crash_test_2026-12-09.md` |
@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | Test asserted "a deadlock happened" in a timing-dependent scenario | failed once in a fresh clone (threads barely overlapped; no update was lost) | removed; a deterministic deadlock test added |
 | Two more timing-dependent assertions (scans > 0, audits > 0) | audit after the above | do-while loops |
-| The M3 "unexplained" 4-thread crash-test failure appeared once more at the start of M4, again without captured output | full-suite run | a helper now keeps ctest's log on any failure and the crash tests write `crash_test_failures.log`; 16 later full runs did not reproduce it. **Still unexplained.** |
+| The M3 "unexplained" 4-thread power-loss crash-test failure | appeared again locally without output, then in CI's ASan job with output: "contents match neither 128 nor 129 finished transactions" | **Solved.** `LogManager::Sync` published `durable_end_` before calling the crash test's observer. Another thread's `FlushUntil` saw the new value, returned without the lock, and its commit was counted; a kill before the observer ran let the simulated power cut remove that commit. The engine was durable; the test's knowledge lagged. Fix: observer first, then publish. A new deterministic test fails on the old order. |
 
 ## Key decisions and trade-offs (ADR 0008, 0024)
 | Decision | Trade-off |
@@ -110,3 +110,6 @@ detection on wait rather than periodically, and group commit to shorten lock hol
 3. Walk through the read-then-write deadlock on a single key: who waits for whom, what the detector does, and what the application must do next.
 4. Why must TransactionalTree take its locks before touching the B+ tree, never while holding a page latch?
 5. One of my tests asserted that a deadlock happened, and it failed once. Why was the assertion wrong even though the code was right?
+
+Bonus (the solved mystery): in `LogManager::Sync`, why must the observer be called before `durable_end_` is
+stored, and why could the bug only appear with several threads AND simulated power loss?
