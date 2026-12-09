@@ -62,3 +62,6 @@ Node 22 with npm's cache keyed on `web/package-lock.json`; builds only `minidb_s
 (Release, `-Werror`, no tests or benchmarks) because the end-to-end tests need them; then `npm ci` (exact lockfile
 install), type-check, unit tests, production build, and Playwright with Chromium (`--with-deps` installs the
 browser's system libraries on the runner).
+
+## M10 note
+Deploys live in a separate workflow (`deploy.yml`) that runs after this one succeeds on `main`.

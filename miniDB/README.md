@@ -66,8 +66,11 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
     `recovery_manager.cpp.md`; `engine/tests/txn_logging_test.cpp.md`; the M9 section of
     `engine/tests/crash_workload.h.md` (the hidden race); then `server/include/minidb_server/checkpointer.h.md`,
     `server/src/checkpointer.cpp.md`, and the M9 sections of `seed.cpp.md` and `bench/server_startup.sh.md`
-14. Later milestone summaries `milestones/M10-summary.md`, `M11-summary.md`.
-15. `INTERVIEW_PREP.md` (completed in M11).
+14. `milestones/M10-summary.md`, then: `deploy/Dockerfile.md`, `.dockerignore.md`, `deploy/compose.yaml.md`,
+    `deploy/Caddyfile.md`, `deploy/.env.example.md`, `deploy/setup-vm.sh.md`, `deploy/deploy.sh.md`,
+    `deploy/backup.sh.md`, `deploy/restore.sh.md`, `.github/workflows/deploy.yml.md`, `web/vercel.json.md`
+15. Later: `milestones/M11-summary.md`.
+16. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -82,3 +85,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M7 HTTP API and live events | [M7-summary.md](milestones/M7-summary.md) | no |
 | M8 Web dashboard | [M8-summary.md](milestones/M8-summary.md) | no |
 | M9 Performance: read-only transactions, log truncation | [M9-summary.md](milestones/M9-summary.md) | no |
+| M10 Deployment | [M10-summary.md](milestones/M10-summary.md) | no |

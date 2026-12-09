@@ -256,3 +256,22 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Directory fsync | Making the library's index card for the swap permanent. | fsync of the directory, which makes a rename (or create) durable. |
 | Before/after measurement | Timing the same race before and after a change, same track, same day. | Benchmarks of old and new code under identical conditions, to attribute a difference to the change. |
 | Tail latency (p99) | The wait the unlucky 1 in 100 have. | The 99th percentile of latency. |
+
+## Added in M10
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| Container image | A sealed box with the program and everything it needs. | A file-system snapshot plus settings that Docker runs as an isolated process. |
+| Multi-stage build | Build in the workshop, ship only the furniture. | A Dockerfile whose final image copies only artifacts from earlier build stages. |
+| Volume | A shelf that stays when the box is replaced. | Storage managed by Docker that outlives containers. |
+| Health check | The guard asking "are you all right?" every 15 seconds. | A command Docker runs periodically; its result marks the container healthy or not. |
+| Reverse proxy | The receptionist who takes every visitor to the right room. | A server that accepts client connections and forwards them to a backend (Caddy here). |
+| TLS / HTTPS certificate | A sealed, signed ID card for the website. | A certificate proving a domain's identity, letting browsers encrypt traffic to it. |
+| Let's Encrypt / ACME | A free ID-card office with an automated counter. | A free certificate authority; ACME is the protocol tools like Caddy use to get and renew certificates. |
+| Multi-architecture image | The same box packed for two kinds of shelf. | One image tag with variants for amd64 (x86) and arm64; Docker pulls the matching one. |
+| Container registry | A warehouse of sealed boxes. | A server storing images (GitHub Container Registry here). |
+| Smoke test | Switch it on and see if smoke comes out. | A quick end-to-end check that a build basically works before using it. |
+| Rollback | Put the old furniture back. | Returning to the previous version when a new one fails. |
+| Host key pinning | Only accept the building whose key you already know. | Trusting an SSH server only if its key matches one recorded in advance. |
+| Idle reclamation | The landlord taking back an unused free room. | A cloud provider deleting free resources it considers unused. |
+| Idempotent script | Running it twice does no more than running it once. | A script whose repeated runs leave the same end state. |
