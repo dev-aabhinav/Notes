@@ -53,3 +53,8 @@ is destroyed first (its heaps and trees use the buffer pool and the transaction 
 
 ## M6
 `Stats()`: the planner's `sql::StatsManager`, shared by all sessions (declared after `catalog_`).
+
+## M7 changes
+`EventLog events_` is declared **first** among the members (line 93). Members are destroyed in reverse
+order, so the event log is destroyed last, after every component that holds a pointer to it.
+`Events()` gives the server access.

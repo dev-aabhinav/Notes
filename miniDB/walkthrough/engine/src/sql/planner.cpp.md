@@ -15,3 +15,6 @@ Read `planner.h.md` first.
 - `PlanTableAccess`: the cheapest access for DELETE / UPDATE.
 **C++ notes:** a lambda captured by reference (`raise_lo`, `lower_hi`) mutates the enclosing locals; a
 local `struct JoinChoice` with default member initialisers keeps the best plan found so far.
+
+## M7 changes
+`LookupTable` first asks `ctx_->resolve_table` if it is set (one line). Everything else is unchanged.

@@ -145,4 +145,28 @@ appears (the file listed here) and only referred to afterwards.
 | `<cctype>` with `unsigned char` | `isalpha(c)` on a negative char is undefined behaviour | `sql/lexer.cpp.md` |
 | small function templates for readability | `Is<SelectStmt>(stmt)` | `sql/session.cpp.md` |
 
-Coming in later milestones: HTTP server threads and JSON (M7).
+
+## Added in M7
+
+| Feature | One-line meaning | First explained in |
+|---|---|---|
+| `std::array` of `std::atomic`, value-initialized with `{}` | a fixed array of counters, all zero, never copied | `engine/include/minidb/events.h.md` |
+| `std::vector<T> v = std::vector<T>(n)` vs `v{n}` | parentheses: n elements; braces: a list containing n | `events.h.md` |
+| `std::chrono::system_clock` vs `steady_clock` | wall time (can jump) vs a clock for durations (never goes back) | `engine/src/events.cpp.md` |
+| `thread_local` | one copy of the variable per thread | `engine/include/minidb/sql/deadline.h.md` |
+| looping over a braced list of pointers | `for (std::string* t : {&a, &b, &c})` | `engine/src/sql/session.cpp.md` (M7) |
+| `std::snprintf` | formatted output into a fixed buffer, never overflowing it | `server/src/json.cpp.md` |
+| `std::shared_ptr` | shared ownership by reference count; freed by the last owner | `server/include/minidb_server/visitors.h.md` |
+| `std::random_device` vs `std::mt19937` | OS randomness (for secrets) vs a fast, predictable generator (for reproducible data) | `server/src/visitors.cpp.md`, `server/src/seed.cpp.md` |
+| `std::unique_lock` with `std::try_to_lock`, `owns_lock()` | try a mutex without waiting | `server/src/visitors.cpp.md` |
+| forward declarations + `unique_ptr` to an incomplete type | keep a heavy header out of yours; define the destructor in the .cpp | `server/include/minidb_server/api.h.md` |
+| `std::exception_ptr`, `std::rethrow_exception` | hold "some exception" and catch it by type later | `server/src/api.cpp.md` |
+| lambda state shared across copies via `std::shared_ptr` | a callback that is copied must not keep separate counters | `server/src/api.cpp.md` |
+| `fork` + `execv`, `pipe2`, `dup2`, `poll`, `prctl(PR_SET_PDEATHSIG)`, `getppid`, `sigprocmask` (POSIX/Linux) | start another program safely from a multithreaded process | `server/src/crash_lab.cpp.md` |
+| `WIFEXITED` / `WEXITSTATUS` / `WIFSIGNALED` / `WTERMSIG` | how a child process ended | `server/src/crash_lab.cpp.md` |
+| `O_CLOEXEC` | the descriptor is closed when the process execs another program | `server/src/crash_lab.cpp.md` |
+| `pthread_sigmask` + `sigwait` | receive signals as an ordinary function return in one thread | `server/src/main.cpp.md` |
+| `std::thread::detach` | let a thread run unjoined (only safe if nothing it uses is destroyed) | `server/src/crashlab_worker.cpp.md` |
+| CMake `FetchContent`, `SYSTEM` includes, generator expressions | download a pinned dependency; no warnings from it; build-time paths | `server/CMakeLists.txt.md` |
+
+Coming in later milestones: the dashboard (TypeScript, React) in M8.

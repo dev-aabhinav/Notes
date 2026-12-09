@@ -82,3 +82,7 @@ New library sources: `schema.cpp`, `key_codec.cpp`, `slotted_page.cpp`, `table_h
 ## M6
 `src/sql/*.cpp` (lexer, parser, expression, binder, stats, executor, planner, session); tests
 `sql_parser_test`, `sql_test`, `sql_differential_test`; the `minidb_sql` tool (always built).
+
+## M7 changes
+`src/events.cpp` and `src/sql/deadline.cpp` join the library; `tests/events_test.cpp` and
+`tests/sql_policy_test.cpp` join `unit_tests`.

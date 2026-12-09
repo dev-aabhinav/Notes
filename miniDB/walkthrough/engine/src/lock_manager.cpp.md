@@ -61,3 +61,10 @@ wait (the waiter checks for a cycle when it blocks) or use timeouts.
 Compatibility matrix; shared locks together; X waits for S; covering; FIFO; upgrade waits; two-way deadlock
 (victim = younger); upgrade deadlock on one key; three-way cycle found by the background thread; intention
 locks (writers share a tree, scans wait for writers); a victim fails fast.
+
+## M7 changes
+- Line 102: publish `lock_wait` (transaction, resource) when a request has to wait, once per request.
+- Line 254: publish `deadlock` with the victim.
+Both run while the lock manager's mutex is held. The M4 rule "the lock manager's mutex is never held while
+calling anything else" now has one exception, the event log, which is safe because the event log's mutex
+is a leaf: it never calls anything or waits for anything while held.

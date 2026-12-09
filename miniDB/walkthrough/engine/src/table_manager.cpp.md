@@ -25,3 +25,9 @@ leaving index entries, failed insert leaving partial work, no unique key lock on
   the rows and calls the callback with no latch held; the next batch starts at `NextKey(last)` (+1 as a
   big-endian number). A mutation resuming AT the last key duplicated rows and was caught.
 - `Scan` / `IndexScan` are now thin wrappers that collect into a vector.
+
+## M7 changes
+`RequireNotDropped` (line 21) is checked in `LockForRead`, `Insert` and `DeleteIf`, always **after** the
+table lock is held. That order is what makes it airtight: `DropTable` sets the flag while holding X on the
+table, so anyone who gets the table lock afterwards sees the flag (the lock manager's mutex orders the
+two). Checking before taking the lock would leave a gap: check, then the drop happens, then the write.

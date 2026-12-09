@@ -47,3 +47,6 @@ std::unordered_map<ResourceId, Queue, ResourceIdHash> table_;
   pointers, not the nodes), so a sleeping waiter's `cv` never moves.
 
 Detector: `std::thread detector_`, stopped through `stop_` + `stop_cv_` (see `.cpp.md`).
+
+## M7 changes
+`SetEventLog(EventLog*)`: where `lock_wait` and `deadlock` events go (see `lock_manager.cpp.md`, M7).

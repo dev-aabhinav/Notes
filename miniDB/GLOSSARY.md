@@ -198,3 +198,30 @@ Plain-English first, then the precise meaning. Grows every milestone.
 | Differential testing | Two independent clerks answer the same question; compare. | Comparing a system's results with a separate reference implementation on random inputs. |
 | In-sample vs out-of-sample | Grading a student on the exact questions they studied. | Evaluating a fitted model on the data it was fitted on vs on new data. |
 
+
+## Added in M7
+
+| Term | Plain English | Precise meaning |
+|---|---|---|
+| HTTP API | The front desk's request forms. | Endpoints (method + path) that take requests and return responses, here JSON. |
+| Status code | The stamp on the answer: done, refused, your mistake, our mistake. | 2xx success, 4xx client error (400 bad, 401 who are you, 409 conflict, 413 too large, 429 too many), 5xx server error. |
+| CORS | The building's rule about which other buildings may send couriers. | Browser rule: a page from one origin may read responses from another only if the server allows it (`Access-Control-Allow-Origin`). |
+| Preflight | The courier phones ahead before delivering. | An `OPTIONS` request the browser sends before a cross-origin request with custom headers. |
+| Server-Sent Events (SSE) | A loudspeaker: the desk talks, listeners only listen. | One long HTTP response (`text/event-stream`) the server keeps writing messages into. |
+| Token (visitor token) | A wristband: show it and you are recognized. | A random secret identifying a session; whoever has it is that visitor. |
+| Namespace | A personal shelf with your label on it. | A prefix that keeps one visitor's table names apart from everyone else's. |
+| Rate limiting / token bucket | A jar of tickets refilled at a steady pace; each request takes one. | Allows bursts up to the bucket size, and a long-run average of the refill rate. |
+| Sliding window limit | "At most 10 in any 60 seconds." | Count of events in the last fixed duration, kept as a queue of timestamps. |
+| Statement timeout | An egg timer per request. | A statement is aborted (and its transaction rolled back) after a time limit. |
+| Ring buffer | A noticeboard with fixed slots: new cards cover the oldest. | A fixed-size array written at `index mod size`; old entries are overwritten. |
+| Event stream batching | Announcing four times a second, not for every card. | Grouping many events into one message per interval. |
+| fork / exec | Copy yourself, then become a different program. | `fork` duplicates the process; `exec` replaces its program, keeping the process id. |
+| Async-signal-safe | Things you may do while half-awake. | Functions safe to call in a signal handler or between `fork` and `exec` in a multithreaded program. |
+| Zombie process | A finished worker still waiting to hand in their report. | An exited child whose status nobody has collected with `waitpid`. |
+| Close-on-exec | Hand back your keys before you change jobs. | `O_CLOEXEC` / `FD_CLOEXEC`: the descriptor is closed when the process `exec`s another program. |
+| Signal mask | The doors you keep closed to interruptions. | The set of signals a thread has blocked; inherited by children and kept across `exec`. |
+| Parent-death signal | "If I leave, you leave." | `PR_SET_PDEATHSIG` (Linux): the kernel signals a child when the thread that created it exits. |
+| Data race | Two people writing on the same card at once, or one reading while the other writes. | Two threads access the same memory, at least one writes, without synchronization: undefined behaviour in C++. |
+| Try-lock | Try the door; if locked, do something else. | Acquire a lock only if free, never wait; cannot take part in a deadlock. |
+| Seed data (deterministic) | The same opening stock in every branch. | Data generated from a fixed random seed, identical on every run. |
+| X-Forwarded-For | The trail of couriers' stamps on a parcel. | Header listing client and proxy addresses; only the entries added by trusted proxies can be believed. |

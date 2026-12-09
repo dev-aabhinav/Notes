@@ -31,3 +31,8 @@ Limit 5  (est. rows=5 cost=0.1; actual rows=5 time=0.020 ms)
   that add timing (the "non-virtual interface" idiom).
 - `std::vector<std::unique_ptr<Executor>> children_`: the tree owns its children.
 - `dynamic_cast` in the planner to find the scan at the bottom and give it a budget.
+
+## M7 changes
+`ExecContext::resolve_table`, a `std::function<TableInfo*(const std::string&)>`: how the planner turns a
+table name into a table. Unset means "the catalog's names as they are" (M6 behaviour). A visitor's session
+sets it to its `ResolveTable`, so namespaces live entirely in the session and the planner stays unaware.

@@ -84,3 +84,10 @@ standard way to make commit throughput scale.
 ## M5
 `SetDurableObserver` now calls the observer at once with the current durable end, because the
 constructor makes the whole existing file durable (next section of `log_manager.cpp.md`).
+
+## M7 changes
+- `RecentLsns()`: the LSNs of the last 64 records appended, oldest first, for `/api/wal`. The API then
+  calls `ReadRecord` for each to describe it.
+- `SetEventLog`: publishes `log_flush` (the new durable end) after every flush.
+- `mu_` became `mutable`: `RecentLsns` is a const reader but must lock.
+- `recent_` is a 64-entry ring (`recent_next_ % 64`), the same trick as the event log, under `mu_`.

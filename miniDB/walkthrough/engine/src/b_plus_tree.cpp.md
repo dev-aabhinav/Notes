@@ -481,3 +481,9 @@ TSan with heavy eviction the stack showed more than 20 levels. Now `SkipToValid`
 recursion always ended), but an unbounded recursion in a loop that contention can prolong is a latent
 stack overflow. `BPlusTree` declares `friend class BPlusTreeIterator` so the iterator can call the
 private `FindLeaf`.
+
+## M7 changes
+Eight `Publish` calls: leaf split (`a` = left page, `b` = new right page), new root, internal split,
+root collapse, and four merges (merge with the right or left sibling, leaf or internal; `a` = the
+page that remains, `b` = the page removed). Nothing else changed. The events are what the dashboard's
+tree view animates.

@@ -132,3 +132,9 @@ see in every signature which functions modify pages).
 conversion beats a user-defined conversion); `Find(std::string(...))` picks the `string_view` one.
 `std::string_view` is a (pointer, length) view: no copy, but it must not outlive the string it views
 (the wrappers pass a temporary that lives until the end of the full expression - long enough).
+
+## M7 changes
+`Publish` (line 277): a private helper that forwards to the pool's event log if there is one. Splits,
+merges, new roots and root collapses become `split`, `merge`, `new_root`, `root_collapse` events
+(`b_plus_tree.cpp` lines 378-796). They are published while page latches are held; that is allowed
+because publishing only takes the event log's leaf mutex.

@@ -47,8 +47,16 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
     `sql/parser.h.md`, `sql/expression.h.md`, `sql/binder.h.md`, `sql/stats.h.md`, `sql/planner.h.md`,
     `sql/executor.h.md`, `sql/session.h.md` (+ their `.cpp.md`); then `sql_differential_test.cpp.md` and
     `bench/bench_sql.cpp.md`
-11. Later milestone summaries `milestones/M7-summary.md` ... `M11-summary.md`.
-12. `INTERVIEW_PREP.md` (completed in M11).
+11. `milestones/M7-summary.md`, then: `engine/include/minidb/events.h.md` + `.cpp.md`, `sql/deadline.h.md` +
+    `.cpp.md`, the M7 sections of `sql/session.*.md`, `catalog.*.md` (DROP TABLE), `table_manager.cpp.md`,
+    `key_codec.*.md`, `buffer_pool_manager.*.md` (Snapshot and the data race), `log_manager.*.md`,
+    `lock_manager.cpp.md`, `database.*.md`; then the server in this order: `server/CMakeLists.txt.md`,
+    `json.h.md` + `.cpp.md`, `visitors.h.md` + `.cpp.md`, `seed.*.md`, `crash_lab.h.md` + `.cpp.md`,
+    `crashlab_worker.cpp.md`, `api.h.md` + `.cpp.md`, `main.cpp.md`; then the tests `events_test.cpp.md`,
+    `sql_policy_test.cpp.md`, `server/tests/server_test.cpp.md`, and `bench/server_startup.sh.md`,
+    `bench/crashlab_runs.sh.md`
+12. Later milestone summaries `milestones/M8-summary.md` ... `M11-summary.md`.
+13. `INTERVIEW_PREP.md` (completed in M11).
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -60,3 +68,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M4 Transactions and locking | [M4-summary.md](milestones/M4-summary.md) | no |
 | M5 Tables, catalog, indexes | [M5-summary.md](milestones/M5-summary.md) | no |
 | M6 SQL | [M6-summary.md](milestones/M6-summary.md) | no |
+| M7 HTTP API and live events | [M7-summary.md](milestones/M7-summary.md) | no |

@@ -203,3 +203,31 @@ Test: `WalTest.EvictingADirtyPageForcesTheLogFirst` (1-frame pool; evicting the 
 Every public method begins with `std::lock_guard<std::mutex> lock(latch_);`. `GetFreeFrame` and
 `WriteBack` are private and called with the lock held. Evicting a victim reads its bytes without a page
 latch: safe, because a victim has pin count 0 and latches are only held while pinned.
+## M7 changes
+- `WriteBack` (line 69) counts and publishes `page_write`; `GetFreeFrame` (line 98) counts and publishes
+  `evict` with the page and the frame. Both run under the pool mutex, so publishing must never take a
+  lock that someone holding the event log mutex might wait for. It doesn't: the event log mutex is a leaf.
+- **`Snapshot` (line 255).** Under the pool mutex, copy each frame's page id, pin count and dirty flag
+  (all protected by that mutex). The page *type* is inside the page's bytes, which are protected by the
+  **page latch**, not the pool mutex. The first version read those 4 bytes without the latch, with a
+  comment saying "a stale value is fine for a display".
+  **That was a bug:** in C++ an unsynchronized read of memory another thread is writing is a *data race*,
+  which is undefined behaviour, not merely "a stale value". A test written while documenting M7
+  (`EventLogTest.PoolSnapshotsWhileWritersRun`) made TSan report it (`LeafNode::Init` writing,
+  `Snapshot` reading). The fix: `TryRLatch()` the page; if a writer holds it, report `kPageTypeBusy`.
+  **Why try, not wait:** the lock order is page latch -> pool mutex. Waiting for a page latch while
+  holding the pool mutex is the reverse order; a writer holding that latch and asking the pool for
+  another page would deadlock with us. A try-lock never waits, so it cannot be part of a cycle.
+
+```mermaid
+sequenceDiagram
+    participant W as writer thread
+    participant S as Snapshot (API thread)
+    W->>W: holds page 7 latch (writing)
+    S->>S: holds pool mutex
+    W->>S: wants pool mutex (FetchPage of a child) - waits
+    Note over S: if S now WAITED for page 7's latch: deadlock
+    S->>S: TryRLatch(page 7) fails -> "busy", continues
+    S->>S: releases pool mutex
+    W->>W: gets pool mutex, continues
+```

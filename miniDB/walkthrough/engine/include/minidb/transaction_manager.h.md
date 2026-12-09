@@ -44,3 +44,6 @@ what make logical undo safe: nobody else can have changed a key this transaction
 ## M5
 `IsActive(id)`: true while the transaction runs or rolls back; false once its COMMIT is durable or
 its rollback finished. The table heap reclaims a tombstone only when its deleter is no longer active.
+
+## M7 changes
+`SetEventLog(EventLog*)`: where `commit` and `abort` events go, published after the outcome is final.

@@ -143,3 +143,11 @@ private:
   which the checkpoint latch guarantees.
 - `BufferPoolFullError` comment: still fail-fast. With threads, waiting for a frame could deadlock (threads
   holding pins while waiting for each other's).
+## M7 changes: counters, events, `Snapshot`
+- `Evictions()`, `PagesWritten()`: atomic counters for `/api/metrics`.
+- `SetEventLog` / `Events()`: a plain pointer, `nullptr` by default (unit tests and benchmarks publish
+  nothing). `Database` sets it once in its constructor, before any other thread can use the pool, so
+  reading it later without a lock is safe: starting a thread "happens after" everything its creator did.
+  The B+ tree reaches the event log through the pool (`bpm_->Events()`), so no tree constructor changed.
+- `FrameInfo` + `Snapshot()`: one row per frame for the dashboard's buffer pool view.
+  `kPageTypeBusy = -1` marks a page that was being written at that instant (see the `.cpp` walkthrough).

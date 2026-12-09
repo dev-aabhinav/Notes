@@ -48,3 +48,8 @@ column: 209 bytes. Two VARCHAR(200): 418, refused.
   would return nothing.
 - No suffix in a non-unique index: the second row with the same city would be refused as a duplicate.
 - Zeros suffix for NULLs in UNIQUE: two rows with NULL email would conflict.
+
+## M7 changes: `Decode`
+The inverse of `Encode`, for the dashboard's tree view: key bytes -> column values, plus the RID suffix
+(`std::nullopt` for a UNIQUE index, whose suffix is zeros). Range-bound keys (filled with 0x00 / 0xFF)
+decode to meaningless values; the tree only stores real keys, so the view never sees them.

@@ -123,3 +123,6 @@ cmake -B x -DENABLE_SANITIZERS=ON -DENABLE_TSAN=ON     # must fail with our FATA
 
 ## M3 change
 `find_package(Threads REQUIRED)`: provides the `Threads::Threads` target used by tests, tools and benchmarks.
+## M7 changes
+`option(MINIDB_BUILD_SERVER ... ON)` and `add_subdirectory(server)`. The option exists because the server
+downloads cpp-httplib at configure time: someone building only the engine offline can turn it off.

@@ -118,3 +118,9 @@ Test: `RecoveryTest.LogFoundAtOpenIsMadeDurableBeforeRecoveryUsesIt` (child A le
 bytes, child B recovers with a tiny pool and dies at its first append, the parent cuts the log at the
 reported durable end). Honest limit: the simulation cannot tell whether an fsync happened; it checks
 that the claim is made before recovery acts. The fsync is what makes the claim true on a real disk.
+
+## M7 changes
+- Line 176: every append writes its LSN into the ring (under `mu_`, which the append already holds).
+- Line 210: after a flush (write + fsync), publish `log_flush` with the durable end.
+- `RecentLsns` (line 296): reads the ring starting at the oldest slot (`recent_next_`), skips empty slots
+  (`kInvalidLsn`) and any LSN at or beyond `next_lsn_` (after `TruncateTo` cut a torn tail at startup).

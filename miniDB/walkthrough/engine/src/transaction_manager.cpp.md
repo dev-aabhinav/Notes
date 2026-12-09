@@ -52,3 +52,6 @@ the log's critical section) can never be reversed. `ActiveTransactions` skips tr
 `locks_->ReleaseAll(txn)` in `Commit` (after `FlushUntil`) and in `FinishRollback` (after the ABORT record).
 Releasing before the commit is durable would let others read data a crash could still take away
 ("early lock release": a known optimization that needs extra care).
+## M7 changes
+`commit` (line 39) is published after the COMMIT record is durable; `abort` (line 70) after the rollback
+and ABORT record. So the dashboard never shows "commit" for a transaction a crash could still undo.

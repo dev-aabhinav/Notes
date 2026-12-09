@@ -41,3 +41,14 @@ that (page 0 zero), the next open bootstraps again. Page 0 with something else o
   never move, so `TableInfo*` handed out stays valid.
 - `std::shared_mutex` with `std::shared_lock` (readers) and `std::unique_lock` (DDL publish).
 - A function template `InTransaction(db, body)`: begin, run, commit, or abort and rethrow on exception.
+
+## M7 changes: DROP TABLE
+- `TableInfo::dropped` (line 64): an `std::atomic<bool>`, set by `DropTable`.
+- `DropTable(name)`: removes the table and its indexes, in its own transaction.
+- `dropped_tables_`, `dropped_indexes_`: a "graveyard". Dropped objects are moved here instead of freed.
+
+**Why never free them?** A statement on another thread may have looked the table up just before the drop
+and still hold the `TableInfo*`. Freeing it would make that pointer dangle (use-after-free). Instead the
+object stays alive, flagged, and `TableManager` refuses to use it (`RequireNotDropped`). The cost: a few
+hundred bytes per dropped table until the server restarts. The table's *pages* are not reused either
+(no free-space map yet), so the data file only grows; ADR 0032 notes this.

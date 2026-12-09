@@ -67,3 +67,8 @@ transaction manager are created, continuing from the transaction id recovery rea
 ## M5
 After recovery and the transaction manager: `catalog_ = std::make_unique<minidb::Catalog>(this)`
 (bootstrap or load), then the usual checkpoint. A brand-new database therefore always has page 0 = header.
+
+## M7 changes
+- Lines 109-112: the event log is connected **after recovery**. Recovery can touch thousands of pages; its
+  summary is reported separately (`LastRecovery()`), and the live stream starts clean.
+- Line 160: every checkpoint publishes `checkpoint` with its LSN.

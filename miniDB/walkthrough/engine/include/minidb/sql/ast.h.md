@@ -27,3 +27,9 @@ asks which; `std::get<T>(v)` gets it (throws `std::bad_variant_access` if wrong)
 class + virtual functions, each statement stays a plain struct and the session dispatches in one place.
 
 `std::unique_ptr<Expr>` children: each node owns its subtree; destroying the root frees the whole tree.
+
+## M7 changes
+`DropTableStmt { table }`, added to the `StatementBody` variant. Adding a type to a `std::variant` makes
+every `std::visit` that does not handle it fail to compile, so the compiler points at each place that
+needs a DROP case. (Most of the code uses `std::get_if` / `Is<T>` chains, which the compiler does not
+check this way: `Session::Run` has an explicit DROP branch.)

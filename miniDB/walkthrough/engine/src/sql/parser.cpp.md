@@ -11,3 +11,9 @@
 - `Parse` requires the input to end after one statement; `ParseScript` requires `;` between statements.
 **C++ feature: `[[noreturn]]`** tells the compiler (and reader) the function never returns, so a function
 returning a value may end with `Fail(...)` without a "missing return" warning.
+
+## M7 changes
+- `drop` becomes a reserved word, so it cannot be a table or column name.
+- Line 121: `DROP TABLE name`. Nothing else (no `IF EXISTS`, no CASCADE).
+- The "expected a statement (...)" message lists DROP. `sql_parser_test` now uses `TRUNCATE` as its
+  example of an unknown statement, since DROP is known.
