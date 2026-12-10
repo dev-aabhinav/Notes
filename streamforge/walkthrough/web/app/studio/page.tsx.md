@@ -31,3 +31,6 @@ flowchart TD
   "Your videos" (`StudioVideoList`). An `uploads` counter is bumped by
   `onUploaded` and passed as `refreshKey`, so the list fetches again when an
   upload finishes.
+
+## M7 changes
+- Adds an **Analytics** link to `/studio/analytics`.

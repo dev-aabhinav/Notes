@@ -19,3 +19,9 @@ videos 24 at a time with "Load more" (`useCardPages("/videos")` +
 studio. It is a client component (`"use client"`) because it fetches in
 the browser. "Trending" is not here yet: it needs view counts (M7), and we
 will not fake them.
+
+## M7 changes
+- Two tabs, **Latest** and **Trending** (`role="tablist"`/`tab`,
+  `aria-selected`). Trending reads `/videos/trending`; with nothing
+  watched in the last 7 days it says "Nothing trending yet" rather than
+  padding the list with unwatched videos.

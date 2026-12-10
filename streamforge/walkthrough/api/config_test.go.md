@@ -22,3 +22,7 @@ reported in one error; the overrides test sets `S3_PUBLIC_ENDPOINT` and
 - `TestMediaBaseURLMustBeAbsolute`: relative paths, a missing scheme, `ftp://`
   and a scheme with no host are each rejected with an error naming
   `MEDIA_BASE_URL`.
+
+## M7 changes
+- Default `ViewFlushInterval` is 10 s; a value below 1 s or unparseable is
+  rejected with an error naming the variable.

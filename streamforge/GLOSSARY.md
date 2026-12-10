@@ -458,3 +458,72 @@ Film-studio analogy in *italics* where it helps.
 - **Dynamic route segment**: a folder like `[id]` matching any value.
 - **Device emulation**: a desktop browser imitating a phone's screen, pixel
   ratio and touch (Playwright `devices["iPhone 13"]`).
+
+## Views and analytics (M7)
+- **Watch session**: a server-side record (the ticket) of one viewer
+  watching one video, created when playback starts; heartbeats are added
+  to it. Bound to its viewer and video; expires after 30 idle minutes.
+- **Heartbeat**: a small report every 10 s (and on pause, end, leaving):
+  "I played this many ms and reached these parts".
+- **Credit capping**: the server credits at most the real time since the
+  last heartbeat + 2 s slack, and at most 60 s, whatever the client claims.
+  You can't watch faster than real time.
+- **View threshold**: 30 s of credited watching, or half the video if
+  shorter.
+- **Viewer id**: `u:<user id>` when logged in, else `a:<sf_viewer cookie>`
+  (random, HttpOnly).
+- **De-duplication (`SET NX EX`)**: "set this key only if it doesn't exist,
+  with an expiry". The first view per viewer per video per 24 h sets it;
+  later ones find it already there.
+- **Per-IP cap**: at most 20 views per video per day from one IP, so
+  clearing cookies doesn't make unlimited views.
+- **Pseudonymisation with a daily salt**: storing `sha256(salt | ip)`
+  instead of the IP. The salt is random per day and expires, so hashes
+  can't be linked across days or reversed by trying all IPs.
+- **Lua script in Redis**: runs atomically (nothing else runs in between),
+  so check-then-update logic has no race. One round trip per heartbeat.
+- **`HSETNX`**: set a hash field only if missing; used so each session
+  counts each retention bucket once.
+- **Write-behind / batching**: counts collect in Redis and are written to
+  Postgres in batches every 10 s, instead of one row update per heartbeat
+  (which would make one hot video's row a lock hotspot).
+- **Dirty set**: a Redis set of "day|video" members that have pending
+  counts; the flusher's to-do list.
+- **`SPOP`**: remove and return random members of a set. Each pending
+  count goes to exactly one flusher, even with many API instances.
+- **`MULTI` / transaction in Redis**: queue several commands and run them
+  together (here: read and delete each pending hash).
+- **Compensating restore**: if the Postgres write fails, add the counts
+  back to Redis (`HINCRBY`), so they're retried rather than lost.
+- **Crash window**: the moment between taking counts out of Redis and the
+  Postgres commit. A crash there loses at most one batch. Accepted
+  (documented in ADR 0027) instead of a heavier exactly-once design.
+- **At-most-once vs at-least-once vs exactly-once**: lose rarely but never
+  double / double rarely but never lose / neither (needs idempotent writes
+  or a shared transaction). Our flush is at-most-once in a crash, and
+  loses nothing on ordinary DB errors.
+- **Upsert** (`INSERT ... ON CONFLICT DO UPDATE`): add to an existing row
+  or create it.
+- **`unnest` batch insert**: send parallel arrays and expand them to rows,
+  one statement for many rows.
+- **Time decay / half-life**: trending score = views × 0.5^(age in days /
+  2). A view loses half its weight every 2 days.
+- **Audience retention curve**: share of sessions still watching at each
+  5% of the video.
+- **`generate_series` zero-fill**: produce a row for every day in a range
+  and LEFT JOIN the data, so missing days show as 0.
+- **UTC day**: counts are filed by the UTC date they happened, the same on
+  every server and in every query.
+- **Stat tile**: a headline number with a label, instead of a one-bar chart.
+- **Table view**: the chart's numbers as a table, for screen readers,
+  colour-vision differences and copying.
+- **ResizeObserver**: browser API that reports an element's size changes;
+  charts draw at the real width.
+- **Hit target**: the area that reacts to the pointer; larger than a thin
+  mark so it is easy to hover.
+- **`keepalive` fetch**: a request allowed to finish after the page unloads.
+- **Page Visibility API** (`visibilitychange`, `document.visibilityState`):
+  tells you when the tab is hidden; the reliable "user left" signal on
+  phones.
+- **`performance.now()`**: a monotonic millisecond clock, unaffected by
+  changes to the computer's time.

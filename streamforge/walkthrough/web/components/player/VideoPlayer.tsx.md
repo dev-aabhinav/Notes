@@ -167,3 +167,8 @@ The e2e covers it, and mocking MSE would test our mock, not playback.
   background, and the next video has two players fighting over one element.
 - FRAG_LOADING vs FRAG_CHANGED split: the stats panel would mislead
   ("still 720p" while ABR has already dropped to 360p).
+
+## M7 changes
+- New `videoId` prop; the player calls `useViewTracking(videoRef, videoId)`.
+  The player stays in charge of playback; the hook only listens to the
+  `<video>` element's events.

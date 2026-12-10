@@ -103,3 +103,18 @@ New routes:
 
 Note `GET /videos/{videoID}` (public, M5) and `PATCH /videos/{videoID}`
 (owner) share a path with different methods and different middleware.
+
+## M7 changes
+- Imports `views`. `Options` gains `WatchStartLimit` (default 60 per
+  minute per IP) and `ViewFlushInterval` (default 10 s, reported to the
+  dashboard). `Deps` and `Server` gain `Views *views.Counter`.
+- New public routes: `GET /videos/trending`,
+  `POST /videos/{videoID}/watch-sessions`,
+  `POST /videos/{videoID}/watch-sessions/{sessionID}/heartbeats`.
+  Heartbeats are public on purpose: anonymous viewers count too; the
+  session-to-viewer binding and the credit cap stop abuse.
+- New routes behind `requireUser`: `GET /me/analytics`,
+  `GET /videos/{videoID}/analytics` (owner check in the handler).
+- `/videos/trending` is registered before `/videos/{videoID}`; chi would
+  match it either way (static segments win), but reading top-down matches
+  how it routes.

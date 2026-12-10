@@ -35,3 +35,7 @@ down, largest whole unit, clock skew → "just now", ms/s/min.
 
 ## What would break if removed
 Every card and the pipeline view would show raw numbers.
+
+## M7 changes
+- `formatWatchTime(ms)`: "45 s", "12 min", "3.4 h": rounded for a
+  dashboard tile, not a stopwatch.
