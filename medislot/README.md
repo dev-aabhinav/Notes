@@ -20,7 +20,7 @@ Redis, with background jobs for holds, reminders and the waitlist.
 | Cache | Whiteboard showing free slots |
 | Cache invalidation | Wiping the whiteboard when the register changes |
 
-## Architecture (after M5)
+## Architecture (after M6)
 ```mermaid
 flowchart LR
     B["Browser (React)"] -- "/api/*" --> API["API (Express 5)"]
@@ -32,7 +32,7 @@ flowchart LR
 
 ## Reading order
 1. [ROADMAP.md](ROADMAP.md): milestones M0–M9 and the planned timeline
-2. [milestones/M0-summary.md](milestones/M0-summary.md), [milestones/M1-summary.md](milestones/M1-summary.md), [milestones/M2-summary.md](milestones/M2-summary.md), [milestones/M3-summary.md](milestones/M3-summary.md), [milestones/M4-summary.md](milestones/M4-summary.md), [milestones/M5-summary.md](milestones/M5-summary.md)
+2. [milestones/M0-summary.md](milestones/M0-summary.md), [milestones/M1-summary.md](milestones/M1-summary.md), [milestones/M2-summary.md](milestones/M2-summary.md), [milestones/M3-summary.md](milestones/M3-summary.md), [milestones/M4-summary.md](milestones/M4-summary.md), [milestones/M5-summary.md](milestones/M5-summary.md), [milestones/M6-summary.md](milestones/M6-summary.md)
 3. [GLOSSARY.md](GLOSSARY.md): look up any term
 4. Walkthroughs, in this order (the order a request travels):
    - Config & tooling: [package.json](walkthrough/package.json.md) · [tsconfig.base.json](walkthrough/tsconfig.base.json.md) · [eslint.config.js](walkthrough/eslint.config.js.md) · [vitest.config.ts](walkthrough/vitest.config.ts.md) · [.env.example](walkthrough/.env.example.md) · [docker-compose.yml](walkthrough/docker-compose.yml.md)
@@ -45,7 +45,12 @@ flowchart LR
    - Caching & rate limits (M5): **[cache/availability-cache](walkthrough/apps/api/src/cache/availability-cache.ts.md)** → [routes/catalog (cached route)](walkthrough/apps/api/src/routes/catalog.ts.md) → **[middleware/rate-limit](walkthrough/apps/api/src/middleware/rate-limit.ts.md)** → [routes/auth (login limits)](walkthrough/apps/api/src/routes/auth.ts.md) · [bench-availability](walkthrough/apps/api/src/scripts/bench-availability.ts.md) · [tests](walkthrough/apps/api/test/m5-tests.md)
    - Tests setup: [global setup + context](walkthrough/apps/api/test/helpers/context.ts.md)
    - Shared: [index.ts](walkthrough/packages/shared/src/index.ts.md) · [health.ts](walkthrough/packages/shared/src/health.ts.md)
-   - Web: [main.tsx](walkthrough/apps/web/src/main.tsx.md) → [App.tsx](walkthrough/apps/web/src/App.tsx.md) → [health.ts](walkthrough/apps/web/src/health.ts.md) · [vite.config.ts](walkthrough/apps/web/vite.config.ts.md)
+   - Web foundations (M6): [main.tsx](walkthrough/apps/web/src/main.tsx.md) → **[App.tsx (routes)](walkthrough/apps/web/src/App.tsx.md)** → **[lib/api](walkthrough/apps/web/src/lib/api.ts.md)** → [auth/AuthProvider](walkthrough/apps/web/src/auth/AuthProvider.tsx.md) → [components/Layout](walkthrough/apps/web/src/components/Layout.tsx.md) → [components/ui](walkthrough/apps/web/src/components/ui.tsx.md) · [lib/use-async](walkthrough/apps/web/src/lib/use-async.ts.md) · **[lib/use-idempotent](walkthrough/apps/web/src/lib/use-idempotent.ts.md)** · [lib/format (timezones, money)](walkthrough/apps/web/src/lib/format.ts.md) · [lib/countdown](walkthrough/apps/web/src/lib/countdown.ts.md) · [lib/form](walkthrough/apps/web/src/lib/form.ts.md) · [health.ts](walkthrough/apps/web/src/health.ts.md) · [ApiStatus](walkthrough/apps/web/src/components/ApiStatus.tsx.md) · [vite.config.ts](walkthrough/apps/web/vite.config.ts.md)
+   - Patient (M6): [DoctorSearch](walkthrough/apps/web/src/pages/patient/DoctorSearch.tsx.md) → **[DoctorDetail (hold, confirm, waitlist, reschedule)](walkthrough/apps/web/src/pages/patient/DoctorDetail.tsx.md)** → [HoldPanel](walkthrough/apps/web/src/components/HoldPanel.tsx.md) · [DateStrip](walkthrough/apps/web/src/components/DateStrip.tsx.md) · [SlotGrid](walkthrough/apps/web/src/components/SlotGrid.tsx.md) → [Appointments](walkthrough/apps/web/src/pages/patient/Appointments.tsx.md) · [Home](walkthrough/apps/web/src/pages/Home.tsx.md) · [Login](walkthrough/apps/web/src/pages/Login.tsx.md) · [Signup](walkthrough/apps/web/src/pages/Signup.tsx.md) · [NotFound](walkthrough/apps/web/src/pages/NotFound.tsx.md)
+   - Doctor (M6): [routes/doctor (day endpoint)](walkthrough/apps/api/src/routes/doctor.ts.md) → [DoctorDay](walkthrough/apps/web/src/pages/doctor/DoctorDay.tsx.md) → [WeeklySchedule](walkthrough/apps/web/src/pages/doctor/WeeklySchedule.tsx.md) → [Leave](walkthrough/apps/web/src/pages/doctor/Leave.tsx.md)
+   - Admin (M6): [shared admin.ts](walkthrough/packages/shared/src/admin.ts.md) → [routes/admin (M6 section)](walkthrough/apps/api/src/routes/admin.ts.md) → [ClinicOverview](walkthrough/apps/web/src/pages/admin/ClinicOverview.tsx.md) → [Doctors](walkthrough/apps/web/src/pages/admin/Doctors.tsx.md) → [FailedJobs](walkthrough/apps/web/src/pages/admin/FailedJobs.tsx.md)
+   - Concurrency Lab (M6): [shared lab.ts](walkthrough/packages/shared/src/lab.ts.md) → **[lab/service](walkthrough/apps/api/src/lab/service.ts.md)** → [routes/lab (streaming)](walkthrough/apps/api/src/routes/lab.ts.md) → [lib/lab-stream](walkthrough/apps/web/src/lib/lab-stream.ts.md) → **[ConcurrencyLab page](walkthrough/apps/web/src/pages/lab/ConcurrencyLab.tsx.md)**
+   - Frontend tests (M6): [web unit tests](walkthrough/apps/web/src/lib/tests.md) · [playwright.config](walkthrough/apps/web/playwright.config.ts.md) · **[browser specs](walkthrough/apps/web/e2e/specs.md)** · [prepare-e2e-db](walkthrough/apps/api/src/scripts/prepare-e2e-db.ts.md) · [API tests](walkthrough/apps/api/test/m6-tests.md)
    - Shipping: [Dockerfile](walkthrough/Dockerfile.md) · [ci.yml](walkthrough/.github/workflows/ci.yml.md)
 5. The ADRs in the code repo: `docs/adr/` (why each technology)
 

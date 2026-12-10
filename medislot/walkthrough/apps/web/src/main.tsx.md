@@ -11,6 +11,6 @@ createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictM
 - `!` (non-null assertion) tells TypeScript "this element definitely exists".
   It does: it's in `index.html`. If it didn't, the page would be blank anyway.
 - `StrictMode` (development only) runs components and effects **twice** to
-  expose bugs like missing cleanup. That's why `App.tsx` has a `cancelled` flag.
+  expose bugs like missing cleanup. That's why `components/ApiStatus.tsx` (formerly `App.tsx`) has a `cancelled` flag.
 
 `import './index.css'` makes Vite include Tailwind's generated CSS.

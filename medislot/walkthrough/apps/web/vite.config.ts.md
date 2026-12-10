@@ -13,3 +13,6 @@ app with instant reload; `npm run build` produces static files in `dist/`.
 
 Remove the proxy → `fetch('/api/health/ready')` hits Vite itself, gets the
 HTML page back, and Zod's `parse` fails → "API not reachable".
+
+**M6:** the target is `process.env.API_PROXY_TARGET ?? 'http://localhost:4000'`
+so the browser tests can run their own API on port 4100 without touching your dev API.
