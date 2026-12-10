@@ -48,3 +48,7 @@ wg.Wait()
 `TestCheckSchema`: a freshly migrated database passes; after deleting the
 newest row from `goose_db_version` (goose's record of applied migrations),
 `CheckSchema` returns `ErrSchemaBehind`.
+
+## M6 changes
+The channel test calls `ChannelVideos(ctx, channelID, nil, 10)` (first
+page) instead of the removed `ListChannelVideos`.

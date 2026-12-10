@@ -53,3 +53,11 @@ A minimal site header on every page: "StreamForge" (home), "Upload"
 navigation (search, channel, account menu) comes with the product pages in M6.
 Because it lives in the root layout, it is rendered once and kept across
 page changes.
+
+## M6 changes
+- The inline header was replaced by `<SiteHeader />`, and everything is
+  wrapped in `<SessionProvider>` so the session is loaded once. The layout
+  stays mounted while you move between pages, so the header never
+  flickers.
+- `export const viewport = { width: "device-width", initialScale: 1 }`:
+  phones render at their real width instead of a zoomed-out desktop page.

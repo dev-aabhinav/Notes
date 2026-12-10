@@ -45,3 +45,13 @@ and the component simple.
 - `data-testid` attributes: stable hooks for the Playwright script, so tests
   do not break when wording or styling changes.
 - `aria-live="polite"`: screen readers announce state changes.
+
+## M6 changes
+- An optional **title** input (the file name is used if empty; editable
+  later), passed to the `Uploader`, disabled during an upload.
+- After the upload is done it shows a "Processing" box with the live
+  `PipelineView` for that video and a Details link. The director watches
+  the footage go straight into editing without leaving the page.
+- `onUploaded(videoId)` is called once per finished upload (a ref
+  remembers which id was reported, because the effect can run more than
+  once for the same snapshot).

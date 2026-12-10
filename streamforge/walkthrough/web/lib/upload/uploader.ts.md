@@ -177,3 +177,16 @@ video's duration". The server re-checks the real duration with ffprobe in M4.
 the rest with three workers and jittered retries. Pause, network loss and
 reload all reuse it. A generation counter makes cancellation safe because you
 can't kill a JavaScript promise."
+
+## M6 changes
+**Bug fix in `readDuration`, found by the M6 product tour.** It loaded the
+file into a hidden `<video>` through a `blob:` URL to read its duration,
+then revoked the URL in `onloadedmetadata`. But the element can keep
+reading the file after metadata arrives, and its next read failed:
+`net::ERR_FILE_NOT_FOUND` in the console, intermittently (a race). Now a
+`done()` helper first detaches the handlers, removes `src` and calls
+`load()` (which aborts any read in progress), and only then is the URL
+revoked. Three clean runs afterwards.
+
+Interview angle: a resource released while something asynchronous still
+uses it. The fix is ordering: stop the user, then free the resource.

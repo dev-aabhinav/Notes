@@ -118,3 +118,13 @@ step 2 without doing anything.
 ### Measured
 Whole job for a 60 s 1080p30 generated clip: 46.5 s; 60 s 720p: 21.8 s
 (4 vCPU dev container, local MinIO; bench/results/2026-12-10-m4-transcode.md).
+
+## M6 changes
+- Uses the new `tracker` (see `progress.go.md`): `step("download")`,
+  `step("probe")`, `probed(width, height, duration, rendition names)`,
+  `step("encode")` with `percent(...)` from FFmpeg's progress, then
+  `thumbnails`, `upload`, `publish`, and `done()` after `FinishTranscode`.
+- The old local `Progress` struct (with a separate `"probed"` step) was
+  removed; probe results are now fields on the same Progress.
+- `encode()` now takes the planned renditions and the tracker, so it can
+  report percentages through it.

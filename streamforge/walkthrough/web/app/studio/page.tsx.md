@@ -23,3 +23,11 @@ flowchart TD
   re-running on every render.
 - The account line shows email and channel handle so you always know which
   account you are uploading as.
+
+## M6 changes
+- Reads the user from `useSession()` instead of fetching `/api/me` itself;
+  invite redemption calls `refresh()`.
+- Two sections: "Upload a video" (the uploader, or invite redemption) and
+  "Your videos" (`StudioVideoList`). An `uploads` counter is bumped by
+  `onUploaded` and passed as `refreshKey`, so the list fetches again when an
+  upload finishes.

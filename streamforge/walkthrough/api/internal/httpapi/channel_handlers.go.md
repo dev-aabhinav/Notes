@@ -14,3 +14,7 @@
   entirely. Here both fields are sent each time; PATCH still describes the
   intent ("modify my channel") and leaves room for optional fields later.
 - Name trimmed, 1-100 characters; description up to 5000.
+
+## M6 changes
+`handleGetChannel` moved to `feed_handlers.go` (it is now a paged card
+list). This file keeps only the channel update handler.

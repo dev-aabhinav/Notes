@@ -93,3 +93,13 @@ r.Route("/api", func(r chi.Router) {
 
 What would break if removed: putting the route in the authenticated group
 would make every public video require a login.
+
+## M6 changes
+New routes:
+- Public: `GET /videos` (home feed), `GET /videos/{videoID}/related`.
+- In the `requireUser` group: `GET /me/videos`,
+  `GET /videos/{videoID}/pipeline`, `PATCH /videos/{videoID}`. Login is
+  checked by the group; ownership inside each handler (404 if not yours).
+
+Note `GET /videos/{videoID}` (public, M5) and `PATCH /videos/{videoID}`
+(owner) share a path with different methods and different middleware.

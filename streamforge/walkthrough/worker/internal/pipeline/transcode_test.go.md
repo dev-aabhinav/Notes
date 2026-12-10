@@ -40,3 +40,9 @@ New and rewritten tests (real Postgres + MinIO + FFmpeg):
 embeds `pipeline.Storage`, so it automatically has `Download`; defining
 `PutFile` on it replaces just that one. A tiny test double without a mocking
 library.
+
+## M6 changes
+The end-to-end transcode test now checks the final saved progress: step
+`done`, steps in order `download, probe, encode, thumbnails, upload,
+publish`, each with an end time, and renditions `240p, 360p` for the small
+test clip.

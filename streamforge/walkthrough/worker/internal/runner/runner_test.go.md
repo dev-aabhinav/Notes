@@ -41,3 +41,14 @@ skips. (The Go standard library tests `os/exec` this way.)
 
 The `TestHelperProcess` line shows as SKIP in normal runs: that is it doing
 nothing when not launched as the helper. It is the only expected skip.
+
+## M6 changes
+`TestProgressIsLiveAndFinalProgressIsKept`, with heartbeats set to once an
+hour so only progress saves and the final save can write, and
+`ProgressInterval` 20 ms:
+- a "steps" handler reports `encode` and waits until that appears in
+  `jobs.progress` (proves it is live), then reports `done` and returns at
+  once; the succeeded job's progress must say `done` (proves the final
+  save, since no tick had time to run);
+- a "breaks" handler reports `probe` and fails permanently; the dead job's
+  progress must still say `probe`, the step it failed in.

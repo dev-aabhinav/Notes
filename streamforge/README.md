@@ -107,6 +107,35 @@ never copy them into the public project repo.
    7. `web/e2e/watch-abr.mjs.md` (throttling test, what is asserted vs reported)
    8. "M5 changes" in `web/lib/api.ts.md`, `web/package.json.md`
 
+10. `milestones/M6-summary.md`, then the M6 walkthroughs in this order:
+   1. `pkg/store/feed.go.md` (keyset pagination, studio queries, **the core
+      of the listings**), `feed_test.go.md`, then
+      `pkg/store/migrations/00004_job_started_at.sql.md` and `00005_channel_videos_index.sql.md`
+   2. `api/internal/httpapi/cursor.go.md`, `feed_handlers.go.md`,
+      `feed_handlers_test.go.md`
+   3. `api/internal/httpapi/studio_handlers.go.md` (owner-only pipeline,
+      never `last_error`), `studio_handlers_test.go.md`
+   4. "M6 changes" in `pkg/queue/postgres.go.md` (started_at,
+      failure_reason), `queue_test.go.md`
+   5. `worker/internal/pipeline/progress.go.md`, `progress_test.go.md`, then
+      "M6 changes" in `worker/internal/runner/runner.go.md` (live progress,
+      final save), `runner_test.go.md`, `transcode.go.md`, `transcode_test.go.md`
+   6. `web/lib/pipeline.ts.md` (**the core of the live pipeline view**),
+      `pipeline.test.ts.md`, `web/components/studio/PipelineView.tsx.md`
+   7. `web/lib/session.tsx.md`, `web/lib/hooks/useApi.ts.md`,
+      `useCardPages.ts.md`, `useNow.ts.md`, `web/lib/format.ts.md`, `format.test.ts.md`
+   8. Components: `SiteHeader`, `StateMessage`, `StatusBadge`, `VideoCard`,
+      `VideoGrid`, `studio/StudioVideoList`, `studio/VideoDetailsForm`
+   9. Pages: "M6 changes" in `web/app/page.tsx.md` (home feed),
+      `app/c/[handle]/page.tsx.md`, "M6 changes" in `app/watch/[id]/page.tsx.md`,
+      `app/studio/page.tsx.md`, `app/studio/videos/[id]/page.tsx.md`,
+      `app/not-found.tsx.md`, `app/layout.tsx.md`
+   10. `web/e2e/product-tour.mjs.md`, then "M6 changes" in
+       `web/lib/upload/uploader.ts.md` (the blob URL bug it found),
+       `UploadStudio.tsx.md`, `AuthForm.tsx.md`, `web/lib/api.ts.md`,
+       `pkg/store/videos.go.md`, `store_test.go.md`,
+       `api/internal/httpapi/server.go.md`, `channel_handlers.go.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

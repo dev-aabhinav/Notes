@@ -51,3 +51,21 @@ flowchart LR
 - The `current` flag / keyed result: quick navigation shows the wrong video.
 - `key={masterUrl}`: the old hls.js instance and its state would carry over
   to the new video.
+
+## M6 changes
+- Fetching moved to `useApi` (same "result keyed by id" idea as before, now
+  shared). Related videos are fetched with a second `useApi` only once the
+  video is known to be ready (the API 404s otherwise), by passing `null`
+  until then.
+- Layout: a two-column grid on large screens (`lg:grid-cols-[minmax(0,1fr)_360px]`),
+  player and details on the left, related on the right; one column on
+  phones, related below. `minmax(0,1fr)` stops a long title from pushing
+  the column wider than the screen.
+- Under the player: title, a channel link with a letter avatar, "Edit in
+  studio" for the owner, a box with the view count (`formatViews`, the real
+  number, 0 until M7) and "3 days ago", and the description.
+- A skeleton while loading; `StateMessage` for "Video not available" (404)
+  or other errors; for an unfinished video the owner gets a link to follow
+  its progress in the studio.
+- The failed-status text no longer guesses a cause; the studio shows the
+  real reason to the owner.

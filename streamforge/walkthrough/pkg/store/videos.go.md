@@ -43,3 +43,8 @@ column order matches the `Scan` everywhere.
 
 What would break if removed: the watch endpoint would need two round trips,
 or would duplicate column lists that drift from `Scan`.
+
+## M6 changes
+`ListChannelVideos` and its `scanVideo` helper were removed: channel pages
+now use `ChannelVideos` in `feed.go`, which returns cards and pages with a
+cursor.

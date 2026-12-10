@@ -119,3 +119,23 @@ expired. Two tests cover it.
   job done.
 - Counting reaped attempts: poison jobs loop forever.
 - The video CTEs: job and video status drift apart after a crash.
+
+## M6 changes
+- **Claim** now also sets `started_at = now()` and `progress = '{}'`. Each
+  claim starts a fresh attempt, so the studio never shows a timeline mixing
+  attempt 1's steps with attempt 2's, and the queue wait is measured on the
+  database clock (migration 00004).
+- **Fail** sets `videos.failure_reason` when (and only when) the job goes
+  dead: `CASE WHEN failed.status = 'dead' THEN $7 END` with
+  `$7 = FailureReason(cause)`. A retryable failure leaves it NULL.
+- **Reap** sets the "stopped responding" reason when a crashed job goes
+  dead. **Replay** clears `failure_reason` along with re-queueing.
+- New `FailureReason(cause)` and two constants. The rule: **permanent
+  errors** keep their own message (they are written for people, e.g. "video
+  is 12m0s long; the limit is 10m0s"), truncated to 500 characters;
+  anything else gets a generic sentence. Retryable errors are our problem
+  (storage blips, FFmpeg crashes) and their raw text can contain temp
+  paths and tool output, so it stays in `jobs.last_error` for operators.
+
+Film-studio picture: the editors' own notes on the to-do card stay in the
+editing room; the director gets a polite note written for them.

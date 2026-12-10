@@ -137,3 +137,25 @@ retrying is pointless.
 - `recover`: one bad file could crash-loop the worker fleet.
 - The fresh finish context: jobs that finish during shutdown would never be
   marked done, and would run again.
+
+## M6 changes
+Progress used to be saved only with the heartbeat (every Lease/4 = 15 s):
+far too coarse for a live view of a job that takes 9 s. Now:
+- New `ProgressInterval` (default 1 s). The heartbeat goroutine has two
+  tickers. The progress ticker beats **only when there is unsaved
+  progress**, so an idle long-running step writes nothing extra; the
+  heartbeat ticker beats regardless (the lease must be extended).
+- The save logic moved into a `beat(ctx)` helper used by both tickers and
+  by the final save. It still clears the pending report only if no newer
+  one arrived meanwhile, so each report is written once and none is lost.
+- **Final save**: after the handler returns and before `Complete`/`Fail`,
+  the runner beats once more with `finishCtx`, so the last report (all
+  steps ended, or the step it failed in) is kept. After the job leaves
+  `running` the fenced update would no longer match, so it has to happen
+  first. Skipped on a lost lease (the job is someone else's) and on
+  shutdown (the next attempt starts afresh anyway).
+- A progress save also extends the lease; harmless.
+
+Trade-off: up to one extra UPDATE a second per running job. With
+`WORKER_CONCURRENCY=1` and a handful of workers that is nothing for
+Postgres; at large scale you would batch or move progress to Redis.

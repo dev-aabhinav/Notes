@@ -52,3 +52,10 @@ Types for `GET /api/videos/{id}`, copied from docs/API.md:
 These types are a hand-written copy of the Go structs: if the API changes,
 both must change (an OpenAPI generator could automate this later; for a
 handful of endpoints a copy is simpler).
+
+## M6 changes
+New types mirroring docs/API.md: `VideoCard`, `CardPage`, `ChannelPage`,
+`VideoStatus` (a union of the seven statuses), `StepTime`, `JobProgress`
+(the worker's progress JSON), `StudioVideo` and `PipelineInfo`. They are
+hand-written: if the Go JSON changes, these must change too (the e2e tour
+would catch a mismatch).

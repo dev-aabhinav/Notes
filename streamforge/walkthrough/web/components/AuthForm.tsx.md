@@ -33,3 +33,9 @@ extra "Channel handle" field.
 the browser refuses to submit invalid values and explains why. Same rules as
 the server (which re-checks). `role="alert"` makes screen readers announce
 the error.
+
+## M6 changes
+After a successful login or signup it calls `await refresh()` from the
+session context before navigating to `/studio`, so the header shows the
+user immediately. (Before, `router.refresh()` re-rendered server
+components, which did not help a client-side header.)

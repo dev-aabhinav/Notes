@@ -34,3 +34,16 @@ It proves no job is handed out twice. It does not prove `SKIP LOCKED` is
 some would come back empty-handed early, but there would still be no
 duplicates. What `SKIP LOCKED` buys is throughput (no waiting), which is a
 performance property; M9's load tests are where that gets measured.
+
+## M6 changes
+- Helper `failureReason(t, videoID)` reads `videos.failure_reason`.
+- `TestRetriesExhaustedHideTheRawError`: five retryable failures with the
+  message "s3: connection reset by 10.0.0.7" (backoff skipped by setting
+  `run_at = now()`). No reason while retries remain; once dead the reason
+  mentions an operator and does **not** contain the internal IP.
+- `TestClaimStartsAFreshAttempt`: an attempt saves progress and is
+  released; `started_at` is moved an hour back; the next claim must leave
+  progress `{}` and `started_at` within the last minute.
+- The permanent-failure test now checks the reason is the error's own
+  message; the reap test checks the "stopped responding" reason; the
+  replay test checks the reason is cleared.

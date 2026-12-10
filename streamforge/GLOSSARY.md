@@ -405,3 +405,56 @@ Film-studio analogy in *italics* where it helps.
   requests to a given speed and latency; not a real network.
 - **`next/dynamic` with `ssr: false`**: load a component only in the
   browser, in its own JavaScript chunk.
+
+## Product frontend (M6)
+- **Keyset (cursor) pagination**: next page = "rows after the last one I
+  saw" (`WHERE (published_at, id) < (cursor)`), using an index. No skipped
+  or repeated rows when new ones arrive; constant cost per page.
+- **OFFSET pagination**: "skip N rows". Reads and discards N rows; shifts
+  when rows are inserted. What we avoid.
+- **Cursor**: an opaque token marking where a page ended (ours: base64url
+  of "publish time|id"). Opaque means clients do not parse it; it is not
+  secret.
+- **Tie-breaker**: a unique column (id) added to a sort so the order is
+  total and a cursor position is unambiguous.
+- **Row comparison** `(a, b) < (x, y)`: lexicographic comparison in SQL.
+- **limit+1**: fetch one extra row to know whether a next page exists.
+- **Partial / composite index**: an index over some rows only (`WHERE
+  status = 'ready'`) / over several columns in a given order.
+- **Failure reason vs last error**: `videos.failure_reason` is written for
+  the creator; `jobs.last_error` is the raw error for operators and never
+  leaves the server.
+- **Clock domains**: timestamps from different machines (database, worker,
+  browser) disagree slightly; only subtract times from the same clock.
+  `serverTime` in the pipeline response lets the browser avoid its own clock.
+- **Polling**: the client asks again on a timer (2 s). Simple, works
+  through any proxy/CDN, slight delay and some wasted requests.
+- **SSE (Server-Sent Events) / WebSocket**: the server pushes updates over
+  a long-lived connection. Fresher, but more moving parts (connection
+  limits, proxies, reconnects). ADR 0026 explains why we poll.
+- **`setTimeout` chain vs `setInterval`**: scheduling the next poll after
+  each answer prevents requests from piling up when responses are slow.
+- **Terminal state**: a status that never changes again (ready, failed,
+  removed, abandoned); polling stops there.
+- **React context**: a value provided high in the component tree and read
+  anywhere below (`useContext`), e.g. the logged-in user.
+- **Custom hook**: a reusable `useSomething()` function built from React
+  hooks (`useApi`, `useCardPages`, `useNow`).
+- **Pure render**: a component must give the same output for the same
+  props/state; reading the clock during render breaks this (hence `useNow`).
+- **Race guard / stale response**: ignoring an answer that arrives after
+  the user moved on (`let current = true` + cleanup).
+- **Client-side data fetching**: the page loads in the browser, then
+  fetches its data (shows skeletons meanwhile). The alternative is server
+  rendering, which helps SEO and first paint.
+- **Skeleton**: a grey placeholder shaped like the content that is loading.
+- **Empty / error / loading states**: what a list shows with no data, on
+  failure, and while waiting. Never a blank area.
+- **Responsive breakpoints**: widths where the layout changes (Tailwind
+  `sm` 640 px, `lg` 1024 px, `xl` 1280 px; mobile first).
+- **Layout shift**: content jumping as images load; avoided with reserved
+  space (`aspect-video`).
+- **Viewport meta tag**: tells phones to render at device width.
+- **Dynamic route segment**: a folder like `[id]` matching any value.
+- **Device emulation**: a desktop browser imitating a phone's screen, pixel
+  ratio and touch (Playwright `devices["iPhone 13"]`).

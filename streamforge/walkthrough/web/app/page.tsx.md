@@ -12,3 +12,10 @@ it in M6.
   (softer secondary text that still works in light and dark mode).
 - `<main>` (not `<div>`): a semantic element; screen readers can jump to the
   main content.
+## M6 changes
+The page is now the real **home feed**: "Latest videos", the newest ready
+videos 24 at a time with "Load more" (`useCardPages("/videos")` +
+`VideoGrid`), skeletons while loading, and an empty state linking to the
+studio. It is a client component (`"use client"`) because it fetches in
+the browser. "Trending" is not here yet: it needs view counts (M7), and we
+will not fake them.
