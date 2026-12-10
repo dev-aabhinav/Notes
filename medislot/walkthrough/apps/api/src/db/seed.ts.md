@@ -27,3 +27,8 @@ demo reset button.
 
 ## Tests
 `rbac.test.ts`: 3 clinics, 8 doctors, 88 schedule blocks; seeding twice works.
+
+## M2 change
+After inserting doctors and schedules, the seed calls `generateSlots` for
+today−1 … today+15 (`horizonDays`, default 14), inside the same transaction.
+A fresh seed on 2026-12-10 created 2552 slots. Returns `{ users, doctors, slots }`.

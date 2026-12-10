@@ -91,3 +91,9 @@ health case (via `createApp` with fakes).
   `entity.parse.failed` (bad JSON from `express.json`) → 400 `INVALID_JSON`;
   `entity.too.large` → 413; everything else → logged + generic 500.
 - New test: malformed JSON → 400, not 500.
+
+## M2 changes
+- New dependency `slotHorizonDays`, used by doctor routes when rebuilding slots.
+- Routers: `/api/doctor` → `doctor.ts`, `/api/admin` → `admin.ts`, and the
+  public `catalogRouter` mounted at `/api` **after** the role-specific routers
+  (`/api/clinics`, `/api/specialties`, `/api/doctors…`).

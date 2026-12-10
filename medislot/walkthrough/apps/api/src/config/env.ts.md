@@ -64,3 +64,7 @@ rejected.
 | `z.coerce` | `"4000"` (string) fails `number()`; every config would be rejected |
 | protocol check | A Redis URL in `DATABASE_URL` passes and fails later, confusingly |
 | throwing on failure | App starts with `undefined` config and crashes on first query |
+
+## M2 change
+`SLOT_HORIZON_DAYS` (1–90, default 14) → `env.slotHorizonDays`: how far ahead
+slots are generated.
