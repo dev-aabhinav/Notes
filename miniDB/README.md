@@ -69,8 +69,8 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 14. `milestones/M10-summary.md`, then: `deploy/Dockerfile.md`, `.dockerignore.md`, `deploy/compose.yaml.md`,
     `deploy/Caddyfile.md`, `deploy/.env.example.md`, `deploy/setup-vm.sh.md`, `deploy/deploy.sh.md`,
     `deploy/backup.sh.md`, `deploy/restore.sh.md`, `.github/workflows/deploy.yml.md`, `web/vercel.json.md`
-15. Later: `milestones/M11-summary.md`.
-16. `INTERVIEW_PREP.md` (completed in M11).
+15. `milestones/M11-summary.md`, then `INTERVIEW_PREP.md` (pitches, whiteboard, numbers, stories), and the miniDB
+    repository's `docs/SYSTEM_DESIGN.md`.
 
 ## Status
 | Milestone | Summary | Teach-back done |
@@ -86,3 +86,4 @@ Notes for the public project https://github.com/dev-aabhinav/miniDB. Never copy 
 | M8 Web dashboard | [M8-summary.md](milestones/M8-summary.md) | no |
 | M9 Performance: read-only transactions, log truncation | [M9-summary.md](milestones/M9-summary.md) | no |
 | M10 Deployment | [M10-summary.md](milestones/M10-summary.md) | no |
+| M11 Final documentation and interview preparation | [M11-summary.md](milestones/M11-summary.md) | no |
