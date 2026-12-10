@@ -20,7 +20,7 @@ Redis, with background jobs for holds, reminders and the waitlist.
 | Cache | Whiteboard showing free slots |
 | Cache invalidation | Wiping the whiteboard when the register changes |
 
-## Architecture (after M0)
+## Architecture (after M1)
 ```mermaid
 flowchart LR
     B["Browser (React)"] -- "/api/*" --> API["API (Express 5)"]
@@ -32,11 +32,14 @@ flowchart LR
 
 ## Reading order
 1. [ROADMAP.md](ROADMAP.md): milestones M0–M9 and the planned timeline
-2. [milestones/M0-summary.md](milestones/M0-summary.md)
+2. [milestones/M0-summary.md](milestones/M0-summary.md), [milestones/M1-summary.md](milestones/M1-summary.md)
 3. [GLOSSARY.md](GLOSSARY.md): look up any term
 4. Walkthroughs, in this order (the order a request travels):
    - Config & tooling: [package.json](walkthrough/package.json.md) · [tsconfig.base.json](walkthrough/tsconfig.base.json.md) · [eslint.config.js](walkthrough/eslint.config.js.md) · [vitest.config.ts](walkthrough/vitest.config.ts.md) · [.env.example](walkthrough/.env.example.md) · [docker-compose.yml](walkthrough/docker-compose.yml.md)
    - API: [server.ts](walkthrough/apps/api/src/server.ts.md) → [config/env.ts](walkthrough/apps/api/src/config/env.ts.md) → [lib/dependencies.ts](walkthrough/apps/api/src/lib/dependencies.ts.md) → [app.ts](walkthrough/apps/api/src/app.ts.md) → [routes/health.ts](walkthrough/apps/api/src/routes/health.ts.md) → [lib/with-timeout.ts](walkthrough/apps/api/src/lib/with-timeout.ts.md)
+   - Database (M1): [0001_users](walkthrough/db/migrations/0001_users.sql.md) → [0002_clinics_doctors](walkthrough/db/migrations/0002_clinics_doctors.sql.md) → [0003_schedules](walkthrough/db/migrations/0003_schedules.sql.md) → **[0004_slots_holds_appointments](walkthrough/db/migrations/0004_slots_holds_appointments.sql.md)** → [0005_waitlist_idempotency](walkthrough/db/migrations/0005_waitlist_idempotency.sql.md) · [migrate.ts](walkthrough/apps/api/src/db/migrate.ts.md) · [types.ts](walkthrough/apps/api/src/db/types.ts.md) · [database.ts](walkthrough/apps/api/src/db/database.ts.md) · [seed.ts](walkthrough/apps/api/src/db/seed.ts.md) · [scripts](walkthrough/apps/api/src/scripts/migrate.ts.md)
+   - Auth (M1): [shared auth.ts](walkthrough/packages/shared/src/auth.ts.md) → [password.ts](walkthrough/apps/api/src/lib/password.ts.md) → [sessions.ts](walkthrough/apps/api/src/lib/sessions.ts.md) → [middleware/auth.ts](walkthrough/apps/api/src/middleware/auth.ts.md) → [routes/auth.ts](walkthrough/apps/api/src/routes/auth.ts.md) → [routes/staff.ts](walkthrough/apps/api/src/routes/staff.ts.md) · [errors.ts](walkthrough/apps/api/src/lib/errors.ts.md) · [validate.ts](walkthrough/apps/api/src/lib/validate.ts.md)
+   - Tests setup: [global setup + context](walkthrough/apps/api/test/helpers/context.ts.md)
    - Shared: [index.ts](walkthrough/packages/shared/src/index.ts.md) · [health.ts](walkthrough/packages/shared/src/health.ts.md)
    - Worker: [main.ts](walkthrough/apps/worker/src/main.ts.md) → [system-worker.ts](walkthrough/apps/worker/src/system-worker.ts.md) · [queues.ts](walkthrough/apps/worker/src/queues.ts.md)
    - Web: [main.tsx](walkthrough/apps/web/src/main.tsx.md) → [App.tsx](walkthrough/apps/web/src/App.tsx.md) → [health.ts](walkthrough/apps/web/src/health.ts.md) · [vite.config.ts](walkthrough/apps/web/vite.config.ts.md)
