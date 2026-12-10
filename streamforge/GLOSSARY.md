@@ -1,0 +1,154 @@
+# StreamForge glossary
+
+Plain-English first, then the technical meaning. Grows every milestone.
+Film-studio analogy in *italics* where it helps.
+
+## Video
+- **Codec**: the method used to compress video or audio (H.264, AV1, AAC). Raw
+  video is enormous; a codec throws away detail the eye will not miss.
+- **Container**: the file format that holds compressed video + audio + timing
+  together (MP4, MPEG-TS, MKV). Codec = how it is squeezed; container = the box.
+- **H.264 (AVC)**: the most widely supported video codec; plays on nearly
+  every device, often in hardware.
+- **AAC**: the standard audio codec paired with H.264.
+- **AV1 / VP9**: newer codecs that make smaller files at the same quality but
+  are much slower to encode.
+- **Resolution**: picture size in pixels, named by height: 240p, 480p, 720p,
+  1080p.
+- **Bitrate**: how many bits per second the video uses (e.g. 3000 kbps).
+  Higher = better quality and bigger files.
+- **Rendition**: one encoded copy of a video at a particular resolution and
+  bitrate. *A print of the film for one screen size.*
+- **Rendition ladder**: the set of renditions we produce (240p/480p/720p/1080p).
+- **Transcoding**: decoding a video and re-encoding it in another codec,
+  resolution or bitrate. *Making copies of the film for small and big screens.*
+- **FFmpeg / ffprobe**: the standard open-source tools to transcode video and to
+  inspect a file (duration, resolution, codecs).
+- **x264 preset (`veryfast`)**: trade-off knob between encode speed and file
+  size; faster presets give slightly bigger files.
+- **Keyframe (I-frame)**: a full picture; other frames only store changes. A
+  player can only start or switch quality at a keyframe.
+- **HLS (HTTP Live Streaming)**: Apple's streaming format: video cut into
+  short segments plus playlists, all plain files over HTTP.
+- **Segment**: a few seconds of video in its own small file. *A short reel.*
+- **Playlist (`.m3u8`)**: a text file listing segments in order (media playlist)
+  or listing renditions (master playlist). *The list of reels.*
+- **ABR (adaptive bitrate)**: the player measures download speed and picks the
+  rendition that fits, switching as conditions change. *The projectionist
+  switching to a smaller reel when the power is weak.*
+- **MPEG-DASH**: an alternative to HLS with the same idea; not native on Safari.
+- **Progressive download**: playing one MP4 while it downloads; no ABR.
+- **Sprite sheet**: one image containing a grid of small frames, used for
+  preview thumbnails when hovering over the timeline.
+- **Poster**: the still image shown before playback.
+
+## Storage and delivery
+- **Object storage**: stores files ("objects") by key in buckets, accessed over
+  HTTP (S3 API). *The vault.*
+- **Bucket / key / prefix**: a bucket is a top-level container; a key is an
+  object's full name (`videos/42/hls/720p/seg_00001.ts`); a prefix is the start
+  of a key used like a folder.
+- **S3 API**: Amazon S3's HTTP interface, which R2 and MinIO also speak.
+- **Cloudflare R2**: Cloudflare's S3-compatible object storage with no egress fees.
+- **MinIO**: S3-compatible object storage you run yourself; our local stand-in for R2.
+- **Egress**: data sent out of a cloud provider to the internet; usually billed per GB.
+- **Presigned URL**: a URL with a time-limited signature that lets whoever
+  holds it do one specific action (e.g. PUT this part) without credentials.
+  *A one-time permission slip to enter the vault.*
+- **Multipart upload**: uploading one object as many independently sent parts,
+  then asking storage to stitch them. Enables parallel and resumable uploads.
+- **ETag**: an identifier storage returns for each uploaded part; needed to
+  complete a multipart upload.
+- **CORS**: browser rule that blocks a page from calling another origin unless
+  that origin allows it via response headers.
+- **CDN (content delivery network)**: servers around the world caching copies
+  of files near users. *Local cinemas in every city.*
+- **Cache hit / miss**: the CDN had the file (hit) or had to fetch it from the
+  origin (miss). **Origin**: where the original files live (our bucket).
+- **`Cache-Control: immutable`**: tells caches the file will never change.
+
+## Backend
+- **API**: the program that answers HTTP requests from the web app.
+- **Endpoint / route**: one URL + method the API handles (`GET /healthz`).
+- **Middleware**: code that wraps every request (logging, auth, recovery).
+- **Health check (liveness)**: a cheap endpoint saying "this process is up".
+  **Readiness**: "this process can serve traffic right now" (e.g. DB reachable).
+- **Graceful shutdown**: on a stop signal, stop taking new work but finish
+  what is in progress.
+- **Signal (SIGTERM, SIGINT, SIGKILL)**: OS messages telling a process to stop.
+  SIGTERM/SIGINT can be handled; SIGKILL cannot.
+- **Slowloris**: an attack that holds connections open by sending headers
+  very slowly; prevented by header timeouts.
+- **Structured logging**: logs as key/value data (JSON), not free text.
+- **Job queue**: a list of work items waiting to be processed by workers.
+  *The editing room's to-do board.*
+- **Worker**: a process that takes jobs off the queue and does them. *An editor.*
+- **Visibility timeout / lease**: a claimed job is hidden from other workers
+  until a deadline; if the worker does not finish or extend it, the job
+  becomes available again.
+- **Heartbeat**: a periodic "I'm still alive" update that extends a lease.
+- **Retry with exponential backoff**: retry a failed job after growing delays
+  (e.g. 10 s, 20 s, 40 s) so a struggling dependency is not hammered.
+- **Dead-letter queue (DLQ)**: where jobs go after too many failures, for a
+  human to inspect.
+- **Idempotent**: doing it twice has the same effect as doing it once.
+- **Idempotency key**: a unique key that stops the same request/job being
+  created twice.
+- **`SELECT ... FOR UPDATE SKIP LOCKED`**: Postgres: lock the rows I select, and
+  skip rows another transaction already locked instead of waiting.
+- **Transaction**: a group of database changes that all happen or none do.
+- **Migration**: a versioned script that changes the database schema.
+
+## Security and accounts
+- **argon2id**: a password hashing algorithm designed to be slow and use lots
+  of memory, so stolen hashes are expensive to crack.
+- **Session**: server-side record that a user is logged in, referenced by a
+  random token in a cookie.
+- **HttpOnly cookie**: a cookie JavaScript cannot read (protects against XSS).
+- **SameSite=Lax**: the cookie is not sent on most cross-site requests
+  (protects against CSRF).
+- **XSS / CSRF**: injecting script into a page / tricking a browser into
+  sending an authenticated request from another site.
+- **JWT**: a signed token that carries claims; hard to revoke early.
+- **Invite code**: a code that unlocks uploading for an account.
+- **Rate limiting**: capping how many requests a client may make per time window.
+
+## Go
+- **Module / package**: a module is a versioned collection of packages
+  (`go.mod`); a package is one folder of `.go` files.
+- **`package main`**: builds an executable; starts at `func main()`.
+- **Exported / unexported**: capitalised names are visible to other packages.
+- **Goroutine**: a lightweight concurrent function (`go f()`).
+- **Channel**: a typed pipe between goroutines; `<-ch` receives/waits.
+- **`context.Context`**: carries cancellation and deadlines through calls.
+- **`defer`**: run this call when the function returns.
+- **Interface**: a set of methods; any type with those methods satisfies it implicitly.
+- **Struct tag**: metadata on a struct field, e.g. `json:"status"`.
+- **Panic / recover**: Go's crash mechanism for programmer errors / catching it.
+- **`-ldflags -X`**: set a string variable at link time (version info).
+- **Race detector (`-race`)**: finds unsynchronised concurrent memory access.
+- **chi**: a small HTTP router for Go's `net/http`.
+
+## Frontend
+- **Next.js App Router**: routes defined by folders in `app/`.
+- **Server Component / Client Component**: rendered on the server with no JS
+  shipped / rendered in the browser for interactivity (`"use client"`).
+- **Tailwind CSS**: utility classes (`text-4xl`) instead of custom CSS files.
+- **hls.js**: JavaScript library that plays HLS in browsers without native support.
+- **MSE (Media Source Extensions)**: browser API that lets JavaScript feed
+  video data to a `<video>` element.
+
+## Tooling and ops
+- **Docker image / container / volume**: packaged filesystem / running instance
+  / persistent disk managed by Docker.
+- **Docker Compose**: runs several containers from one YAML file.
+- **CI/CD**: automatically build and test every push / deploy when tests pass.
+- **GitHub Actions**: GitHub's CI/CD; workflows → jobs → steps.
+- **ADR (Architecture Decision Record)**: a short document recording one
+  decision, its alternatives and trade-offs.
+- **Prometheus / Grafana / OpenTelemetry**: metrics collection / dashboards /
+  tracing standard.
+- **Trace / span**: the timeline of one request across services / one timed step in it.
+- **k6**: load-testing tool with JavaScript scenarios.
+- **Free tier**: a provider's monthly allowance before charges begin.
+- **Scale to zero**: a service stops running when idle and starts on demand.
