@@ -210,3 +210,21 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 | Concurrency Lab | 500 people rushing the desk for one chair, then checking the register |
 | Load-test patient | A cardboard cut-out in the queue: counts, can't log in |
 | Pool size | How many clerks can open the register at once |
+
+## M7: load testing and scaling
+| Term | Meaning | Clinic analogy |
+| --- | --- | --- |
+| k6 | Load-testing tool; scripts in JS, engine in Go | The fire-drill coordinator with a stopwatch |
+| VU (virtual user) | One simulated user running the script in a loop | One stand-in actor |
+| Arrival rate | Start N requests per second no matter how slow the server is | Actors walk in on a timetable, even if the queue is long |
+| Dropped iterations | Requests k6 wanted to start but had no free VU for | Actors who gave up at the door |
+| p95 | 95% of requests were faster than this | The wait that 1 patient in 20 suffers |
+| Bottleneck | The one resource that limits everything else | The single receptionist everyone queues for |
+| Load-test traffic | Simulated requests, never real users | Drill, not a real emergency |
+| node:cluster | Several Node processes sharing one port | More desks under one sign, a manager who opens and closes them |
+| WEB_CONCURRENCY | How many API processes to run | How many desks are open |
+| Advisory lock | A named lock in Postgres your app defines the meaning of | "Room in use" sign hung on the register itself |
+| pg_stat_statements | Postgres extension: time spent per query | The register's log of who kept the clerks busy longest |
+| TTL-only cache | Kept for N seconds, never wiped early | Leaflet reprinted every 5 seconds |
+| Fail open | If the helper is down, carry on without it | If the leaflet printer jams, ask the register |
+| Connection pool wait | Request waiting for a free DB connection | Waiting for a free clerk |

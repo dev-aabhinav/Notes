@@ -44,3 +44,6 @@ After schedule PUT and leave add/remove commit: `cache.invalidateDoctors([doctor
 ## M6
 `GET /appointments?date=`: the doctor's day (all statuses) as `DayAppointmentDto`
 rows with patient names, using the clinic-local day boundaries. Tests: `dashboards.test.ts`.
+
+## M7 change
+`idParams` schema hoisted to module level (built once, not per request); see catalog.ts.

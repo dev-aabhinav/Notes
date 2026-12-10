@@ -15,7 +15,7 @@ pacing as a guide to how long each milestone *should* take.
 | M4 Background jobs | 26 Apr – 9 May | Hold expiry, reminders, waitlist, retries, shutdown | Done 2026-12-10 |
 | M5 Caching & rate limiting | 10–19 May | Availability cache, invalidation, rate limits, hit-rate measurement | Done 2026-12-10 |
 | M6 Frontend | 20 May – 9 Jun | Three dashboards, booking flow, Concurrency Lab | Done 2026-12-10 |
-| M7 Load testing | 10–17 Jun | k6 storms, first bottleneck, before/after | — |
+| M7 Load testing | 10–17 Jun | k6 storms, first bottleneck, before/after | Done 2026-12-10 |
 | M8 Deployment | 18–25 Jun | Vercel, Render, Neon, Upstash, CI/CD, demo reset | — |
 | M9 Polish | 26–30 Jun | Docs, interview prep, final audit | — |
 

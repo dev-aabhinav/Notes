@@ -30,3 +30,6 @@ and `whoami` inside the container printed `node`. CI builds it on every push.
 `COPY db/migrations db/migrations`: the image carries the SQL files, so a
 deploy can run `node apps/api/src/scripts/migrate.ts` with the same image
 before starting the API.
+
+## M7 change
+`CMD ["node", "apps/api/src/cluster.ts"]`: the entry is the cluster supervisor. With the default `WEB_CONCURRENCY=1` it just imports `server.ts`, so behaviour is unchanged unless the host sets it. The worker command (`node apps/worker/src/main.ts`) is unchanged.

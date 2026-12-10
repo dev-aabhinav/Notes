@@ -75,3 +75,11 @@ default `optimistic`, ADR 0015) → `env.bookingStrategy`.
 
 ## M5
 `TRUST_PROXY_HOPS` (0), `AVAILABILITY_CACHE` (on/off kill switch), `AVAILABILITY_CACHE_TTL` (30).
+
+## M7 additions
+| Variable | Default | Why |
+| --- | --- | --- |
+| `SEARCH_CACHE_TTL` | 5 (0–300) | seconds a doctor search answer is reused; 0 = off |
+| `DB_POOL_MAX` | 10 (1–100) | connections per API process; with cluster mode total = N × this |
+| `RATE_LIMITS` | on | `off` only for local load tests (k6 logs in from one IP). A Zod `.refine` **refuses `off` when `NODE_ENV=production`** — the switch can't leak to the live site. |
+`WEB_CONCURRENCY` is read by `cluster.ts`, not here (the primary doesn't load the rest of the config).
