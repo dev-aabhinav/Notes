@@ -66,9 +66,7 @@ and SQL errors must never reach a client (they leak internals).
 ## Edge cases
 - Unknown route → JSON 404 (tested).
 - Body over 100 kb → 413 from `express.json`.
-- Invalid JSON body → `express.json` raises a 400 error, which reaches the
-  error handler. *(M1 will map it to 400 with a clean message; right now it
-  becomes 500. Known gap, no JSON-body routes exist yet.)*
+- Invalid JSON body → `400 INVALID_JSON` (fixed in M1; it was a 500 in M0).
 
 ## Related tests
 `apps/api/test/health.test.ts`: 404 shape, missing `x-powered-by`, and every
@@ -80,3 +78,22 @@ health case (via `createApp` with fakes).
 | 404 handler | Unknown routes return Express's HTML page |
 | error handler | Errors return Express's default HTML 500, possibly with stack traces in development |
 | `deps` injection (open DB inside) | Tests need a real DB for everything; can't simulate failures |
+
+## M1 changes
+- `AppDependencies` now also has `db` (Kysely), `sessions` (Redis session
+  store) and `secureCookies` (true in production).
+- `app.use(cookieParser())`: fills `req.cookies` from the `Cookie` header.
+- Order matters: `/api/health` is mounted **before** `loadUser`, so the
+  platform's frequent health checks never touch Redis sessions or the users
+  table. Then `loadUser` for all other `/api` routes, then `/api/auth`,
+  `/api/doctor`, `/api/admin`.
+- Error handler now maps: `HttpError` → its status/code/message/details;
+  `entity.parse.failed` (bad JSON from `express.json`) → 400 `INVALID_JSON`;
+  `entity.too.large` → 413; everything else → logged + generic 500.
+- New test: malformed JSON → 400, not 500.
+
+## M2 changes
+- New dependency `slotHorizonDays`, used by doctor routes when rebuilding slots.
+- Routers: `/api/doctor` → `doctor.ts`, `/api/admin` → `admin.ts`, and the
+  public `catalogRouter` mounted at `/api` **after** the role-specific routers
+  (`/api/clinics`, `/api/specialties`, `/api/doctors…`).

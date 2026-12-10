@@ -35,7 +35,64 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **`timestamptz` / UTC**: store every time in one universal zone; convert for display (default Asia/Kolkata).
 - **Redis**: an in-memory data store; our whiteboard (cache) and wall to-do list (queue).
 - **ioredis**: the Node Redis client.
-- *(M1+) migration, transaction, row lock, exclusion constraint, isolation level.*
+- **Migration**: a numbered SQL file that changes the schema; applied once, in order, never edited.
+- **Transaction**: a group of statements that succeed or fail together (`BEGIN … COMMIT` / `ROLLBACK`).
+- **Constraint**: a rule the database enforces on every write: `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `EXCLUDE`.
+- **Foreign key**: "this value must exist in that table". `CASCADE` deletes dependants; `RESTRICT` refuses.
+- **Index**: a sorted lookup structure (a book's index) making `WHERE` fast. FKs aren't indexed automatically.
+- **Partial unique index**: uniqueness only for rows matching a `WHERE`, e.g. one *booked* appointment per slot.
+- **Range type / `tstzrange`**: a "from–to" value; `&&` means overlaps. `[)` = start included, end excluded.
+- **Exclusion constraint**: "no two rows with equal X and overlapping Y", e.g. no overlapping slots for a doctor.
+- **`btree_gist`**: extension letting one exclusion constraint mix `=` and `&&`.
+- **Advisory lock**: a named lock the app asks Postgres for; used so two migration runs can't overlap.
+- **UUID**: random 128-bit id; not guessable or countable like 1, 2, 3.
+- **Paise**: 1/100 rupee; money stored as an integer to avoid float rounding.
+- **Denormalisation**: copying a value (e.g. `doctor_id` onto appointments) to avoid a join.
+- **Version column**: counter used for optimistic locking (M3).
+- **Postgres error codes**: `23505` unique violation, `23P01` exclusion violation, `23514` check violation.
+- **TRUNCATE … CASCADE**: empty tables instantly, including tables that reference them.
+- **Query builder (Kysely)**: builds SQL from typed method calls; parameters (`$1`) prevent SQL injection.
+- **SQL injection**: user input interpreted as SQL. Prevented by sending values as parameters.
+- **Seed data**: fake data loaded for development and demos.
+- **Correlated subquery**: a subquery that refers to the outer row (count doctors *of this clinic*).
+- **Materialised slots**: slots stored as real rows (so they can be locked and constrained), not computed on the fly.
+- **`generate_series`**: SQL function producing a sequence of rows (days, times), like a loop inside SQL.
+- **`LATERAL`**: a subquery that runs once per outer row and can use its columns.
+- **`AT TIME ZONE`**: `timestamp AT TIME ZONE 'Asia/Kolkata'` = "this wall-clock time in Kolkata" → a UTC instant.
+- **IANA timezone** (`Asia/Kolkata`, `America/New_York`): named zone with its full DST history; Postgres ships the database.
+- **DST**: daylight saving time. Spring forward = an hour that doesn't exist; fall back = an hour that happens twice.
+- **Clinic-local day**: a calendar date in the clinic's zone; for IST it runs 18:30Z → 18:30Z.
+- **Half-open interval `[)`**: start included, end excluded; back-to-back ranges don't overlap.
+- **`ON CONFLICT DO NOTHING`**: skip a row that would violate a unique/exclusion constraint instead of failing.
+- **Idempotent job**: running it twice has the same effect as once (e.g. slot generation).
+- **Row lock / `SELECT … FOR UPDATE`**: lock a row until the transaction ends; others wanting to lock it wait. Used to serialise schedule edits.
+- **`ILIKE`**: case-insensitive pattern match; `%` and `_` are wildcards (escape them in user input).
+- **Stable ordering**: an `ORDER BY` that ends with a unique column so pagination doesn't repeat or skip rows.
+- **`bigint` in JS (`0n`)**: counts from Postgres/Kysely can be bigint; convert with `Number()`.
+- *(M3) isolation level, serializable, optimistic vs pessimistic locking.*
+
+## HTTP & API
+- **PUT vs PATCH**: PUT replaces the whole resource ("here is my full schedule"); PATCH changes part of it.
+- **Query string**: `?specialty=x&limit=20`; always text, so numbers need coercion.
+- **Pagination (`limit`/`offset`)**: return results in pages; caps stop huge responses.
+- **404 vs 403 for others' resources**: 404 doesn't confirm the id exists.
+
+## Auth & security
+- **Authentication vs authorisation**: who are you (login) vs what may you do (roles).
+- **RBAC**: role-based access control: permissions by role (patient, doctor, clinic admin).
+- **401 vs 403**: not logged in vs logged in but not allowed.
+- **Hash (password)**: one-way transformation; **salt**: random bytes per password; **scrypt**: slow, memory-hard password hash.
+- **Timing attack**: learning secrets from how long a response takes. Countered with `timingSafeEqual` and a dummy hash.
+- **User enumeration**: discovering which emails have accounts; login gives one message for both failures.
+- **Session**: the visitor badge: random token in a cookie → `{ userId }` in Redis with a TTL.
+- **TTL**: time to live; Redis deletes the key automatically.
+- **Session rotation / fixation**: new token at every login, so a planted token is useless.
+- **Cookie flags**: `HttpOnly` (no JS access), `Secure` (HTTPS only), `SameSite=Lax` (not sent on cross-site POSTs).
+- **XSS**: injected script running in our page. **CSRF**: another site making your browser send requests to ours.
+- **Privilege escalation**: gaining a higher role; prevented by signup ignoring `role`.
+- **Check-then-act race**: two requests both pass a "SELECT first" check, then both act. Fixed by letting a constraint decide.
+- **Idempotency key**: client-chosen id making a retried request safe: same key → same saved response.
+- **Declaration merging**: adding fields to an existing TS interface (e.g. `res.locals.user`).
 
 ## Jobs
 - **Job queue**: the to-do list on the reception wall.

@@ -78,3 +78,10 @@ manual smoke run in M0: start → `/ready` 200 → SIGTERM → "Shutdown complet
 | SIGTERM handler | Platform kills the process mid-request on every deploy |
 | `pool.end()` | Connections linger on the DB side until timeout |
 | 10 s timer | A stuck connection could block shutdown until force-kill |
+
+## M1 changes
+- Creates `db = createDatabase(pool)` and passes `db`,
+  `sessions: createSessionStore(redis)` and
+  `secureCookies: env.nodeEnv === 'production'` to `createApp`. Local
+  development runs on plain http, where a `Secure` cookie would never be sent.
+- Shutdown calls `db.destroy()` instead of `pool.end()`: Kysely ends the pool it wraps.

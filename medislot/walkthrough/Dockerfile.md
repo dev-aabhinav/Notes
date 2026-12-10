@@ -25,3 +25,8 @@ the build context: smaller, faster, and secrets can't leak into the image.
 ## Verified in M0
 Built locally, ran with real Postgres/Redis: `/api/health/ready` returned 200
 and `whoami` inside the container printed `node`. CI builds it on every push.
+
+## M1 change
+`COPY db/migrations db/migrations`: the image carries the SQL files, so a
+deploy can run `node apps/api/src/scripts/migrate.ts` with the same image
+before starting the API.
