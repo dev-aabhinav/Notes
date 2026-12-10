@@ -83,3 +83,7 @@ default `optimistic`, ADR 0015) → `env.bookingStrategy`.
 | `DB_POOL_MAX` | 10 (1–100) | connections per API process; with cluster mode total = N × this |
 | `RATE_LIMITS` | on | `off` only for local load tests (k6 logs in from one IP). A Zod `.refine` **refuses `off` when `NODE_ENV=production`** — the switch can't leak to the live site. |
 `WEB_CONCURRENCY` is read by `cluster.ts`, not here (the primary doesn't load the rest of the config).
+
+## M8 change: `PORT`
+Render tells the container which port to use in `PORT`. `loadEnv` now uses
+`API_PORT ?? PORT` (API_PORT wins). Tested.

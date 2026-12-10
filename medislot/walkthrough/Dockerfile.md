@@ -33,3 +33,7 @@ before starting the API.
 
 ## M7 change
 `CMD ["node", "apps/api/src/cluster.ts"]`: the entry is the cluster supervisor. With the default `WEB_CONCURRENCY=1` it just imports `server.ts`, so behaviour is unchanged unless the host sets it. The worker command (`node apps/worker/src/main.ts`) is unchanged.
+
+## M8: three ways to run the same image
+API only (`CMD`), worker only (`node apps/worker/src/main.ts`), or both
+(`node apps/worker/src/all-in-one.ts`, set by render.yaml's `dockerCommand`).

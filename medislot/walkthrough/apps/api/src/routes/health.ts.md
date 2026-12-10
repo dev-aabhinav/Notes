@@ -51,3 +51,8 @@ Both up → 200; DB down → 503 naming database; hung Redis → 503 within ~1 s
 | `withTimeout` | A hung DB makes `/ready` hang; platform marks API dead after its own timeout |
 | `Promise.all` (sequential awaits) | Worst case 2 s instead of 1 s |
 | 503 status (always 200) | Platform keeps sending traffic to an API that can't reach the DB |
+
+## M8 change: `/live` reports the commit
+`{ status: 'ok', commit }` where commit = `RENDER_GIT_COMMIT` (set by Render) or `GIT_COMMIT` or `'dev'`.
+The CI deploy job polls `/live` until it sees the commit it just shipped
+(`scripts/wait-for-deploy.ts`): proof the new code is serving, not just "a deploy started".

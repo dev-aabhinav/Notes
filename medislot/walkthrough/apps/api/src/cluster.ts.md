@@ -40,3 +40,7 @@ one thread, so the fix is more processes. 2 processes: search p95 1.87 s → 415
 - Doesn't help a one-slot booking storm: that's row contention in Postgres, not CPU (measured: not faster).
 - On a host with < 1 CPU (free tiers) keep `WEB_CONCURRENCY=1`.
 - Alternative: several containers behind a load balancer. Better across machines; combines with this.
+
+## M8 change
+After all forked API processes have exited, the primary runs the shutdown
+hooks (the worker lives in the primary in all-in-one mode), then exits. Safety timer 15 s → 25 s.

@@ -20,7 +20,7 @@ Redis, with background jobs for holds, reminders and the waitlist.
 | Cache | Whiteboard showing free slots |
 | Cache invalidation | Wiping the whiteboard when the register changes |
 
-## Architecture (after M7)
+## Architecture (after M8)
 ```mermaid
 flowchart LR
     B["Browser (React)"] -- "/api/*" --> API["API (Express 5)"]
@@ -32,7 +32,7 @@ flowchart LR
 
 ## Reading order
 1. [ROADMAP.md](ROADMAP.md): milestones M0–M9 and the planned timeline
-2. [milestones/M0-summary.md](milestones/M0-summary.md), [milestones/M1-summary.md](milestones/M1-summary.md), [milestones/M2-summary.md](milestones/M2-summary.md), [milestones/M3-summary.md](milestones/M3-summary.md), [milestones/M4-summary.md](milestones/M4-summary.md), [milestones/M5-summary.md](milestones/M5-summary.md), [milestones/M6-summary.md](milestones/M6-summary.md), [milestones/M7-summary.md](milestones/M7-summary.md)
+2. [milestones/M0-summary.md](milestones/M0-summary.md), [milestones/M1-summary.md](milestones/M1-summary.md), [milestones/M2-summary.md](milestones/M2-summary.md), [milestones/M3-summary.md](milestones/M3-summary.md), [milestones/M4-summary.md](milestones/M4-summary.md), [milestones/M5-summary.md](milestones/M5-summary.md), [milestones/M6-summary.md](milestones/M6-summary.md), [milestones/M7-summary.md](milestones/M7-summary.md), [milestones/M8-summary.md](milestones/M8-summary.md)
 3. [GLOSSARY.md](GLOSSARY.md): look up any term
 4. Walkthroughs, in this order (the order a request travels):
    - Config & tooling: [package.json](walkthrough/package.json.md) · [tsconfig.base.json](walkthrough/tsconfig.base.json.md) · [eslint.config.js](walkthrough/eslint.config.js.md) · [vitest.config.ts](walkthrough/vitest.config.ts.md) · [.env.example](walkthrough/.env.example.md) · [docker-compose.yml](walkthrough/docker-compose.yml.md)
@@ -52,6 +52,7 @@ flowchart LR
    - Concurrency Lab (M6): [shared lab.ts](walkthrough/packages/shared/src/lab.ts.md) → **[lab/service](walkthrough/apps/api/src/lab/service.ts.md)** → [routes/lab (streaming)](walkthrough/apps/api/src/routes/lab.ts.md) → [lib/lab-stream](walkthrough/apps/web/src/lib/lab-stream.ts.md) → **[ConcurrencyLab page](walkthrough/apps/web/src/pages/lab/ConcurrencyLab.tsx.md)**
    - Frontend tests (M6): [web unit tests](walkthrough/apps/web/src/lib/tests.md) · [playwright.config](walkthrough/apps/web/playwright.config.ts.md) · **[browser specs](walkthrough/apps/web/e2e/specs.md)** · [prepare-e2e-db](walkthrough/apps/api/src/scripts/prepare-e2e-db.ts.md) · [API tests](walkthrough/apps/api/test/m6-tests.md)
    - Load testing (M7): [k6 scripts](walkthrough/bench/k6/scripts.md) → [seed-load-users](walkthrough/apps/api/src/scripts/seed-load-users.ts.md) → **[cluster.ts](walkthrough/apps/api/src/cluster.ts.md)** → [lab/service (advisory lock)](walkthrough/apps/api/src/lab/service.ts.md) → **[cache/search-cache](walkthrough/apps/api/src/cache/search-cache.ts.md)** → [env (M7 section)](walkthrough/apps/api/src/config/env.ts.md) · [server.ts](walkthrough/apps/api/src/server.ts.md) · [catalog](walkthrough/apps/api/src/routes/catalog.ts.md) · [Dockerfile](walkthrough/Dockerfile.md) · [M7 tests](walkthrough/apps/api/test/m7-tests.md)
+   - Deployment (M8): **[all-in-one.ts](walkthrough/apps/worker/src/all-in-one.ts.md)** → [start.ts](walkthrough/apps/worker/src/start.ts.md) → [shutdown-hooks](walkthrough/apps/api/src/lib/shutdown-hooks.ts.md) → [worker env (Redis budget)](walkthrough/apps/worker/src/env.ts.md) · [workers.ts (drainDelay)](walkthrough/apps/worker/src/workers.ts.md) → **[render.yaml](walkthrough/render.yaml.md)** → [vercel.json](walkthrough/apps/web/vercel.json.md) → **[ci.yml deploy job](walkthrough/.github/workflows/ci.yml.md)** → [deploy scripts](walkthrough/scripts/deploy-scripts.md) → [demo-reset.ts](walkthrough/apps/api/src/scripts/demo-reset.ts.md) · [demo-reset.yml](walkthrough/.github/workflows/demo-reset.yml.md) · [M8 tests](walkthrough/apps/worker/test/m8-tests.md)
    - Shipping: [Dockerfile](walkthrough/Dockerfile.md) · [ci.yml](walkthrough/.github/workflows/ci.yml.md)
 5. The ADRs in the code repo: `docs/adr/` (why each technology)
 
