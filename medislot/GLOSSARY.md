@@ -55,7 +55,27 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **SQL injection**: user input interpreted as SQL. Prevented by sending values as parameters.
 - **Seed data**: fake data loaded for development and demos.
 - **Correlated subquery**: a subquery that refers to the outer row (count doctors *of this clinic*).
-- *(M3) row lock, isolation level, serializable.*
+- **Materialised slots**: slots stored as real rows (so they can be locked and constrained), not computed on the fly.
+- **`generate_series`**: SQL function producing a sequence of rows (days, times), like a loop inside SQL.
+- **`LATERAL`**: a subquery that runs once per outer row and can use its columns.
+- **`AT TIME ZONE`**: `timestamp AT TIME ZONE 'Asia/Kolkata'` = "this wall-clock time in Kolkata" → a UTC instant.
+- **IANA timezone** (`Asia/Kolkata`, `America/New_York`): named zone with its full DST history; Postgres ships the database.
+- **DST**: daylight saving time. Spring forward = an hour that doesn't exist; fall back = an hour that happens twice.
+- **Clinic-local day**: a calendar date in the clinic's zone; for IST it runs 18:30Z → 18:30Z.
+- **Half-open interval `[)`**: start included, end excluded; back-to-back ranges don't overlap.
+- **`ON CONFLICT DO NOTHING`**: skip a row that would violate a unique/exclusion constraint instead of failing.
+- **Idempotent job**: running it twice has the same effect as once (e.g. slot generation).
+- **Row lock / `SELECT … FOR UPDATE`**: lock a row until the transaction ends; others wanting to lock it wait. Used to serialise schedule edits.
+- **`ILIKE`**: case-insensitive pattern match; `%` and `_` are wildcards (escape them in user input).
+- **Stable ordering**: an `ORDER BY` that ends with a unique column so pagination doesn't repeat or skip rows.
+- **`bigint` in JS (`0n`)**: counts from Postgres/Kysely can be bigint; convert with `Number()`.
+- *(M3) isolation level, serializable, optimistic vs pessimistic locking.*
+
+## HTTP & API
+- **PUT vs PATCH**: PUT replaces the whole resource ("here is my full schedule"); PATCH changes part of it.
+- **Query string**: `?specialty=x&limit=20`; always text, so numbers need coercion.
+- **Pagination (`limit`/`offset`)**: return results in pages; caps stop huge responses.
+- **404 vs 403 for others' resources**: 404 doesn't confirm the id exists.
 
 ## Auth & security
 - **Authentication vs authorisation**: who are you (login) vs what may you do (roles).
