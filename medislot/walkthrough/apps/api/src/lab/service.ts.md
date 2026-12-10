@@ -12,8 +12,18 @@ it and then open the register to check only one name is written.
 - `ensureLabPatients(db, n)`: load-test patients `loadtest.lab.N@example.com`,
   created once with `generate_series` + `ON CONFLICT DO NOTHING`. Their
   `password_hash` is `'x'`, not a valid scrypt hash, so **nobody can log in as them**.
-- `running` Set: one run per slot at a time in this process (overlapping runs
-  would ruin each other's numbers) → 409 `LAB_BUSY`. Limitation: per process; several API servers would need a Redis/Postgres lock.
+- **One run per slot (M7: Postgres advisory lock).** Overlapping runs would ruin
+  each other's numbers → 409 `LAB_BUSY`. M6 used an in-memory `Set`, which only
+  works inside one process. With cluster mode (M7) there are several API
+  processes, so `runLab` now borrows one connection (`db.connection().execute`)
+  and calls `pg_try_advisory_lock(hashtextextended('lab:' || slotId, 0))`:
+  - *try* = don't wait; false → `LAB_BUSY` straight away.
+  - The lock is a number, so the slot id is hashed to a 64-bit key; `lab:` prefix keeps it apart from any other lock we might add.
+  - Session-level lock: it belongs to that one connection, so we must unlock on
+    the **same** connection (`finally` → `pg_advisory_unlock`). If the process
+    dies, Postgres drops the connection and the lock with it: no stuck locks.
+  - The storm itself uses other pool connections, which is why `labPoolSize` = `DB_POOL_MAX − 1`.
+  - *Clinic analogy:* the "demo room in use" sign now hangs on the register itself, so every receptionist sees it, not a sticky note on one desk.
 - `runLab`: checks the slot exists and is claimable (else 409 `SLOT_NOT_FREE`),
   then for each chosen strategy: `storm` → DB check → `cleanUp` → cache invalidate. `finally` cleans up even on error.
 - `storm`:

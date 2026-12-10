@@ -37,3 +37,7 @@ Smoke run: started worker, booked a slot through the API → `expire-hold` and
 `reminder_1h` delayed jobs appeared in Redis; promoting the reminder delivered
 an email to Mailpit and a masked mock SMS; Ctrl+C printed "Worker stopped".
 Tests: `shutdown.test.ts`, `crash.test.ts`.
+
+## M8 change
+Now a thin entry: `startWorker(loadWorkerEnv())` (see start.ts) + its own
+SIGTERM handler (30 s safety) calling `worker.stop()`. Used when the worker is a separate service.

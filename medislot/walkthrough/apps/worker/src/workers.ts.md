@@ -32,3 +32,10 @@ number of worker processes; the DB pool (5) limits actual DB use.
 
 ## Tests tune it down
 `lockDuration: 1000, stalledInterval: 500` so the crash test recovers in ~1 s.
+
+## M8 change: `drainDelay` in WorkerTuning
+Seconds a worker blocks on `BZPOPMIN` when its queue is empty. New jobs wake it
+immediately (BullMQ adds a marker), so a long wait costs no latency, only
+saves "anything yet?" round trips. Limit we found in BullMQ's source: when a
+queue has a *delayed* job pending (our maintenance queue always does: the next
+scheduled sweep), BullMQ caps the wait at 10 s. That's most of the remaining ~1.2 commands/s.

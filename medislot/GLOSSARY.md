@@ -210,3 +210,41 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 | Concurrency Lab | 500 people rushing the desk for one chair, then checking the register |
 | Load-test patient | A cardboard cut-out in the queue: counts, can't log in |
 | Pool size | How many clerks can open the register at once |
+
+## M7: load testing and scaling
+| Term | Meaning | Clinic analogy |
+| --- | --- | --- |
+| k6 | Load-testing tool; scripts in JS, engine in Go | The fire-drill coordinator with a stopwatch |
+| VU (virtual user) | One simulated user running the script in a loop | One stand-in actor |
+| Arrival rate | Start N requests per second no matter how slow the server is | Actors walk in on a timetable, even if the queue is long |
+| Dropped iterations | Requests k6 wanted to start but had no free VU for | Actors who gave up at the door |
+| p95 | 95% of requests were faster than this | The wait that 1 patient in 20 suffers |
+| Bottleneck | The one resource that limits everything else | The single receptionist everyone queues for |
+| Load-test traffic | Simulated requests, never real users | Drill, not a real emergency |
+| node:cluster | Several Node processes sharing one port | More desks under one sign, a manager who opens and closes them |
+| WEB_CONCURRENCY | How many API processes to run | How many desks are open |
+| Advisory lock | A named lock in Postgres your app defines the meaning of | "Room in use" sign hung on the register itself |
+| pg_stat_statements | Postgres extension: time spent per query | The register's log of who kept the clerks busy longest |
+| TTL-only cache | Kept for N seconds, never wiped early | Leaflet reprinted every 5 seconds |
+| Fail open | If the helper is down, carry on without it | If the leaflet printer jams, ask the register |
+| Connection pool wait | Request waiting for a free DB connection | Waiting for a free clerk |
+
+## M8: deployment
+| Term | Meaning | Clinic analogy |
+| --- | --- | --- |
+| Free tier / quota | A plan with hard monthly limits instead of a bill | A rent-free room with a meter that switches off at the limit |
+| Cold start | A sleeping service waking on the first request (~1 min on Render free) | Unlocking and switching on the lights when the first patient knocks |
+| Blueprint (render.yaml) | Service settings as code in the repo | The written lease |
+| Rewrite (Vercel) | The edge server forwards `/api/*` to another host; the browser sees one origin | Front desk passes questions through the back corridor |
+| Same origin | Same scheme + host + port; cookies and fetches need no CORS | One address for the whole clinic |
+| Deploy hook | A secret URL that starts a deploy when POSTed | A doorbell only the builder has |
+| Continuous deployment | Every green commit on main goes live automatically | Renovations happen only after the inspector signs off |
+| Smoke test | A few real requests after deploying to catch obvious breakage | Walking through after renovations |
+| Backward-compatible migration | Schema change the old code still works with (add, don't rename/drop) | New shelves added before the old ones are removed |
+| Rollback | Go back to the previous working version | Reopen yesterday's room while the new one is fixed |
+| Connection pooler (PgBouncer, transaction mode) | Shares few DB connections among many clients per transaction; loses session settings | Clerks swap desks between every task, so sticky notes don't stay |
+| Direct connection | One client owns the connection for its lifetime | Your own clerk for the whole visit |
+| Drain delay | How long an idle worker waits on Redis before asking again | How long the assistant waits by the phone before checking the to-do list |
+| Shutdown hook | Work to finish before the process exits | "Is anyone still on a call?" before locking up |
+| Demo reset | Nightly wipe and reseed of the public demo | The night cleaner |
+| Runbook | Symptom → check → fix instructions | The laminated sheet behind the desk |

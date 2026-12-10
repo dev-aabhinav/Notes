@@ -33,3 +33,17 @@ Its own Postgres + Redis services, `npm ci`, `npx playwright install --with-deps
 (the browser matching the installed Playwright, plus Linux libraries), `npm run e2e`.
 On failure, uploads `apps/web/test-results` (traces) for 7 days. Three jobs now
 run in parallel: check, e2e, docker.
+
+## M8: the `deploy` job (continuous deployment)
+- `needs: [check, e2e, docker]` + `if: push to main`: deploys only when everything is green, never from a PR.
+- `concurrency: deploy-production`, `cancel-in-progress: false`: one deploy
+  at a time; a newer push waits (cancelling half-way through migrations would be bad).
+- `environment: production`: secrets live in a GitHub environment (can add required reviewers later).
+- **Skip step:** if secrets aren't set yet, prints why and passes (so CI stays green before accounts exist).
+- Steps, in this order and why:
+  1. `npm run db:migrate` against Neon. First, because new code may need new columns. Rule: migrations only **add** (old code must run on the new schema for a minute).
+  2. `curl -X POST $RENDER_DEPLOY_HOOK_URL`: Render builds the image and swaps instances when healthy.
+  3. `scripts/wait-for-deploy.ts`: polls `/api/health/live` until `commit == $GITHUB_SHA` (max 15 min).
+  4. `vercel pull/build/deploy --prebuilt --prod`: built on the CI runner, only the output uploaded. After the API, so the new frontend never calls an old API.
+  5. `scripts/smoke-test.ts` through the public URL.
+- `vercel@68` pinned: a new major CLI can't change behaviour silently.

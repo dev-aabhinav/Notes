@@ -112,3 +112,6 @@ New deps: `cache`, `rateLimiter`, `rateLimits`, `trustProxyHops`
 
 ## M6
 Mounts `/api/lab` (`labRouter`) with `labPoolSize` (default 10, reported in the Lab's start event).
+
+## M7 change
+New optional dep `searchCache` (defaults to the no-op cache, so tests don't need Redis for it), passed to the catalog router.

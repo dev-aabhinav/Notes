@@ -16,3 +16,6 @@
   `pipeline.test.ts` (registering twice → 4 schedulers).
 - Why not `setInterval` in the worker? Lost on restart and duplicated per
   process; BullMQ schedules live in Redis and create normal jobs (with retries).
+
+## M8 change
+`registerSchedules(queues, tz, { sweepEverySeconds })`: the sweep interval is a setting (60 s locally, 300 s in production).

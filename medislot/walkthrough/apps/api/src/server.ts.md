@@ -89,3 +89,12 @@ manual smoke run in M0: start → `/ready` 200 → SIGTERM → "Shutdown complet
 ## M4 changes
 Creates the BullMQ queues on the existing Redis connection and the producer;
 shutdown closes the queues before Redis. The API only **adds** jobs; the worker runs them.
+
+## M7 changes
+- Pool size from `DB_POOL_MAX`; lab gets `DB_POOL_MAX − 1` (one connection stays free for the advisory lock).
+- `RATE_LIMITS=off` → `createNoRateLimiter()` (local load tests only).
+- Builds the search cache (or the no-op one when TTL is 0) and passes it to `createApp`.
+- No longer the Docker entry point: `cluster.ts` imports it (once per worker).
+
+## M8 change
+Shutdown now awaits `runShutdownHooks()` (the in-process worker finishing its job) before closing DB/Redis; safety timer 10 s → 25 s.

@@ -44,3 +44,8 @@ returns only the Monday doctor with the right first slot; bad limit/date/uuid
 The availability route now calls `deps.cache.getOrLoad(id, date, () => loadAvailability(id, date))`
 and sets `X-Cache: HIT|MISS`. The 404 for an unknown doctor is thrown inside
 `loadAvailability`, so it's never cached. The response shape is unchanged.
+
+## M7 changes
+- `GET /doctors` → `deps.searchCache.getOrLoad(q, () => searchDoctors(q))` and sets `X-Cache: HIT|MISS`. The query moved into `searchDoctors(q)` so the cache can call it.
+- `idParams` Zod schema **hoisted** to module level. Building a schema inside the
+  handler cost ~21.8 µs per request vs ~0.3 µs to reuse one: small, but it was in the CPU profile at 2,000 req/s.
