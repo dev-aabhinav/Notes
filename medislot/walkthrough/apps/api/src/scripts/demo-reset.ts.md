@@ -25,3 +25,6 @@ The worker sleeps with the free Render service most of the night. Actions runs o
 ## Tests (`apps/api/test/demo-reset.test.ts`)
 No phrase → exit 1 and the visitor's account still exists. With phrase → the
 visitor is gone, and every remaining email ends in `@example.com`.
+
+## M9 change
+The work moved to `services/demo-reset.ts` (`resetDemo`), shared with the footer button.
