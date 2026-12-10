@@ -68,3 +68,12 @@ env:
   integration tests run in CI instead of skipping.
 - `>-` in YAML: a folded block; the lines are joined with spaces into one
   string.
+
+## M2 changes
+- **MinIO in the Go job.** GitHub service containers cannot be given a
+  command, and MinIO needs `server /data`, so a step runs it with
+  `docker run -d ...`, then polls `http://localhost:9000/minio/health/ready`
+  once a second for up to 30 s (printing MinIO's logs and failing if it never
+  becomes ready). `TEST_S3_*` variables point the storage tests at it, so
+  they run in CI instead of being skipped.
+- **`npm test`** in the web job runs the Vitest unit tests.

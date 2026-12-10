@@ -40,3 +40,15 @@ if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) { ... 400 ... }
   `{"a":1} {"b":2}`, which the first Decode alone would accept.
 - Returns `bool` and writes the error itself, so handlers read:
   `if !decodeJSON(w, r, &req) { return }`.
+
+## M2 changes: `isInvalidUUID`
+```go
+var pgErr *pgconn.PgError
+return errors.As(err, &pgErr) && pgErr.Code == "22P02"
+```
+Path parameters like `/api/uploads/not-a-uuid` reach Postgres as text, and
+casting `'not-a-uuid'` to `uuid` fails with SQLSTATE `22P02`
+(`invalid_text_representation`). **SQLSTATE** is the standard five-character
+error code every Postgres error carries. Mapping it to `404` means a garbage
+id answers like a missing one, not a `500` (which would also page someone in
+production, M8).

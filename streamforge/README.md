@@ -37,6 +37,28 @@ never copy them into the public project repo.
    8. "M1 changes" sections in `web/next.config.ts.md`, `Makefile.md`, `.env.example.md`,
       `.github/workflows/ci.yml.md`, `go.mod.md`
 
+6. `milestones/M2-summary.md`, then the M2 walkthroughs in this order:
+   1. `pkg/store/migrations/00002_uploads.sql.md`
+   2. `pkg/storage/storage.go.md`, `pkg/storage/storagetest/storagetest.go.md`,
+      `pkg/storage/storage_test.go.md`
+   3. `pkg/store/uploads.go.md` (the row lock and the one-transaction
+      complete), `pkg/store/uploads_test.go.md`
+   4. `api/internal/upload/policy.go.md`, `policy_test.go.md`, `sweeper.go.md`
+   5. `api/internal/httpapi/upload_handlers.go.md` (the main one),
+      `upload_handlers_test.go.md`
+   6. "M2 changes" sections in `api/internal/httpapi/server.go.md`,
+      `middleware.go.md`, `respond.go.md`, `httpapi_test.go.md`,
+      `api/config.go.md`, `api/config_test.go.md`, `api/main.go.md`
+   7. Frontend: `web/lib/api.ts.md`, `web/lib/upload/plan.ts.md`,
+      `plan.test.ts.md`, `web/lib/upload/uploader.ts.md` (the courier),
+      `web/components/AuthForm.tsx.md`, `RedeemInvite.tsx.md`,
+      `UploadStudio.tsx.md`, `web/app/login/page.tsx.md`,
+      `web/app/studio/page.tsx.md`, "M2 changes" in `web/app/layout.tsx.md`
+      and `web/package.json.md`
+   8. `web/e2e/upload-resume.mjs.md` (and the lesson about a test that could not fail)
+   9. "M2 changes" in `.env.example.md`, `.github/workflows/ci.yml.md`,
+      `go.mod.md`, `Makefile.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

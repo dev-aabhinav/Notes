@@ -84,3 +84,9 @@ Calls the limiter. On 429 it sets `Retry-After` (seconds) so clients know when
 to retry. **Fails open** on Redis errors (logs a warning): a Redis outage should
 not lock everyone out of the demo, and argon2id still makes each guess slow.
 For a bank I would fail closed. Tested by `TestRateLimiterFailsOpen`.
+
+## M2 changes: `requireUploader`
+Runs after `requireUser` (it reads the user that middleware stored in the
+context). If `CanUpload` is false → `403 invite_required`. `403`, not `401`:
+the user **is** logged in, they just lack permission. Admins have
+`can_upload` set by `make-admin`.

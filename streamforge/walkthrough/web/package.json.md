@@ -30,3 +30,10 @@ same code.
 
 These versions were taken from a fresh `create-next-app` scaffold on
 2026-12-10 so the combination is the one Next.js itself tests.
+
+## M2 changes
+- `"test": "vitest run"` script.
+- `vitest` 5.1.2 added to `devDependencies` (the latest at the time, checked
+  with `npm view vitest version`). Dev dependencies are needed to build and
+  test, not at runtime. `npm ci` in CI installs exactly the locked version
+  from `package-lock.json`.

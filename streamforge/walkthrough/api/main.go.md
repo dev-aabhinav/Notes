@@ -85,3 +85,12 @@ for {
 `api migrate` twice (second is a no-op), `serve`, signup via curl, `api
 make-admin`, create invite, second user redeems → `{"canUpload":true}`, form
 post → 415, SIGTERM → "api stopped".
+
+## M2 changes
+- Builds the storage client from config and adds a **`storage` readiness
+  check** (`objects.Ping`, a `HEAD` on the bucket): `/readyz` now fails if
+  storage is unreachable, so a load balancer stops sending traffic to an
+  instance that cannot serve uploads.
+- Copies the limits and quota from config into `httpapi.Options`.
+- Starts the sweeper: `go sweeper.Run(ctx, 15*time.Minute)`. It uses the same
+  `ctx` that is cancelled on SIGTERM, so it stops cleanly on shutdown.

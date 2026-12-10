@@ -209,3 +209,64 @@ Film-studio analogy in *italics* where it helps.
 - **k6**: load-testing tool with JavaScript scenarios.
 - **Free tier**: a provider's monthly allowance before charges begin.
 - **Scale to zero**: a service stops running when idle and starts on demand.
+
+## Uploads and storage (M2)
+- **Object storage / bucket / key**: files ("objects") stored by name ("key")
+  in a top-level container ("bucket"), reached over HTTP. S3, R2, MinIO.
+- **Multipart upload**: uploading one object as numbered parts (1-10,000,
+  each ≥ 5 MiB except the last) that storage stitches together on "complete".
+- **Upload id**: storage's identifier for one multipart upload in progress.
+- **Presigned URL**: a URL carrying a signature that grants one specific
+  action (e.g. PUT part 3, exactly N bytes) until it expires.
+- **HMAC signature**: a keyed hash proving a message was made by someone
+  holding the secret key and was not changed.
+- **ETag**: storage's fingerprint of an object or part's content.
+- **ListParts / CompleteMultipartUpload / AbortMultipartUpload**: ask which
+  parts arrived / stitch them / discard them.
+- **Path-style vs virtual-host style URL**: `host/bucket/key` vs `bucket.host/key`.
+- **Lifecycle rule**: a bucket setting that deletes or aborts things after a
+  time (e.g. incomplete multipart uploads after 1 day).
+- **CORS**: browser rules for which other origins a page may send requests
+  to; storage must allow `PUT` from our site for direct uploads.
+- **MIME type**: a label like `video/mp4` naming a kind of data.
+- **MiB vs MB**: 1,048,576 bytes vs 1,000,000 bytes.
+- **Resumable upload**: an upload that continues from where it stopped
+  instead of starting over.
+- **Exponential backoff with jitter**: waiting longer after each failure
+  (1 s, 2 s, 4 s...) with a random amount, so many clients don't retry in sync.
+- **Thundering herd**: many clients hitting a server at the same moment,
+  e.g. all retrying together.
+- **Idempotent**: doing it twice has the same effect as doing it once.
+- **Idempotency key**: a unique value identifying one piece of work, so a
+  duplicate request is recognised and skipped.
+- **Row lock (`SELECT ... FOR UPDATE`)**: locks the selected rows until the
+  transaction ends; others wanting the same lock wait.
+- **Partial index**: an index over only the rows matching a `WHERE`.
+- **SQLSTATE**: the five-character standard error code on every Postgres error.
+- **Sweeper**: a background job that periodically cleans up abandoned things.
+- **Orphan**: a resource whose owner record is gone (e.g. a storage upload
+  with no database row).
+- **Ticker (Go)**: sends the time on a channel at a fixed interval.
+- **`select` (Go)**: waits on several channel operations, runs the first ready.
+- **Closure**: a function that uses variables from the code around it.
+- **Struct embedding (Go)**: including a type in a struct without a field name,
+  promoting its fields.
+- **Struct tag (Go)**: metadata after a field, e.g. `json:"name"` or `json:"-"`.
+- **Variadic parameter (Go)**: `nums ...int`: any number of arguments as a slice.
+- **XMLHttpRequest (XHR)**: older browser HTTP API; unlike `fetch`, it reports
+  upload progress.
+- **Blob / `File.slice`**: a reference to bytes; slicing is lazy (no read
+  until sent).
+- **`localStorage`**: per-site key/value strings in the browser that survive reloads.
+- **Object URL (`blob:`)**: a temporary URL for a local file or blob.
+- **Generation counter (`runId`)**: a number bumped on cancel so stale async
+  work can tell it is no longer current.
+- **`useRef` / `useEffect` / `useCallback` (React)**: a value kept across
+  renders without re-rendering / run code after render, with cleanup / a
+  function with a stable identity.
+- **Controlled input (React)**: an input whose value comes from React state.
+- **Vitest**: a JavaScript test runner (`describe`, `it`, `expect`).
+- **Playwright**: a library that drives real browsers for end-to-end tests.
+- **End-to-end (e2e) test**: tests the whole system as a user would.
+- **CDP (Chrome DevTools Protocol)**: low-level control of Chromium, e.g.
+  network throttling.

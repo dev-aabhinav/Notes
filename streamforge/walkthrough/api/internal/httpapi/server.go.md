@@ -64,3 +64,22 @@ r.Route("/api", func(r chi.Router) {
   the web app.
 - `/channels/me` (PATCH) vs `/channels/{handle}` (GET): no clash, different
   methods, and `me` is too short to be a valid handle anyway.
+
+## M2 changes
+- **`ObjectStore` interface**: the six storage operations the upload handlers
+  need. `*storage.Client` satisfies it. Declaring the interface where it is
+  **used** (here) rather than where it is implemented is idiomatic Go, and
+  lets tests substitute a fake if ever needed.
+- **`Options` gained** `UploadLimits` (1 GiB, 600 s), `UploadQuota` (2 active,
+  10 videos, 5 GiB) and `PartURLTTL` (15 minutes: long enough for one 8 MiB
+  part on a slow connection, short enough that a leaked URL soon dies).
+  `main.go` overrides limits and quota from environment variables.
+- **`Deps` struct and `New(d Deps)`**: `New` had six positional parameters and
+  was about to get a seventh. One struct with named fields
+  (`httpapi.New(httpapi.Deps{Store: st, Objects: objects, ...})`) reads
+  clearly at the call site and adding a dependency does not change every
+  caller. A common Go refactor once parameter lists grow.
+- **Routes**: `r.Route("/uploads", ...)` creates a sub-router mounted at
+  `/api/uploads`, inside the `requireUser` group, with `requireUploader` as
+  its middleware. So every upload route is behind both checks, and a new
+  upload route cannot accidentally skip them.

@@ -32,3 +32,9 @@ keys, SQL constraints surfacing as HTTP codes).
 | `TestRateLimiterFailsOpen` | With a limiter that always errors, signup still succeeds. |
 | `TestReadyz`, `TestHealthz` | 200 when checks pass, 503 when one fails; version in healthz. Use `httptest.NewRecorder`: no DB needed. |
 | `TestClientIP` | No-proxy ignores forged header; 1 and 2 hops pick the right entry; too few entries falls back; IPv6. |
+
+## M2 changes
+`testEnv` gained an `objects` field (a `*storage.Client` for a fresh test
+bucket from `storagetest.New`), and every server is built with
+`New(Deps{...})`. Tests that need storage are skipped without
+`TEST_S3_ENDPOINT`; CI sets it.

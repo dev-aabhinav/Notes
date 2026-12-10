@@ -46,3 +46,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   (at least the viewport height) and `antialiased` (smoother font rendering)
   are Tailwind classes.
 - `lang="en"`: accessibility (screen readers pick the right pronunciation).
+
+## M2 changes
+A minimal site header on every page: "StreamForge" (home), "Upload"
+(`/studio`), "Log in". It uses `<Link>` for client-side navigation. The full
+navigation (search, channel, account menu) comes with the product pages in M6.
+Because it lives in the root layout, it is rendered once and kept across
+page changes.

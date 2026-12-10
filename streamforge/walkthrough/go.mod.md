@@ -39,3 +39,10 @@ fence the frontend folder off (see `web/go.mod.md`).
   binaries because we never import them.
 - golangci-lint must be built with Go ≥ 1.26 to lint a 1.26 module; the old
   local binary refused, so I built a current one. CI uses `version: latest`.
+
+## M2 changes
+New direct dependencies: `aws-sdk-go-v2` (core), `.../credentials` (static
+keys), `.../service/s3` (S3 client and presigner) and `smithy-go` (for the
+`APIError` interface). The `// indirect` lines below them are packages those
+depend on. `go-redis` and `x/crypto` moved from indirect to direct because
+`go mod tidy` re-sorted them now that the `api` code imports them directly.

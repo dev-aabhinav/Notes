@@ -30,3 +30,18 @@ message instead of failing later on the first request.
 - `TestLoadConfigDefaults`: only the two required URLs set → all defaults.
 - `TestLoadConfigReportsAllErrors`: five problems → one error mentioning all five.
 - `TestLoadConfigOverrides`: every variable set → every field changes.
+
+## M2 changes
+New settings, all from environment variables:
+- **Storage**: `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
+  (required: the loop over a `map[string]string` collects one error per
+  missing variable, so you see all of them at once), `S3_PUBLIC_ENDPOINT`
+  (defaults to `S3_ENDPOINT`), `S3_REGION` (defaults to `us-east-1`; MinIO
+  ignores it, R2 expects `auto` or accepts `us-east-1`).
+- **Limits**: `MAX_UPLOAD_BYTES` (1 GiB), `MAX_DURATION_SECONDS` (600),
+  `QUOTA_MAX_VIDEOS` (10), `QUOTA_MAX_BYTES` (5 GiB), `MAX_ACTIVE_UPLOADS`
+  (2), `UPLOAD_STALE_AFTER` (24h).
+- `positiveInt` is a **closure** that parses a whole number > 0 and appends
+  to the shared `errs` slice on failure, so each line stays short and every
+  bad value is reported. Byte sizes are plain numbers (`1073741824`) rather
+  than "1GB" strings: no unit-parsing code to get wrong.

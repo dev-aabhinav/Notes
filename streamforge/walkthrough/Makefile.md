@@ -44,3 +44,7 @@ export
   to **rebuild included files** using any matching rule, so the `.env:` rule
   creates `.env` from the template automatically on the first `make` command.
 - New target `migrate` (`go run ./api migrate`); `test` now uses `-count=1`.
+
+## M2 note
+No changes needed: `make test` already exports everything in `.env`, so
+adding the `TEST_S3_*` lines to `.env` turns the storage tests on.
