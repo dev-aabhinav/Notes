@@ -106,3 +106,13 @@ One line in `serve`: `opts.MediaBaseURL = cfg.MediaBaseURL`. Config is read
 and validated in `config.go`; `main` only copies it into the HTTP server's
 options, so `httpapi` never reads environment variables itself (and tests can
 set any value).
+
+## M7 changes
+- Builds the counter: `views.New(rdb, "views:", views.DefaultConfig(), time.Now)`.
+- Starts a `views.Flusher` (sink: the store, batch 500, interval
+  `VIEW_FLUSH_INTERVAL`) on its own context. On shutdown, after the HTTP
+  server stops taking requests, the flusher is stopped and does one final
+  flush with a fresh context, so the last few seconds of views are written
+  instead of waiting for the next instance.
+- Every API instance runs a flusher; `SPOP` hands each pending count to
+  exactly one of them, so this is safe with several instances.

@@ -16,3 +16,6 @@ views, a time a few seconds in the future, 59.9 seconds.
 ## What would break if removed
 Off-by-one and rounding mistakes in labels are easy to make and only
 noticed by users; these cost milliseconds to run.
+
+## M7 changes
+- Tests for `formatWatchTime` at each unit boundary.

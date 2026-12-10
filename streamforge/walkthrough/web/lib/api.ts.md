@@ -59,3 +59,8 @@ New types mirroring docs/API.md: `VideoCard`, `CardPage`, `ChannelPage`,
 (the worker's progress JSON), `StudioVideo` and `PipelineInfo`. They are
 hand-written: if the Go JSON changes, these must change too (the e2e tour
 would catch a mismatch).
+
+## M7 changes
+- Types `DayCount {day, views, watchMs}`, `ChannelAnalytics {days, daily,
+  videos, flushIntervalMs}` and `VideoAnalytics {views, watchMs, durationMs,
+  daily, retention}`, mirroring the Go JSON.

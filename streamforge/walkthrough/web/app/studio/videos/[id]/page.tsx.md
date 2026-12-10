@@ -23,3 +23,8 @@ pipeline, the details form, and a Watch button once it is ready.
 ## What would break if removed
 The pipeline view after upload would still work on the main studio page,
 but there would be no way back to a video's progress or details later.
+
+## M7 changes
+- When the video is ready, shows `VideoAnalyticsSection` (totals, views
+  per day, retention). Not for processing/failed videos: they have no
+  views.

@@ -60,3 +60,8 @@ in development, the CDN domain in production.
   settings.
 - Required, with no default: a wrong default (say localhost) in production
   would break playback for everyone silently.
+
+## M7 changes
+- `VIEW_FLUSH_INTERVAL` (default `10s`, at least `1s`): how often counts
+  move from Redis to Postgres. Shorter = fresher dashboards, more writes;
+  longer = fewer writes, more counts at risk in a crash (ADR 0027).

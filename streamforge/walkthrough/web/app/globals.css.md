@@ -14,3 +14,10 @@ Global styles, imported once by `layout.tsx`.
   `bg-background` and `text-foreground`.
 - `body { ... }` applies them, with the system font stack (`system-ui`): no web
   font download. I removed the scaffold's Geist font for the same reason.
+
+## M7 changes
+- Chart colours as CSS variables, with separate light and dark values:
+  `--chart-series` (#257de0 light, #338ced dark), `--chart-grid`
+  (hairlines), `--chart-text` (axis labels). The dark value is picked for
+  the dark surface, not an automatic inversion; both were run through the
+  palette validator (contrast and lightness checks pass).

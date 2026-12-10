@@ -38,3 +38,10 @@ keys, SQL constraints surfacing as HTTP codes).
 bucket from `storagetest.New`), and every server is built with
 `New(Deps{...})`. Tests that need storage are skipped without
 `TEST_S3_ENDPOINT`; CI sets it.
+
+## M7 changes
+- `fakeClock` (a mutex-guarded time you move with `add`): heartbeats
+  are credited against server time, so tests move the clock 10 s instead
+  of sleeping 10 s.
+- `testEnv` gains `views` and `clock`; `newEnv` builds a `views.New`
+  counter on the test Redis with a per-test key prefix and the fake clock.

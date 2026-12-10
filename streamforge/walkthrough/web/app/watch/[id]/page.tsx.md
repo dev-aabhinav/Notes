@@ -69,3 +69,8 @@ flowchart LR
   its progress in the studio.
 - The failed-status text no longer guesses a cause; the studio shows the
   real reason to the owner.
+
+## M7 changes
+- Passes `videoId` to `VideoPlayer` so watching is reported. The view
+  count shown is the flushed number from Postgres (it can lag by about the
+  flush interval).
