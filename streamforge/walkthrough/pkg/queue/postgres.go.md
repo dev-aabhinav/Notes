@@ -139,3 +139,16 @@ expired. Two tests cover it.
 
 Film-studio picture: the editors' own notes on the to-do card stay in the
 editing room; the director gets a polite note written for them.
+
+## M8 changes
+- **Claim returns the trace context and the wait.** `RETURNING ...,
+  trace_context, GREATEST(EXTRACT(EPOCH FROM now() - run_at), 0)::float8
+  AS waited`.
+  - `now() - run_at` inside the same statement: **one clock** (the
+    database's). The worker's clock may be seconds off from the API's;
+    subtracting times from two machines would give nonsense (even negative
+    waits).
+  - `GREATEST(..., 0)` guards against a job claimed in the same instant it
+    became due.
+- **Replay clears `trace_context`** to `{}`: replaying a dead job days later
+  starts a new trace instead of stretching an old one over days.

@@ -52,3 +52,7 @@ hour so only progress saves and the final save can write, and
   save, since no tick had time to run);
 - a "breaks" handler reports `probe` and fails permanently; the dead job's
   progress must still say `probe`, the step it failed in.
+
+## M8 changes
+- The queued-video helper takes a context (`queuedVideoCtx(t, st, reqCtx)`)
+  so `observe_test.go` can enqueue inside a request span.

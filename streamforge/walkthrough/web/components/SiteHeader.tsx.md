@@ -27,3 +27,7 @@ wraps (89 px) without sideways scrolling: accepted.
 
 ## What would break if removed
 No navigation, no visible login state, no way to log out.
+
+## M8 changes
+- A "System" link in the navigation (public, shown to everyone), marked
+  current on `/system`.

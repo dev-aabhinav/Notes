@@ -27,3 +27,8 @@ on the watch page.
 ## What would break if removed
 Wiring mistakes (a wrong route, a cookie not set, the owner check missing)
 would only show up in the browser.
+
+## M8 changes
+- After the existing flow, checks the view metrics:
+  `streamforge_views_counted_total` is 2 and
+  `streamforge_views_flushed_video_days_total` is 1.

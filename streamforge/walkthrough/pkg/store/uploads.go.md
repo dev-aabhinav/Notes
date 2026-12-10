@@ -166,3 +166,17 @@ See `uploads_test.go.md`.
 `SetVideoProbe` now also stores `source_width` (the column existed since
 00001). The ladder is computed from both sides, and the watch page (M5) will
 want the aspect ratio before the player loads.
+
+## M8 changes
+- `CompleteUpload` now starts a short **"enqueue transcode" producer span**
+  (attribute `video.id`) and writes its trace context into the new job row
+  (`trace_context`, JSON of `telemetry.Inject(ctx)`), in the same
+  transaction as the job.
+  - The film-studio picture: the front desk writes the job sheet's
+    reference number on the card before pinning it to the board.
+  - Same transaction: the job and its trace context exist together or not
+    at all.
+  - Inside a request this span is a child of the request's span. Without
+    one (a script, a test) it is the root of a new trace, which is still
+    useful.
+- `tracer()` (in `system.go`) is looked up per span; see that file.

@@ -44,3 +44,19 @@ returns any write error).
 - `work` calls `st.CheckSchema(ctx)` first: the worker refuses to start
   against a database missing migrations (see `pkg/store/store.go.md`).
 - The transcode handler gets `EncodeTimeout: cfg.EncodeTimeout`.
+
+## M8 changes
+- The logger is wrapped with `telemetry.WithTraceIDs`.
+- `telemetry.SetupTracing(ctx, "streamforge-worker", ...)`, with a deferred
+  shutdown (5 s) that sends the last buffered spans.
+- A registry and `ServeMetrics` on `WORKER_METRICS_ADDR` (default :9465,
+  "off" disables); pipeline and runner metrics registered on it.
+- **Presence** (`announce`): writes this worker's row in `workers` at start,
+  every `PresenceInterval` (10 s) and whenever `BusyChanged` fires; deletes
+  it on a clean stop.
+  - It runs on **its own context**, cancelled only after `r.Run` returns:
+    during the shutdown grace period the worker is still finishing a job
+    and must still be counted. (The first version used the main context and
+    vanished from the page while still working.)
+  - A failed refresh is only logged: the real work does not depend on
+    being counted.

@@ -132,3 +132,9 @@ day around midnight, salted hash, flusher recovery.
 - The dedup key: every rewatch (or page reload) would be a new view.
 - The session/viewer binding: a session id seen in one browser could be
   replayed from another.
+
+## M8 changes
+- `Counter` gains an exported `Metrics *Metrics` (nil = none).
+- `Heartbeat` records the result: `error` (Redis failed), `no_session`
+  (expired or someone else's), or `ok` plus "counted" when the heartbeat
+  made the session a view.

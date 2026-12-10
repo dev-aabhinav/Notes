@@ -118,3 +118,10 @@ Note `GET /videos/{videoID}` (public, M5) and `PATCH /videos/{videoID}`
 - `/videos/trending` is registered before `/videos/{videoID}`; chi would
   match it either way (static segments win), but reading top-down matches
   how it routes.
+
+## M8 changes
+- Middleware: `RequestID`, then **`traceRequests`** (otelhttp, outermost
+  of ours so the span covers everything below), then **`observeRequests`**
+  (replaces `logRequests`: log line, metrics, span name), then `Recoverer`.
+- `Deps` and `Server` gain `Metrics` and `System`.
+- New public route `GET /api/system` (`handleSystem`).

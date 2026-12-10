@@ -166,3 +166,13 @@ it can only send exactly the bytes I authorised."
   Cache-Control without downloading. Used by tests to verify uploads.
   `aws.ToInt64` / `aws.ToString` turn the SDK's pointer fields into values
   (nil → zero value).
+
+## M8 changes
+- `newS3(endpoint, traced)`: the main client gets
+  `otelaws.AppendMiddlewares`, so every storage call (GetObject,
+  PutObject, CompleteMultipartUpload...) is a span in the current trace.
+  That is where "upload took 36 ms" becomes "28 PutObjects of about 1 ms".
+- The **presign client is not traced**: presigning is a local signature
+  calculation and sends no request, so there is nothing to time.
+- Concept: **SDK middleware**: the AWS SDK runs each call through a stack
+  of steps; otelaws adds one that opens and closes a span.

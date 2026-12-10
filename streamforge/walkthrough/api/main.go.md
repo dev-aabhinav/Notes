@@ -116,3 +116,15 @@ set any value).
   instead of waiting for the next instance.
 - Every API instance runs a flusher; `SPOP` hands each pending count to
   exactly one of them, so this is safe with several instances.
+
+## M8 changes
+- Logger wrapped with `telemetry.WithTraceIDs`.
+- `telemetry.SetupTracing(ctx, "streamforge-api", ...)` and a deferred
+  5 s shutdown that flushes spans.
+- A registry with the **queue collector** (`system.QueueCollector`, 2 s
+  timeout) served on `API_METRICS_ADDR` by `ServeMetrics`.
+- `redisotel.InstrumentTracing(rdb)`: Redis commands become spans.
+- `counter.Metrics = views.NewMetrics(reg)`.
+- `Deps` gets `Metrics: httpapi.NewMetrics(reg)` and `System:
+  &system.Snapshots{Source: st, MaxAge: 5 * time.Second}` (5 s: fresh
+  enough for the page, at most one set of queries per 5 s per instance).

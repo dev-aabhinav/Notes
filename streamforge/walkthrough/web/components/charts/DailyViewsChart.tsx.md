@@ -26,3 +26,8 @@ maybe a label; baseline; tooltip when hovering.
 
 ## What would break if removed
 The dashboard and video pages would show totals only.
+
+## M8 changes
+- Now a thin wrapper over the new `ColumnChart`: it turns daily rows into
+  columns (labels, tooltips, table) and lets `ColumnChart` draw. The M7
+  drawing code moved there so the jobs-per-minute chart could share it.

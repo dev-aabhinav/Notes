@@ -15,3 +15,6 @@ environment (same trick as the API's config tests).
 Defaults test checks `EncodeTimeout == 30m`; the errors test adds
 `ENCODE_TIMEOUT=0s` and expects an error naming it (zero would mean "time
 out immediately").
+
+## M8 changes
+- `TestMetricsAddr`: default, a custom port, and `off`.

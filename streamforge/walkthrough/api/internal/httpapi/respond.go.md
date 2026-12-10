@@ -52,3 +52,8 @@ casting `'not-a-uuid'` to `uuid` fails with SQLSTATE `22P02`
 error code every Postgres error carries. Mapping it to `404` means a garbage
 id answers like a missing one, not a `500` (which would also page someone in
 production, M8).
+
+## M8 changes
+- `internalError` also calls `trace.SpanFromContext(ctx).RecordError(err)`:
+  the request's span in Jaeger shows the error that caused the 500, next to
+  the log line with the same trace id.

@@ -23,3 +23,10 @@ time for a 60 s 1080p clip was 46.5 s on a 4 vCPU dev machine, so a
 10-minute 1080p video should take well under 10 minutes there; 30 leaves room
 for a slow shared VM. Going over is a permanent failure (see
 `transcode.go.md`).
+
+## M8 changes
+- `MetricsAddr` from `WORKER_METRICS_ADDR` (default `:9465`, `off` = no
+  metrics server) via `metricsAddr`.
+  - Separate from the API's `API_METRICS_ADDR` because both read the same
+    `.env`; one shared `METRICS_ADDR` made the second process fail to bind
+    the port (an M8 bug).

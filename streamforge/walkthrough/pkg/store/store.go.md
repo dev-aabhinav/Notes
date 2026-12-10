@@ -149,3 +149,23 @@ rather than two pools competing for the database's connection limit.
 - Note: an *older* binary against a *newer* database still starts (pending
   is only about missing migrations); that is what makes rolling deploys
   possible.
+
+## M8 changes
+- **Every SQL query is a span.** The pool is built from
+  `pgxpool.ParseConfig` so a tracer can be attached:
+  `otelpgx.NewTracer(WithSpanNameFunc(SpanName), WithDisableAcquireTracer(),
+  WithDisableConnectionDetailsInAttributes())`. In a trace, each query shows
+  under the request or job step that ran it.
+- **No query parameters are recorded** (they include emails and password
+  hashes); the statement text is an attribute, the values are not.
+- **No "waiting for a connection" spans**: they doubled the span count for
+  little information (we saw them in the first traces and turned them off).
+- **`SpanName(sql)`**: names a span "UPDATE jobs", "INSERT jobs",
+  "SELECT videos", "BEGIN". A regex finds the first UPDATE/INSERT
+  INTO/DELETE FROM/SELECT...FROM and its table, because many of our
+  statements start with a CTE (`WITH claimed AS (UPDATE jobs ...)`) where the
+  first word says nothing. Otherwise the first word, else "query".
+  - Why not the whole statement as the name: span names should be few and
+    stable, like metric labels; trace tools group by name.
+- Concept: **instrumentation library** = a package that adds spans to a
+  library you use (here pgx) through its hook (`ConnConfig.Tracer`).

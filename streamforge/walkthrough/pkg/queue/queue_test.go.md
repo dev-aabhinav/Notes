@@ -47,3 +47,8 @@ performance property; M9's load tests are where that gets measured.
 - The permanent-failure test now checks the reason is the error's own
   message; the reap test checks the "stopped responding" reason; the
   replay test checks the reason is cleared.
+
+## M8 changes
+- The `queuedVideo` helper now calls `queuedVideoCtx(t, e, reqCtx, n)`, so
+  `trace_test.go` can complete an upload inside a span. Old tests are
+  unchanged (they pass `context.Background()`).

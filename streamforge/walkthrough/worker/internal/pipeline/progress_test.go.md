@@ -24,3 +24,10 @@ start and end time must be.
 ## What would break if removed
 Nothing at runtime; but a change to the tracker could silently produce
 wrong timings in the studio with nothing to catch it before a real run.
+
+## M8 changes
+- Calls now pass a context: `tr.step(context.Background(), "download")`.
+- `TestStepsBecomeSpansAndMetrics`: with a recording provider and a fake
+  clock, steps become spans with exactly the tracker's start and end
+  times; `stepEnd` gets each finished step's duration; `fail` marks the
+  running span as an error and records no duration for it.

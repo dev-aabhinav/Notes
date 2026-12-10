@@ -112,3 +112,8 @@ the same 401 message ("log in first") as no cookie at all.
 
 What would break if removed: the watch handler would duplicate the session
 logic, and the two copies would drift (one clears stale cookies, one doesn't).
+
+## M8 changes
+- `logRequests` moved out: its job (one log line per request) is now part
+  of `observeRequests` in `observe.go`, which also records metrics and
+  names the span. The `time` import went with it.

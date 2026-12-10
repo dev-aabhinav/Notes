@@ -71,3 +71,22 @@ report belongs to the running step, earlier reports were not modified.
   runner's heartbeat goroutine (`go test -race` would flag it) and
   occasionally a corrupted time sheet.
 - `endCurrent` in `step`: steps would never get end times; no durations.
+
+## M8 changes
+- **Steps are marked once and feed three things**: the studio's live
+  timeline (as before), a **span per step**, and the step-duration metric.
+  So the studio page, Jaeger and Grafana always agree on where a step
+  starts and ends.
+- `step(ctx, name) context.Context`: ends the previous step, starts a span
+  **from the caller's ctx** at the tracker's own timestamp, and returns the
+  step's context. The work of the step uses that context, so its SQL and S3
+  calls appear under it.
+  - An M8 bug: the first version started spans from a stored context and
+    lost the encode time limit (`EncodeTimeout`) that the caller's ctx
+    carried. Taking the ctx as a parameter fixed it.
+- `endCurrent` ends the span at the same timestamp and calls `stepEnd`
+  (the metrics hook).
+- `fail(err)`: records the error on the running step's span, sets status
+  Error and ends it **without a metric sample** (a step that failed in 50 ms
+  should not make that step look fast).
+- `current()`: the running span, for adding attributes (probe results).

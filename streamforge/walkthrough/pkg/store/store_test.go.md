@@ -52,3 +52,8 @@ newest row from `goose_db_version` (goose's record of applied migrations),
 ## M6 changes
 The channel test calls `ChannelVideos(ctx, channelID, nil, 10)` (first
 page) instead of the removed `ListChannelVideos`.
+
+## M8 changes
+- `TestSpanName`: a table of statements and expected names, including a
+  CTE that starts with `WITH` (named after its UPDATE), multi-line SELECTs,
+  `BEGIN` and an empty string ("query").

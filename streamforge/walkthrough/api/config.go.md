@@ -65,3 +65,6 @@ in development, the CDN domain in production.
 - `VIEW_FLUSH_INTERVAL` (default `10s`, at least `1s`): how often counts
   move from Redis to Postgres. Shorter = fresher dashboards, more writes;
   longer = fewer writes, more counts at risk in a crash (ADR 0027).
+
+## M8 changes
+- `MetricsAddr` from `API_METRICS_ADDR` (default `:9464`, `off` = "").

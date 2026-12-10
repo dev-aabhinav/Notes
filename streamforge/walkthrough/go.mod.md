@@ -52,3 +52,12 @@ depend on. `go-redis` and `x/crypto` moved from indirect to direct because
 already pulled in by another module). The worker uses its `errgroup` package
 to upload outputs 8 at a time and stop at the first error. `go mod tidy` made
 the change.
+
+## M8 changes
+New direct dependencies: `prometheus/client_golang` v1.25.0;
+`go.opentelemetry.io/otel` v1.48.0 with its SDK, trace API and the OTLP
+HTTP exporter (`semconv` v1.45.0, matching the SDK); `otelhttp` and
+`otelaws` v0.73.0 (contrib instrumentation); `github.com/exaring/otelpgx`
+v0.14.0; `redis/go-redis/extra/redisotel/v9`. Each is either the official
+OpenTelemetry/Prometheus library or the standard instrumentation for a
+library we already use.

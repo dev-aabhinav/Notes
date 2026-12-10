@@ -64,3 +64,8 @@ would catch a mismatch).
 - Types `DayCount {day, views, watchMs}`, `ChannelAnalytics {days, daily,
   videos, flushIntervalMs}` and `VideoAnalytics {views, watchMs, durationMs,
   daily, retention}`, mirroring the Go JSON.
+
+## M8 changes
+- `SystemStats` type: the shape of `GET /api/system` (queue, workers,
+  jobsPerMinute, lastHour, last24h with a nullable speed, cdn with a
+  nullable hit rate and a note, refreshMs).

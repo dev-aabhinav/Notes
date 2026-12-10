@@ -77,3 +77,10 @@ return d/2 + random * d/2
   overflow the duration (time.Duration is an int64 of nanoseconds; doubling
   it 64 times would wrap around to a negative number).
 - `random` is injected, so `TestBackoff` is deterministic.
+
+## M8 changes
+- `Job` gains two fields:
+  - `TraceContext map[string]string`: the enqueuing span's trace context
+    (`telemetry.Carrier` format; may be empty).
+  - `Waited time.Duration`: how long the job was due before this claim,
+    computed by the database.

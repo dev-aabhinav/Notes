@@ -61,3 +61,9 @@ flush → exit.
 ## What would break if removed
 Views would stay in Redis forever: the watch page, trending and the
 dashboard would show nothing.
+
+## M8 changes
+- `flushBatch` records every batch: size, duration, ok or error; if both
+  the database write and the restore to Redis failed, the lost video-days
+  are counted in `views_lost_video_days_total` (should stay 0; the
+  at-most-once case of ADR 0027 made visible).

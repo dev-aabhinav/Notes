@@ -104,3 +104,18 @@ inside the container, so `--force-recreate edge` empties it.
 
 What would break if removed: without `minio-policy`, the edge gets 403 for
 every segment; without `edge`, `MEDIA_BASE_URL` points at nothing.
+
+## M8 changes
+Three services under the **compose profile `observability`** (started only
+with `--profile observability`, so the everyday stack stays light):
+- `prometheus` (prom/prometheus:v3.16.0, :9090): mounts
+  `observability/prometheus.yml`, keeps 7 days in the `promdata` volume,
+  and has `extra_hosts: host.docker.internal:host-gateway` so it can reach
+  the API and worker running on the host (Linux needs that line).
+- `jaeger` (jaegertracing/jaeger:2.23.0): UI on :16686, OTLP over HTTP on
+  :4318; in-memory, so traces vanish on restart.
+- `grafana` (grafana/grafana:13.3.3, on :3001 because the web app has
+  3000): provisioning and dashboards mounted read-only, **anonymous Viewer**
+  access (local only), admin password from `GRAFANA_ADMIN_PASSWORD`,
+  telemetry to Grafana Labs turned off, the StreamForge dashboard as home.
+- Concept: **compose profiles** = optional groups of services.

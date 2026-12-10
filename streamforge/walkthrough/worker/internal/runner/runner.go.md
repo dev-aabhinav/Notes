@@ -159,3 +159,32 @@ far too coarse for a live view of a job that takes 9 s. Now:
 Trade-off: up to one extra UPDATE a second per running job. With
 `WORKER_CONCURRENCY=1` and a handful of workers that is nothing for
 Postgres; at large scale you would batch or move progress to Redis.
+
+## M8 changes
+- **Each attempt continues the job's trace.** In `process`:
+  - `telemetry.Extract` turns `j.TraceContext` into a parent context.
+  - A **"queue wait" span** is started back-dated to `started - j.Waited`
+    and ended at `started`: the timeline shows the time the job spent on
+    the board, though no worker was running then.
+  - A **"process <kind>" consumer span** (attributes job id, kind, video
+    id, attempt, worker id) covers the attempt; the handler's context is
+    derived from it, so steps, SQL and storage calls nest under it.
+  - Both are children of the API's "enqueue transcode" span. A retried job
+    has one wait and one process span per attempt, all in one trace.
+- **Outcome**: a variable set on every path (`succeeded`, `retrying`,
+  `dead`, `released` on shutdown, `lease_lost`, `error`) becomes the span
+  attribute `job.outcome` and the metric label; failures call
+  `span.RecordError` and set the span's status to Error.
+- `finishCtx` uses `context.WithoutCancel(spanCtx)`: the final database
+  write must happen even if the job's context was cancelled, and still
+  belong to the trace.
+- **Logs** carry `trace_id` and `waited_ms` ("job started").
+- **Metrics** field (`runner.NewMetrics`): claimed/finished/reap calls.
+- **`Busy()`** (an atomic counter of running jobs) and **`BusyChanged`**:
+  a channel with a buffer of 1 that gets a non-blocking signal whenever
+  Busy changes, so `worker/main.go` refreshes the presence row at once.
+  Without it the system page said "1 of 1 slot busy" for up to 10 s after
+  a job ended (seen in an M8 screenshot). A nil channel is simply skipped.
+- **`tracer()`** is a function, not a stored variable: a stored tracer
+  stays tied to the first provider installed, which broke tests run twice
+  (`-count=2`).

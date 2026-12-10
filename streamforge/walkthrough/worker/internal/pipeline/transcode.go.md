@@ -128,3 +128,19 @@ Whole job for a 60 s 1080p30 generated clip: 46.5 s; 60 s 720p: 21.8 s
   removed; probe results are now fields on the same Progress.
 - `encode()` now takes the planned renditions and the tracker, so it can
   report percentages through it.
+
+## M8 changes
+- `Handle` is now a thin wrapper around `run(ctx, j, tr)`, which returns
+  the length of the video it transcoded:
+  - on error: `tr.fail(err)` (the step's span shows the error);
+  - on success: `Metrics.transcoded(length, time since start)` feeds the
+    "processing time per minute of video" counters (0 length = nothing was
+    transcoded, e.g. the video was removed, so nothing is added).
+- Each step uses the context `tr.step` returns (`sctx`), so a step's SQL
+  and storage calls nest under it in the trace.
+- After probing, the probe span gets `video.width`, `video.height`,
+  `video.duration_s` and `renditions` attributes: the trace says what was
+  being encoded.
+- Inside `encode()`, steps derive from the timeout context, so the 30
+  minute limit still applies.
+- `Metrics *Metrics` field (nil = none).

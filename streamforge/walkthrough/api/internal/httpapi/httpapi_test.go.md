@@ -45,3 +45,9 @@ bucket from `storagetest.New`), and every server is built with
   of sleeping 10 s.
 - `testEnv` gains `views` and `clock`; `newEnv` builds a `views.New`
   counter on the test Redis with a per-test key prefix and the fake clock.
+
+## M8 changes
+- `testEnv` gains `metrics *prometheus.Registry`; `newEnv` builds a fresh
+  registry, sets `counter.Metrics`, `Metrics: NewMetrics(reg)` and
+  `System: &system.Snapshots{Source: st}` (MaxAge 0: every request reads
+  fresh numbers, so tests see their own changes at once).
