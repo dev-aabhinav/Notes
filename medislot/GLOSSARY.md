@@ -125,3 +125,21 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **Docker layer cache**: Docker reuses unchanged build steps; why we copy `package.json` before source.
 - **CI (GitHub Actions)**: every push checked on a fresh machine. **Service container**: Postgres/Redis started next to a CI job.
 - **ADR**: Architecture Decision Record: one decision, alternatives, why.
+
+## M3: booking & concurrency
+- **Race condition**: result depends on who gets there first; two patients both see "free" and both book.
+- **Transaction**: group of statements that all happen or none (rollback). *One visit to the register: either the whole line is written or nothing.*
+- **Isolation level**: how much running transactions see of each other. **READ COMMITTED** (Postgres default): each *statement* sees a fresh snapshot of committed data. **SERIALIZABLE**: result equals some one-at-a-time order, or a transaction is aborted.
+- **Snapshot**: frozen view of committed data a statement (or transaction) reads. Why lock-then-read must be two statements (pessimistic bug).
+- **SSI (Serializable Snapshot Isolation)**: how Postgres implements SERIALIZABLE; detects dangerous read/write patterns and aborts with 40001.
+- **Row lock / `FOR UPDATE`**: "hand over this register line"; others wanting it wait.
+- **Pessimistic locking**: lock first, then read and write. **Optimistic locking**: read freely, write only if `version` is unchanged; 0 rows updated = lost.
+- **Version column**: counter bumped on every write; lets optimistic locking detect changes.
+- **Deadlock**: A waits for B's lock while B waits for A's. Postgres kills one (40P01). Avoided with **lock ordering** (always lock lower id first).
+- **Check-then-act**: read a condition, then act on it; racy unless the read and the act are atomic (`UPDATE … WHERE … RETURNING`).
+- **Idempotency key**: client-chosen id per action; repeats return the saved answer. **Replay**: returning that saved answer (`Idempotent-Replayed: true`).
+- **409 Conflict / 410 Gone / 422 Unprocessable**: state clash (slot taken) / thing existed but expired (hold) / request understood but invalid (key reused with different body).
+- **Exponential backoff + jitter**: wait longer after each failure, plus randomness so retries don't collide.
+- **Latency / p50 / p95 / p99**: time per request; the value 50% / 95% / 99% of requests are under. **Throughput**: requests finished per second. **Wall time**: start of first to end of last.
+- **Connection pool**: fixed set of open DB connections shared by requests; when all are busy, requests queue.
+- **Strategy pattern**: several interchangeable implementations behind one interface.

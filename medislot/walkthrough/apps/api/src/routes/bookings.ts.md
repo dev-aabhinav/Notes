@@ -1,0 +1,20 @@
+# `apps/api/src/routes/bookings.ts`
+
+Patient booking API under `/api/bookings` (role `patient` only).
+
+| Route | Idempotency key | Calls |
+|---|---|---|
+| `POST /holds` | required | `strategy.claimSlot` (configured by `BOOKING_STRATEGY`) |
+| `POST /holds/:id/confirm` | required | `confirmHold` |
+| `DELETE /holds/:id` | not needed (DELETE is naturally idempotent) | `releaseHold` |
+| `GET /appointments` | – | `listMyAppointments` |
+| `POST /appointments/:id/cancel` | required | `cancelAppointment` |
+| `POST /appointments/:id/reschedule` | required | `rescheduleAppointment` |
+
+- `const once = idempotent(deps)` is added per route, so only state-changing
+  routes need the header.
+- `claimSlot` results map to HTTP: ok → 201; not_found → 404; unavailable or
+  conflict → 409 `SLOT_UNAVAILABLE` (the user doesn't need to know which).
+- Cancel and reschedule are `POST …/cancel` rather than `DELETE`: the
+  appointment isn't deleted, it changes state and keeps its history.
+- All ids validated as UUIDs (bad id → 400, not a Postgres 500).

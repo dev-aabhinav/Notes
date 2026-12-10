@@ -22,3 +22,9 @@ midnight. Search and availability filter `starts_at >= start AND < end`
 
 Test: slots at 18:00Z (23:30 IST Jan 7) and 18:30Z (00:00 IST Jan 8) land on
 Jan 7 and Jan 8 respectively, even though both are Jan 7 in UTC.
+
+## M3 change
+`bookableSlot` now accepts `status IN ('available', 'held')`. A slot whose hold
+expired still has `status = 'held'` until something tidies it, and it must
+count as free immediately. The real decision is the hold row's `expires_at`.
+(Before M3 no holds were ever created, so this case couldn't happen yet.)

@@ -68,3 +68,7 @@ rejected.
 ## M2 change
 `SLOT_HORIZON_DAYS` (1–90, default 14) → `env.slotHorizonDays`: how far ahead
 slots are generated.
+
+## M3 change
+`BOOKING_STRATEGY` (pessimistic | optimistic | constraint | serializable,
+default `optimistic`, ADR 0015) → `env.bookingStrategy`.

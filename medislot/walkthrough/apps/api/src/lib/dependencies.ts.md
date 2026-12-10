@@ -54,3 +54,8 @@ Unit: `health.test.ts` uses fake `DependencyChecks`. Integration:
 |---|---|
 | `timezone=UTC` | Times would follow the server's zone; a Neon DB in another region shifts every displayed time |
 | `maxRetriesPerRequest: 1` | With Redis down, requests hang for seconds before failing |
+
+## M3 change
+`createDbPool(url, max = 10)`: the pool size is now a parameter, so the
+benchmark can use 20 connections. A pool caps how many queries run at once;
+extra requests wait in line for a free connection.
