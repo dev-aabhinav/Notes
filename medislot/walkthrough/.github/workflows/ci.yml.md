@@ -22,3 +22,8 @@ It isn't pushed anywhere yet (M8 adds deploy).
 
 ## Verified
 First run on commit `bd0876d`: success.
+
+## M1 change
+New step `npm run db:migrate` (after typecheck) proves the migrations apply to
+an empty database. The API tests' global setup also migrates a separate
+`medislot_test` database. First M1 run on commit `4cdb907`: success.
