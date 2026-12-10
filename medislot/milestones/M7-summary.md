@@ -20,7 +20,7 @@ more desks, then found the next queue (clerks busy reprinting the doctor list)
 and printed a leaflet every 5 seconds instead.
 
 ## What we measured
-**Storms (12 runs, 50–500 patients on one slot, all 4 strategies):** exactly 1
+**Storms (12 runs: 100 and 500 patients on one slot, all 4 strategies, then 500 again with 2 processes):** exactly 1
 winner every time, 0 unexpected responses, 0 slots taken twice in the database.
 500-patient hold med/p95: pessimistic 1.49 s / 1.54 s (they queue), optimistic
 603 / 891 ms, constraint 733 / 892 ms, serializable 729 / 811 ms. Two processes didn't make storms faster.
