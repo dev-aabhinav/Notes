@@ -83,3 +83,13 @@ r.Route("/api", func(r chi.Router) {
   `/api/uploads`, inside the `requireUser` group, with `requireUploader` as
   its middleware. So every upload route is behind both checks, and a new
   upload route cannot accidentally skip them.
+
+## M5 changes
+- `Options.MediaBaseURL`: the media origin (CDN) with no trailing slash,
+  used by `playbackFor` to build absolute URLs.
+- Route `GET /api/videos/{videoID}` → `handleGetVideo`, in the **public**
+  group (no `requireUser`): anonymous viewers must be able to watch. The
+  handler itself recognises the owner when a session is present.
+
+What would break if removed: putting the route in the authenticated group
+would make every public video require a login.

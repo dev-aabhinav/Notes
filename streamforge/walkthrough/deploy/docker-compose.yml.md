@@ -82,3 +82,25 @@ restart: on-failure
 `docker compose up -d` → postgres `healthy`, redis `healthy`, minio up,
 minio-init "Bucket created successfully `local/streamforge`" and exited 0;
 `psql select version()` → PostgreSQL 17.12; `redis-cli ping` → PONG.
+
+## M5 changes
+
+### `minio-policy` (one-shot)
+Runs the MinIO client once: `mc anonymous set download
+local/<bucket>/videos`. Anyone may **read** objects under `videos/`; nothing
+else is public (originals stay private; writes always need credentials).
+`restart: on-failure` retries until MinIO and the bucket exist (same trick
+as `minio-init`).
+
+Why needed if the edge sits in front? The edge fetches from MinIO without
+credentials, like a CDN pulling from a public origin. Making only `videos/`
+readable keeps the edge config simple, and it is the same shape as production.
+
+### `edge` (nginx 1.29-alpine)
+The local CDN stand-in (see `deploy/edge/default.conf.template.md`). The
+template is mounted into `/etc/nginx/templates/`, where the official image
+fills `${S3_BUCKET}` at start-up. Port `${EDGE_PORT:-8081}`. Its cache lives
+inside the container, so `--force-recreate edge` empties it.
+
+What would break if removed: without `minio-policy`, the edge gets 403 for
+every segment; without `edge`, `MEDIA_BASE_URL` points at nothing.

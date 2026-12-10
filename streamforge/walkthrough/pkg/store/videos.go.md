@@ -22,3 +22,24 @@ The public `Video` type and the one video query M1 needs.
     WHERE status = 'ready'` would match exactly. Noted for M9 measurement.
 
 More video queries (create on upload, status changes) arrive in M2/M3.
+
+## M5 changes
+
+### `WatchVideo` and `VideoForWatch`
+The watch page needs the video, its displayed size and its channel in one
+go. `WatchVideo` **embeds** `Video` (Go struct embedding: its fields are
+promoted, so `w.Title` works) and adds `Width`, `Height` (pointers because
+they are NULL until the worker probes the file) and `Channel`.
+
+`VideoForWatch` is one `JOIN` query (video + channel) rather than two
+queries, reusing the shared `videoColumns`/`channelColumns` lists so the
+column order matches the `Scan` everywhere.
+- `pgx.ErrNoRows` → `ErrNotFound`, so the API layer never imports pgx.
+- It returns the video **whatever its status**; the API decides who may
+  see it. Keeping access rules in one place (the handler) avoids two
+  different notions of "visible".
+- A malformed id fails inside Postgres (`invalid input syntax for type
+  uuid`); the handler maps that to 404 via `isInvalidUUID`.
+
+What would break if removed: the watch endpoint would need two round trips,
+or would duplicate column lists that drift from `Scan`.

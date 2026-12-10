@@ -37,3 +37,10 @@ These versions were taken from a fresh `create-next-app` scaffold on
   with `npm view vitest version`). Dev dependencies are needed to build and
   test, not at runtime. `npm ci` in CI installs exactly the locked version
   from `package-lock.json`.
+
+## M5 changes
+- `"hls.js": "1.7.5"`: **exact version, no `^`**. The player's behaviour
+  (ABR decisions, event semantics, defaults like the buffer size) is part of
+  what we measured in bench/results. A silent minor upgrade could change it
+  and invalidate those numbers. Upgrades are deliberate: bump, rerun
+  `web/e2e/watch-abr.mjs`, update the results.

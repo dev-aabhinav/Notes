@@ -90,3 +90,25 @@ Runs after `requireUser` (it reads the user that middleware stored in the
 context). If `CanUpload` is false → `403 invite_required`. `403`, not `401`:
 the user **is** logged in, they just lack permission. Admins have
 `can_upload` set by `make-admin`.
+
+## M5 changes
+
+### `errNoSession` and `sessionUser`
+The cookie-to-user lookup used to live inside `requireUser`. The watch
+endpoint needs the same lookup but **optional**: no session is normal
+there. So it was extracted:
+- `sessionUser(w, r)` returns the user, or `errNoSession` when there is no
+  cookie or it names an unknown/expired session (and then it clears the
+  cookie so the browser stops sending it), or a real error (database down).
+- `requireUser` now calls it: `errNoSession` → 401, other errors → 500.
+
+Why a **sentinel error** (`var errNoSession = errors.New(...)`) and
+`errors.Is`: callers must tell "nobody is logged in" (fine for public
+routes) from "we couldn't check" (a 500). Collapsing both into "anonymous"
+would hide outages.
+
+Small behaviour change: an expired cookie on a protected route now gets
+the same 401 message ("log in first") as no cookie at all.
+
+What would break if removed: the watch handler would duplicate the session
+logic, and the two copies would drift (one clears stale cookies, one doesn't).

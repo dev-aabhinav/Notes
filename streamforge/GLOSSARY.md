@@ -363,3 +363,45 @@ Film-studio analogy in *italics* where it helps.
 - **Schema drift**: code expecting a newer database schema than the one it
   runs against (guarded by `CheckSchema`).
 - **Pure function**: same inputs → same output, no side effects; easy to test.
+
+## Playback and delivery (M5)
+- **ABR (adaptive bitrate)**: the player picks the rendition for each next
+  segment from its bandwidth estimate (the projectionist switching reels).
+- **Bandwidth estimate (EWMA)**: hls.js's moving average of download speed;
+  older samples fade gradually, and each sample is weighted by its download time.
+- **Level**: hls.js's name for a rendition (`hls.levels[i]`).
+- **Loading level vs playing level**: the rendition being downloaded (ABR's
+  latest decision, `FRAG_LOADING`) vs the one on screen (`FRAG_CHANGED`),
+  which lags by the buffer.
+- **Buffer ahead**: seconds downloaded but not yet played. Ours is capped
+  at 60 s (`maxMaxBufferLength`).
+- **Rebuffering / stall**: playback stops because the buffer ran dry
+  (`waiting` event). The key quality-of-experience metric.
+- **`capLevelToPlayerSize`**: never choose a rendition wider than the
+  player (times the pixel density).
+- **`nextLevel` / `currentLevel`**: switch at the next segment (smooth) /
+  immediately with a buffer flush (stall).
+- **MSE (Media Source Extensions)**: the browser API that lets JavaScript
+  feed video bytes to `<video>`; what hls.js needs.
+- **Native HLS**: the browser plays `.m3u8` itself (Safari, older iPhones);
+  no access to levels.
+- **Media origin / `MEDIA_BASE_URL`**: the host videos are fetched from (the
+  CDN), separate from the web app and the API.
+- **Reverse proxy cache / edge**: a server between viewers and storage that
+  keeps copies (our nginx `edge`; Cloudflare in production).
+- **Cache key**: what makes two requests "the same file" (we use the path only).
+- **HIT / MISS**: served from the cache / fetched from the origin.
+- **Request collapsing (`proxy_cache_lock`)**: concurrent misses for one
+  file make a single origin request.
+- **Negative caching**: briefly caching 404s so broken links don't hammer storage.
+- **CORS**: browser rule that scripts may read cross-origin responses only
+  if the server allows it (`Access-Control-Allow-Origin`);
+  `Access-Control-Expose-Headers` lets scripts read extra headers.
+- **Anonymous read policy**: MinIO/S3 bucket rule letting anyone GET objects
+  under a prefix (`videos/` only).
+- **WebVTT thumbnails / `#xywh`**: a timed list mapping time ranges to
+  rectangles of the sprite image.
+- **Network emulation (CDP)**: Chrome DevTools shaping one browser's
+  requests to a given speed and latency; not a real network.
+- **`next/dynamic` with `ssr: false`**: load a component only in the
+  browser, in its own JavaScript chunk.

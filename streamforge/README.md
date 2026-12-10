@@ -90,6 +90,23 @@ never copy them into the public project repo.
       `config_test.go.md`, `worker/main.go.md`, `api/main.go.md`,
       `.env.example.md`, `go.mod.md`
 
+9. `milestones/M5-summary.md`, then the M5 walkthroughs in this order:
+   1. `api/internal/httpapi/video_handlers.go.md` (box office: who may see
+      what, absolute media URLs), `video_handlers_test.go.md`
+   2. "M5 changes" in `pkg/store/videos.go.md`,
+      `api/internal/httpapi/middleware.go.md` (optional session),
+      `server.go.md`, `api/config.go.md`, `config_test.go.md`, `api/main.go.md`
+   3. `deploy/edge/default.conf.template.md` (the local cinema: cache keys,
+      request collapsing, CORS, **the core of delivery**), then "M5 changes"
+      in `deploy/docker-compose.yml.md` and `.env.example.md`
+   4. `web/components/player/VideoPlayer.tsx.md` (the projectionist: hls.js,
+      ABR, buffer cap, two "current levels": **the core of playback**)
+   5. `web/app/watch/[id]/page.tsx.md`
+   6. `web/lib/player/thumbnails.ts.md`, `thumbnails.test.ts.md`,
+      `format.ts.md`, `format.test.ts.md`
+   7. `web/e2e/watch-abr.mjs.md` (throttling test, what is asserted vs reported)
+   8. "M5 changes" in `web/lib/api.ts.md`, `web/package.json.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

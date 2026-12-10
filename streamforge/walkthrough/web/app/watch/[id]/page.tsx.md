@@ -1,0 +1,53 @@
+# `web/app/watch/[id]/page.tsx`
+
+## What this file is for (plain English first)
+The cinema hall for one film: `/watch/<video id>`. It asks the box office
+(API) about the film, then gives the projectionist (the player) the reel
+list address. If the film isn't finished, its director sees a status note
+("Processing..."); anyone else gets "does not exist or is not public".
+
+```mermaid
+flowchart LR
+    U[/watch/id/] --> A[GET /api/videos/id]
+    A -->|playback present| P[VideoPlayer src=masterUrl]
+    A -->|playback null| T[status text for owner]
+    A -->|404| E[not public message]
+    P -->|segments| CDN[(media origin)]
+```
+
+## Concepts introduced here
+- **Dynamic route `[id]`**: Next.js folder naming; `useParams()` returns
+  `{ id }`.
+- **`next/dynamic` with `ssr: false`**: load a component only in the
+  browser, in its own JavaScript chunk. The player needs `document`,
+  `<video>` and MSE, which don't exist on the server; hls.js (several hundred KB minified) is
+  downloaded only by this page.
+- **Race on navigation**: if you go from video A to B quickly, A's slow
+  response must not overwrite B's page. The `current` flag ignores stale
+  answers.
+- **`key` to reset a component**: `key={masterUrl}` makes React throw away
+  the old player and create a new one for a new video, with no manual
+  state resetting.
+
+## Block by block
+- `VideoPlayer = dynamic(..., { ssr: false, loading: black box })`: the
+  black 16:9 box avoids layout jump while the chunk loads.
+- `statusText`: what the owner sees for each non-ready status.
+- State `result = { id, watch?, error? }`: storing the `id` with the answer
+  means that, after navigating, `result.id !== id`, so the page shows
+  "Loading..." instead of the previous video's data. No `setState` in the
+  effect body is needed to reset it (that pattern is flagged by React's
+  lint rules).
+- The effect calls `api<Watch>('/videos/' + encodeURIComponent(id))`.
+  `encodeURIComponent` stops `../` tricks in the id reaching another API
+  path. 404 → friendly message; other errors → "Could not load".
+- Render: player or status box, then title, channel, date and description
+  (`whitespace-pre-wrap` keeps the uploader's line breaks; React escapes the
+  text, so no HTML injection).
+
+## What would break if removed
+- `ssr: false`: server render crashes (`document is not defined`) or ships
+  hls.js to every page.
+- The `current` flag / keyed result: quick navigation shows the wrong video.
+- `key={masterUrl}`: the old hls.js instance and its state would carry over
+  to the new video.

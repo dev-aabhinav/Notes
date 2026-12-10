@@ -45,3 +45,18 @@ New settings, all from environment variables:
   to the shared `errs` slice on failure, so each line stays short and every
   bad value is reported. Byte sizes are plain numbers (`1073741824`) rather
   than "1GB" strings: no unit-parsing code to get wrong.
+
+## M5 changes
+
+### `MEDIA_BASE_URL` (required)
+Where browsers fetch `videos/...`: `http://localhost:8081` (the local edge)
+in development, the CDN domain in production.
+- Trailing slashes are trimmed, so `https://media.example.com/` and
+  `https://media.example.com` both work and URLs never contain `//`.
+- It must parse as an **absolute http(s) URL with a host**. A relative
+  value like `/media` would produce URLs on the web app's own host, which
+  doesn't serve media: playback would fail only in the browser. Failing at
+  start-up instead is the same "fail fast on bad config" rule as the other
+  settings.
+- Required, with no default: a wrong default (say localhost) in production
+  would break playback for everyone silently.

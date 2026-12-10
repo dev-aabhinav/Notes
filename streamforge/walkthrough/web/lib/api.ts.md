@@ -38,3 +38,17 @@ an OpenAPI spec would remove that risk; not worth it at this size.)
   when there is no network at all. Letting it through is deliberate: the
   uploader distinguishes "the server said no" (`ApiError`: do not retry a
   `403`) from "offline" (`TypeError`: wait and retry).
+
+## M5 changes
+Types for `GET /api/videos/{id}`, copied from docs/API.md:
+- `WatchVideo`: `status` is a **union of string literals**
+  (`"uploading" | ... | "ready"`), so TypeScript catches typos like
+  `"Ready"`. Nullable fields (`durationMs`, `width`, `publishedAt`) are typed
+  `| null` because the API sends `null` before processing.
+- `Playback`: the URLs and the renditions summary.
+- `Watch = { video: WatchVideo; playback: Playback | null }`: the `| null`
+  forces the page to handle "not ready yet" before using the player.
+
+These types are a hand-written copy of the Go structs: if the API changes,
+both must change (an OpenAPI generator could automate this later; for a
+handful of endpoints a copy is simpler).

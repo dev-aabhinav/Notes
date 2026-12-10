@@ -100,3 +100,9 @@ post → 415, SIGTERM → "api stopped".
 before running `api migrate` fails at once with a clear message instead of
 failing requests later. `api migrate` itself does not check (its job is to
 fix exactly that).
+
+## M5 changes
+One line in `serve`: `opts.MediaBaseURL = cfg.MediaBaseURL`. Config is read
+and validated in `config.go`; `main` only copies it into the HTTP server's
+options, so `httpapi` never reads environment variables itself (and tests can
+set any value).
