@@ -56,3 +56,8 @@ no-op; sweep closes a lost offer; reminder email+SMS once, rerun sends nothing,
 1 h is separate; cancelled skipped; email outage throws and the retry sends;
 SMS failure retry sends only SMS; booking queues reminders + hourly re-queue;
 offer notification once; slot generation idempotent; purge only old keys.
+
+## M5
+`JobDeps.cache`: jobs change slots too, so expireHold, sweep, promote and
+expireOffer invalidate the slot's doctor; nightly generation bumps the global
+version if it inserted anything. The worker uses the same Redis keys as the API.

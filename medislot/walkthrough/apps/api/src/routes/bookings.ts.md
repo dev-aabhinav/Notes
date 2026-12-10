@@ -25,3 +25,9 @@ hold → `holdCreated` (expiry job); confirm and reschedule →
 `appointmentBooked` (reminders); release, cancel, reschedule → `slotFreed`
 (waitlist promotion). Cancelled appointments' reminders stay queued but skip
 themselves (they re-check the status).
+
+## M5
+- `limited` (30 writes/min per patient) runs **before** idempotency, so a
+  flood is refused before each request costs a DB write. `once = [limited, idempotent]`, spread into routes.
+- `wipe(...slotIds)` → `cache.invalidateSlots` after every change (hold,
+  confirm, release, cancel, reschedule with both slots).

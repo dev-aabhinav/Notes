@@ -105,3 +105,7 @@ health case (via `createApp` with fakes).
 ## M4 changes
 New dependencies `jobs` (JobProducer) and `queues` (for admin failed jobs;
 null in tests), and `/api/waitlist`.
+
+## M5
+New deps: `cache`, `rateLimiter`, `rateLimits`, `trustProxyHops`
+(`app.set('trust proxy', n)` only when > 0).

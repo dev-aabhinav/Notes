@@ -163,3 +163,19 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **Interface / dependency inversion**: code depends on `EmailSender`, not on a provider.
 - **SKIP LOCKED**: `FOR UPDATE SKIP LOCKED` skips rows other transactions have locked instead of waiting; queue-style "take the next free one".
 - **Waitlist offer**: a freed slot held for the first waiting patient for 15 minutes.
+
+## M5: caching and rate limiting
+- **Cache**: fast copy of data that's slow to compute. *The whiteboard by the entrance.* **Hit** = found in cache; **miss** = had to compute. **Hit rate** = hits / (hits + misses).
+- **Cache-aside (lazy loading)**: read cache → on miss read DB and fill cache. Writes go to the DB and invalidate.
+- **Write-through**: writes update DB and cache together. **TTL**: seconds before an entry expires by itself.
+- **Invalidation**: making cached data stop being served. *Wiping the whiteboard.* **Versioned keys**: put a version number in the key and INCR it to invalidate.
+- **Cache-aside race**: a slow reader stores data it read before a write, after the write's invalidation; fixed by versions.
+- **Stale data**: cached copy that no longer matches the DB.
+- **Fail open / fail closed**: on dependency failure, allow (keep working, less protection) / refuse (safe, unavailable).
+- **Kill switch**: config to turn a feature off instantly (`AVAILABILITY_CACHE=off`).
+- **Rate limiting**: max requests per key per time window. *The door guard.* **429 Too Many Requests**, **Retry-After** header.
+- **Fixed window / sliding window log / token bucket**: three counting algorithms; we use the sliding log (exact, last N seconds).
+- **Sorted set (ZSET)**: Redis set ordered by a score (here a timestamp). **Lua script**: runs atomically inside Redis.
+- **Brute force / credential stuffing**: guessing passwords / trying leaked passwords across many accounts; why we limit per IP and per email.
+- **X-Forwarded-For / trust proxy**: header proxies add with the client IP; trust only the known number of hops.
+- **Closed-loop load test**: each client waits for a reply before the next request.

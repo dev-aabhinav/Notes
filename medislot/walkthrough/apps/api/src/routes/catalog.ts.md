@@ -39,3 +39,8 @@ Clinics + distinct specialties; specialty filter (case-insensitive) with future
 next slot; clinic filter (3 at Lotus); name filter; `%` literal; date filter
 returns only the Monday doctor with the right first slot; bad limit/date/uuid
 → 400; unknown doctor 404; local-day grouping; held/booked unavailable, expired hold available.
+
+## M5: cached availability
+The availability route now calls `deps.cache.getOrLoad(id, date, () => loadAvailability(id, date))`
+and sets `X-Cache: HIT|MISS`. The 404 for an unknown doctor is thrown inside
+`loadAvailability`, so it's never cached. The response shape is unchanged.

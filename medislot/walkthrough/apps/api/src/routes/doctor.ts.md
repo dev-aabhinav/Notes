@@ -37,3 +37,6 @@ Blocks listed as HH:MM; PUT to Sundays-only leaves only Sunday slots; overlappin
 PUT → 400 and old schedule intact; booked slot survives "no schedule" and is
 reported; patients get 403; leave removes slots in range and DELETE restores
 the exact count; other doctor's leave → 404; no-offset timestamp → 400.
+
+## M5
+After schedule PUT and leave add/remove commit: `cache.invalidateDoctors([doctorId])`.

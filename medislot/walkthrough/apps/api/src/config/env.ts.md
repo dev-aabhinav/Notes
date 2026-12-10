@@ -72,3 +72,6 @@ slots are generated.
 ## M3 change
 `BOOKING_STRATEGY` (pessimistic | optimistic | constraint | serializable,
 default `optimistic`, ADR 0015) → `env.bookingStrategy`.
+
+## M5
+`TRUST_PROXY_HOPS` (0), `AVAILABILITY_CACHE` (on/off kill switch), `AVAILABILITY_CACHE_TTL` (30).

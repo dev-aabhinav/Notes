@@ -46,3 +46,9 @@ SameSite=Lax; role ignored; duplicate any-case → 409; parallel signups → one
 account; 400 details; login ok (mixed-case email); wrong password and unknown
 email give identical bodies; rotation kills old token; /me 401 without/with fake
 cookie; logout kills cookie; deleted user → 401.
+
+## M5: rate limits
+`POST /signup` → per IP (10/h). `POST /login` → per IP (20/15 min) **and** per
+email (10/15 min), lower-cased and trimmed so `Victim@Example.com ` counts as
+the same account. Two keys because attacks come two ways: one machine trying
+many accounts, or many machines guessing one account.

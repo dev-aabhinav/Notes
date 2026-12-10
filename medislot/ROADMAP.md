@@ -13,7 +13,7 @@ pacing as a guide to how long each milestone *should* take.
 | M2 Schedules & slots | 22 Mar – 4 Apr | Weekly availability, leave, slot generation, timezones, search | Done 2026-12-10 |
 | M3 Booking core & concurrency | 5–25 Apr | Hold/confirm/cancel/reschedule, idempotency, 4 strategies, benchmarks | Done 2026-12-10 |
 | M4 Background jobs | 26 Apr – 9 May | Hold expiry, reminders, waitlist, retries, shutdown | Done 2026-12-10 |
-| M5 Caching & rate limiting | 10–19 May | Availability cache, invalidation, rate limits, hit-rate measurement | — |
+| M5 Caching & rate limiting | 10–19 May | Availability cache, invalidation, rate limits, hit-rate measurement | Done 2026-12-10 |
 | M6 Frontend | 20 May – 9 Jun | Three dashboards, booking flow, Concurrency Lab | — |
 | M7 Load testing | 10–17 Jun | k6 storms, first bottleneck, before/after | — |
 | M8 Deployment | 18–25 Jun | Vercel, Render, Neon, Upstash, CI/CD, demo reset | — |

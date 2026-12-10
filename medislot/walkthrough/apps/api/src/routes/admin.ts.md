@@ -14,3 +14,6 @@ correlated subquery. Admin management screens come with M6.
 - `queues` is null in most tests → 503 `JOBS_UNAVAILABLE`.
 - Failed jobs are system-wide; in this demo any clinic admin is also the operator.
 Tests: `admin-jobs.test.ts` (real queues, a worker that always throws).
+
+## M5
+`GET /cache-stats` → `cache.stats()` (this process only).
