@@ -49,3 +49,6 @@ New rule `labPerUser: { limit: 10, windowSeconds: 60 }` for `POST /api/lab/runs`
 
 ## M7 addition
 `createNoRateLimiter()`: lets everything through, no Redis. Used only when `RATE_LIMITS=off` (refused in production), so k6 can send thousands of logins from one IP.
+
+## M9 addition
+`demoReset: { limit: 1, windowSeconds: 600 }`, used with the key `'all'`: a site-wide budget rather than per user or IP.

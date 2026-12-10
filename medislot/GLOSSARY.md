@@ -248,3 +248,16 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 | Shutdown hook | Work to finish before the process exits | "Is anyone still on a call?" before locking up |
 | Demo reset | Nightly wipe and reseed of the public demo | The night cleaner |
 | Runbook | Symptom → check → fix instructions | The laminated sheet behind the desk |
+
+## M9: system design and polish
+| Term | Meaning | Clinic analogy |
+| --- | --- | --- |
+| Consistency guarantee | What a reader is promised about freshness/correctness of data | "The register is always right; the whiteboard may be a minute old" |
+| Strong vs eventual consistency | Always the latest truth vs becomes correct after a short delay | Register vs whiteboard |
+| Failure mode | A specific way the system can break, and its effect | "If the phone lines go down…" |
+| Read replica | A read-only copy of the database that lags slightly | A photocopy of the register for the waiting room |
+| Sharding (by clinic) | Splitting data across databases by a key | Each clinic keeps its own register |
+| Single point of failure | One component whose loss stops everything | The only key to the register cupboard |
+| Overbooking | Selling more than capacity on purpose (airlines) | Never allowed: one chair, one patient |
+| CSRF | A hostile site making your browser send a request to another site | A forged note handed to the receptionist |
+| Global rate limit | One budget shared by everyone | The reset switch's 10-minute timer |
