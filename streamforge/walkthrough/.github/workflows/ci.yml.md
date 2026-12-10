@@ -1,0 +1,52 @@
+# `.github/workflows/ci.yml`
+
+## What it is for
+**Continuous integration**: on every push to `main` and every pull request,
+GitHub runs this file on a fresh Ubuntu machine. If any step fails, the commit
+gets a red cross. Analogy: a quality inspector who checks every reel that
+leaves the editing room. (ADR 0017.)
+
+## GitHub Actions basics (first appearance)
+- A **workflow** (this file) has **jobs**; jobs run in parallel on separate
+  machines; each job has **steps** that run in order.
+- `uses: owner/action@v4` runs a reusable action; `run:` runs a shell command.
+- `on:` = triggers.
+
+## Block by block
+```yaml
+permissions:
+  contents: read
+```
+The automatic `GITHUB_TOKEN` can only read the repo. Least privilege: a
+compromised third-party action cannot push code. *If removed:* the token gets
+the repository's default permissions, which may include write.
+
+### Job `go`
+1. `actions/checkout@v4`: clone the commit.
+2. `actions/setup-go@v5` with `go-version-file: go.mod`: same Go version as
+   local; one source of truth.
+3. **Format check**: `gofmt -l api worker pkg` lists unformatted files; `test -z`
+   fails if the list is non-empty. Only our Go folders are listed so a local
+   `web/node_modules` can never confuse it.
+4. `go build ./...`: everything compiles. `./...` = this folder and all
+   subfolders (except separate modules like `web/`).
+5. `go vet ./...`: the compiler's bug-finder (e.g. wrong `Printf` arguments).
+6. `golangci-lint`: runs a set of linters (errcheck, staticcheck, unused, ...).
+   This is why `server.go` writes `_ = json.NewEncoder(w).Encode(...)`.
+7. `go test -race -count=1 ./...`: `-race` instruments memory accesses to
+   detect **data races** (two goroutines touching the same variable without
+   synchronisation). Essential once workers are concurrent (M3). `-count=1`
+   disables cached test results so every run really runs.
+
+### Job `web`
+- `defaults.run.working-directory: web`: every `run` step runs inside `web/`.
+- `setup-node` with `cache: npm`: caches the npm download cache keyed on
+  `package-lock.json`, so installs are faster on later runs.
+- `npm ci`: installs **exactly** what `package-lock.json` says (and fails if
+  `package.json` and the lock disagree). Unlike `npm install`, it never updates
+  the lock file. Reproducible builds.
+- `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`: type errors
+  only, no output files), `npm run build` (production Next.js build).
+
+## Result in M0
+First run on commit `28b6dcd`: both jobs green.

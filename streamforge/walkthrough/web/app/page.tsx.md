@@ -1,0 +1,14 @@
+# `web/app/page.tsx`
+
+The home page (`/`). In M0 a static placeholder that says what the project is
+and that it is at M0; the real home feed (latest and trending videos) replaces
+it in M6.
+
+- A **Server Component** with no data and no interaction, so Next.js
+  **pre-renders it at build time** to static HTML (the build output shows
+  `○ /  (Static)`). It costs nothing to serve.
+- Tailwind classes: `mx-auto max-w-2xl` (centred column, max ~42rem wide),
+  `px-6 py-24` (padding), `text-4xl font-bold` (big heading), `opacity-80`
+  (softer secondary text that still works in light and dark mode).
+- `<main>` (not `<div>`): a semantic element; screen readers can jump to the
+  main content.

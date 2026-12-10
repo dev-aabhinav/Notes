@@ -1,0 +1,33 @@
+# `Makefile`
+
+## What it is for
+Short names for commands you would otherwise type in full (`make up` instead
+of `docker compose -f deploy/docker-compose.yml --env-file .env up -d`).
+Nothing in it is required; every target is a visible one-liner.
+
+## Make basics (first appearance)
+```make
+target: prerequisites
+	command        # must be indented with a TAB, not spaces
+```
+- `make up` first makes sure each prerequisite exists, then runs the commands.
+- `COMPOSE = ...` defines a variable, used as `$(COMPOSE)`.
+- `.PHONY: up down ...` declares these targets are commands, not files.
+  *What breaks without it:* if a file called `test` ever existed, `make test`
+  would say "up to date" and run nothing.
+
+## The clever bit
+```make
+up: .env
+	$(COMPOSE) up -d
+.env:
+	cp .env.example .env
+```
+`.env` is a real file target. `make up` checks whether `.env` exists; if not,
+it runs the `.env` rule first (copying the template). If it exists, it is left
+alone, so your edited `.env` is never overwritten.
+
+## Targets
+`up`, `down`, `logs` (infrastructure), `test` (Go tests with `-race`), `lint`
+(`go vet` + golangci-lint), `web-check` (same checks as CI's web job), `api`,
+`worker` (run with `go run`).
