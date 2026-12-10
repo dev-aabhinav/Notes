@@ -1,0 +1,46 @@
+# MediSlot — private learning notes
+
+> **Code:** `dev-aabhinav/medislot` (currently private; make public when ready).
+> **These notes are private.** Interview prep and teach-back material never go in the code repo.
+> **Rule:** every number comes from something actually run. Not run yet → **Not measured yet.**
+
+## What MediSlot is (one line)
+A doctor appointment booking platform where two patients can never get the same
+slot, even with hundreds booking at once: enforced by PostgreSQL, sped up with
+Redis, with background jobs for holds, reminders and the waitlist.
+
+## The analogy used everywhere: a busy clinic reception desk
+| Engineering | Clinic |
+|---|---|
+| Slot | A chair in the doctor's room at a given time |
+| Hold | Receptionist writes your name on a sticky note for 5 minutes |
+| Booking | Writing the appointment in the register, in pen |
+| Row lock | Receptionist covers that line of the register while writing |
+| Queue jobs | To-do list on the reception wall |
+| Cache | Whiteboard showing free slots |
+| Cache invalidation | Wiping the whiteboard when the register changes |
+
+## Architecture (after M0)
+```mermaid
+flowchart LR
+    B["Browser (React)"] -- "/api/*" --> API["API (Express 5)"]
+    API --> PG[("PostgreSQL")]
+    API --> R[("Redis")]
+    W["Worker (BullMQ)"] --> R
+    W --> PG
+```
+
+## Reading order
+1. [ROADMAP.md](ROADMAP.md): milestones M0–M9 and the planned timeline
+2. [milestones/M0-summary.md](milestones/M0-summary.md)
+3. [GLOSSARY.md](GLOSSARY.md): look up any term
+4. Walkthroughs, in this order (the order a request travels):
+   - Config & tooling: [package.json](walkthrough/package.json.md) · [tsconfig.base.json](walkthrough/tsconfig.base.json.md) · [eslint.config.js](walkthrough/eslint.config.js.md) · [vitest.config.ts](walkthrough/vitest.config.ts.md) · [.env.example](walkthrough/.env.example.md) · [docker-compose.yml](walkthrough/docker-compose.yml.md)
+   - API: [server.ts](walkthrough/apps/api/src/server.ts.md) → [config/env.ts](walkthrough/apps/api/src/config/env.ts.md) → [lib/dependencies.ts](walkthrough/apps/api/src/lib/dependencies.ts.md) → [app.ts](walkthrough/apps/api/src/app.ts.md) → [routes/health.ts](walkthrough/apps/api/src/routes/health.ts.md) → [lib/with-timeout.ts](walkthrough/apps/api/src/lib/with-timeout.ts.md)
+   - Shared: [index.ts](walkthrough/packages/shared/src/index.ts.md) · [health.ts](walkthrough/packages/shared/src/health.ts.md)
+   - Worker: [main.ts](walkthrough/apps/worker/src/main.ts.md) → [system-worker.ts](walkthrough/apps/worker/src/system-worker.ts.md) · [queues.ts](walkthrough/apps/worker/src/queues.ts.md)
+   - Web: [main.tsx](walkthrough/apps/web/src/main.tsx.md) → [App.tsx](walkthrough/apps/web/src/App.tsx.md) → [health.ts](walkthrough/apps/web/src/health.ts.md) · [vite.config.ts](walkthrough/apps/web/vite.config.ts.md)
+   - Shipping: [Dockerfile](walkthrough/Dockerfile.md) · [ci.yml](walkthrough/.github/workflows/ci.yml.md)
+5. The ADRs in the code repo: `docs/adr/` (why each technology)
+
+INTERVIEW_PREP.md is written in M9, once there are measured results to talk about.
