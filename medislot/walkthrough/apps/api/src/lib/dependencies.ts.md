@@ -59,3 +59,8 @@ Unit: `health.test.ts` uses fake `DependencyChecks`. Integration:
 `createDbPool(url, max = 10)`: the pool size is now a parameter, so the
 benchmark can use 20 connections. A pool caps how many queries run at once;
 extra requests wait in line for a free connection.
+
+## M4: `pg.types.setTypeParser(1082, v => v)`
+Postgres `date` (type id 1082) has no time or zone, but `pg` turned it into a
+JS Date at local midnight, which can shift by a day depending on the server's
+timezone. Now `wanted_date` stays `'2026-12-11'`, matching `types.ts`.

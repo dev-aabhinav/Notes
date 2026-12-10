@@ -143,3 +143,23 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **Latency / p50 / p95 / p99**: time per request; the value 50% / 95% / 99% of requests are under. **Throughput**: requests finished per second. **Wall time**: start of first to end of last.
 - **Connection pool**: fixed set of open DB connections shared by requests; when all are busy, requests queue.
 - **Strategy pattern**: several interchangeable implementations behind one interface.
+
+## M4: background jobs
+- **Job queue**: list of work to do later or elsewhere. *The to-do list on the reception wall.* **Producer**: adds jobs (API). **Consumer / worker**: takes and runs them.
+- **BullMQ**: Node job-queue library storing jobs in Redis. **Delayed job**: runs at a future time (hold expiry, reminders). **Job scheduler / repeatable job**: created on a schedule (`every` or cron).
+- **Cron expression**: `minute hour day month weekday`; `30 0 * * *` = 00:30 daily. **tz**: which timezone the cron time means.
+- **At-least-once delivery**: a job may run more than once (crash after work, before acknowledgement). **Exactly-once**: impossible across two systems without help; we approximate with idempotency.
+- **Idempotent handler**: safe to run twice; re-reads state and skips finished work. *Assistant checks the register before acting on a card.*
+- **Retry / attempts**: run a failed job again. **Exponential backoff**: 1 s, 2 s, 4 s, 8 s between attempts.
+- **UnrecoverableError**: "don't retry, this will never work" → straight to failed.
+- **Dead-letter / failed list**: where jobs go after their last attempt; reviewed and retried by an admin.
+- **Job lock / stalled job**: a running job's lease in Redis; if the worker dies the lease expires and the job is put back. *Assistant must keep saying "still on it".*
+- **Graceful shutdown**: stop taking work, finish what's running, then exit (SIGTERM).
+- **SIGTERM / SIGINT / SIGKILL**: polite stop from the platform / Ctrl+C / instant kill that can't be caught.
+- **Enqueue after commit**: queue jobs only once the transaction is durable, so jobs never refer to rolled-back data.
+- **Transactional outbox**: write outgoing messages to a DB table in the same transaction, relay them later; closes the commit→enqueue gap.
+- **Safety-net sweep**: periodic job that repairs anything a lost job missed.
+- **Test inbox (Mailpit)**: fake mail server that catches all emails. **Mock provider**: pretend implementation (SMS) that records instead of sending.
+- **Interface / dependency inversion**: code depends on `EmailSender`, not on a provider.
+- **SKIP LOCKED**: `FOR UPDATE SKIP LOCKED` skips rows other transactions have locked instead of waiting; queue-style "take the next free one".
+- **Waitlist offer**: a freed slot held for the first waiting patient for 15 minutes.

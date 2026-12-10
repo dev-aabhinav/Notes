@@ -85,3 +85,7 @@ manual smoke run in M0: start → `/ready` 200 → SIGTERM → "Shutdown complet
   `secureCookies: env.nodeEnv === 'production'` to `createApp`. Local
   development runs on plain http, where a `Secure` cookie would never be sent.
 - Shutdown calls `db.destroy()` instead of `pool.end()`: Kysely ends the pool it wraps.
+
+## M4 changes
+Creates the BullMQ queues on the existing Redis connection and the producer;
+shutdown closes the queues before Redis. The API only **adds** jobs; the worker runs them.

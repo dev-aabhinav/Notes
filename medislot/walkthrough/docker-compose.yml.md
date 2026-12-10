@@ -23,3 +23,8 @@ Starts **Postgres 16** and **Redis 7** locally with one command
 - Redis `--appendonly yes`: writes every change to disk. Without it, a Redis
   restart would lose queued jobs like "release this hold in 5 minutes"
   (though correctness never depends on Redis, see ADR 0003).
+
+## M4: Mailpit
+`axllent/mailpit` (pinned minor version): a fake mail server. Port 8025 = web
+inbox + HTTP send API (what MediSlot uses), 1025 = SMTP (unused). Every email
+the worker sends lands there; nothing reaches a real inbox.

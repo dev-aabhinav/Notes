@@ -101,3 +101,7 @@ health case (via `createApp` with fakes).
 ## M3 changes
 - New dependency `bookingStrategy` (from `BOOKING_STRATEGY`, default `optimistic`).
 - `/api/bookings` → `bookingsRouter`.
+
+## M4 changes
+New dependencies `jobs` (JobProducer) and `queues` (for admin failed jobs;
+null in tests), and `/api/waitlist`.

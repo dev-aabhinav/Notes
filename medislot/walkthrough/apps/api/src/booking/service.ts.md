@@ -49,3 +49,11 @@ take it with no cleanup job; other's hold → 404; second confirm → 409; relea
 frees; doctors → 403; cancel frees and rebook works; double/foreign cancel;
 reschedule moves and links; taken target keeps original; simultaneous swap;
 different doctor → 400.
+
+## M4 changes
+- `confirmHoldInTransaction(trx, …)`: confirm's body extracted so
+  `acceptOffer` can confirm inside its own transaction. It also flips a
+  matching waitlist entry (`offered_hold_id = hold`) to `accepted`.
+- `releaseHold` returns the slot id (route queues promotion) and marks a
+  matching offer `cancelled` (releasing an offer's hold = declining it).
+- `rescheduleAppointment` returns `{ appointment, freedSlotId }`.

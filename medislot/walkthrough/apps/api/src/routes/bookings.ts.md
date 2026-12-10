@@ -18,3 +18,10 @@ Patient booking API under `/api/bookings` (role `patient` only).
 - Cancel and reschedule are `POST …/cancel` rather than `DELETE`: the
   appointment isn't deleted, it changes state and keeps its history.
 - All ids validated as UUIDs (bad id → 400, not a Postgres 500).
+
+## M4 changes
+After each successful change the route calls the job producer (after commit):
+hold → `holdCreated` (expiry job); confirm and reschedule →
+`appointmentBooked` (reminders); release, cancel, reschedule → `slotFreed`
+(waitlist promotion). Cancelled appointments' reminders stay queued but skip
+themselves (they re-check the status).

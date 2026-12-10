@@ -17,3 +17,9 @@ Shared building blocks, so the four strategies differ only in their locking idea
   a slot bumps `version` so optimistic locking can detect it.
 - **`PG` codes**: `23505` unique violation, `40001` serialization failure,
   `40P01` deadlock. `pgCode(err)` reads `err.code` safely.
+
+## M4 additions
+- `insertHold(…, minutes = HOLD_MINUTES)`: waitlist offers pass 15.
+- `freeSlotIfUnused(db, slotId)`: `status held → available` only if no live
+  hold and no booked appointment; returns whether it changed, so callers only
+  queue a promotion when a slot really became free.
