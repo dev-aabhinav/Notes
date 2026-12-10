@@ -163,6 +163,42 @@ never copy them into the public project repo.
       `web/lib/format.ts.md`, `format.test.ts.md`
    9. `web/e2e/views-analytics.mjs.md`
 
+12. `milestones/M8-summary.md`, then the M8 walkthroughs in this order:
+   1. `pkg/telemetry/doc.go.md`, `tracing.go.md`, `propagation.go.md`
+      (**the job sheet travels with the job**), `logging.go.md`,
+      `metrics.go.md`, `telemetry_test.go.md`
+   2. `pkg/store/migrations/00007_observability.sql.md`, "M8 changes" in
+      `pkg/store/uploads.go.md` (the enqueue span), `pkg/queue/queue.go.md`,
+      `pkg/queue/postgres.go.md` (trace context and wait on claim), then
+      `pkg/queue/trace_test.go.md`
+   3. "M8 changes" in `worker/internal/runner/runner.go.md` (**queue wait and
+      process spans, outcome, busy signal**), `worker/internal/runner/metrics.go.md`,
+      `observe_test.go.md`; "M8 changes" in
+      `worker/internal/pipeline/progress.go.md` (steps as spans),
+      `transcode.go.md`, `progress_test.go.md`, and
+      `worker/internal/pipeline/metrics.go.md`
+   4. "M8 changes" in `pkg/store/store.go.md` (SQL spans, `SpanName`),
+      `pkg/storage/storage.go.md` (S3 spans), `store_test.go.md`
+   5. `api/internal/httpapi/observe.go.md` (request spans, route labels),
+      "M8 changes" in `server.go.md`, `middleware.go.md`, `respond.go.md`
+   6. `pkg/store/system.go.md`, `system_test.go.md`,
+      `api/internal/system/system.go.md` (the 5 s cache),
+      `collector.go.md` (queue gauges), `system_test.go.md`,
+      `api/internal/httpapi/system_handlers.go.md`, `system_handlers_test.go.md`
+   7. `api/internal/views/metrics.go.md` and "M8 changes" in `views.go.md`,
+      `flush.go.md`, `view_handlers_test.go.md`, `httpapi_test.go.md`
+   8. "M8 changes" in `worker/main.go.md` (presence), `api/main.go.md`,
+      `api/config.go.md`, `worker/config.go.md`, their tests, `.env.example.md`,
+      `go.mod.md`
+   9. `deploy/observability/prometheus.yml.md`, the two Grafana provisioning
+      files, `grafana/dashboards/streamforge.json.md` (PromQL), "M8 changes"
+      in `deploy/docker-compose.yml.md`
+   10. Web: `web/components/charts/ColumnChart.tsx.md`, "M8 changes" in
+       `DailyViewsChart.tsx.md`, `web/lib/system.ts.md`, `system.test.ts.md`,
+       `web/app/system/page.tsx.md`, "M8 changes" in `web/lib/api.ts.md`,
+       `web/components/SiteHeader.tsx.md`
+   11. `web/e2e/system-observability.mjs.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

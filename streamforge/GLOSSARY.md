@@ -527,3 +527,87 @@ Film-studio analogy in *italics* where it helps.
   phones.
 - **`performance.now()`**: a monotonic millisecond clock, unaffected by
   changes to the computer's time.
+
+## Observability (M8)
+- **Observability**: being able to answer "what is the system doing and
+  why?" from the outside, using logs, metrics and traces.
+- **Logs / metrics / traces**: what happened (one line per event), how
+  much and how fast (numbers over time), and one request's path through
+  every process (a timeline).
+- **Span**: one timed piece of work with a name, start, end, attributes,
+  status and a parent. **Trace**: the tree of spans sharing a trace id.
+  Film studio: the job sheet (trace) and the times written on it (spans).
+- **Trace id / span id**: 16-byte and 8-byte random ids, written as 32 and
+  16 hex characters.
+- **Root span**: a span with no parent; starts a trace.
+- **Span kind**: server (handling a request), client (making one),
+  producer (putting a message on a queue: "enqueue transcode"), consumer
+  (handling it: "process transcode"), internal.
+- **Span link**: a reference to another trace without being its child (our
+  API links to a browser's trace instead of joining it).
+- **Span status / RecordError**: marks a span as failed and attaches the
+  error as an event.
+- **Context propagation**: carrying the trace id and parent span id across
+  a process boundary (an HTTP header, a queue message, our job row).
+- **W3C Trace Context / `traceparent`**: the standard header,
+  `00-<trace id>-<parent span id>-<flags>`; flag `01` = sampled.
+- **Carrier**: whatever holds the propagated text (header map, jsonb map).
+- **Public endpoint (tracing)**: do not trust a caller's trace context as
+  parent; start a new trace and link to it.
+- **OpenTelemetry (OTel)**: the vendor-neutral standard and SDKs for
+  traces, metrics and logs.
+- **TracerProvider / Tracer**: the factory for spans; the global default
+  is a no-op until one is installed.
+- **OTLP**: OpenTelemetry's wire protocol (here over HTTP on :4318).
+- **Exporter**: sends finished spans to a backend.
+- **Batch span processor**: queues finished spans in memory and sends them
+  in the background; drops new spans when full instead of blocking.
+- **Sampling**: deciding which traces to keep. **Head sampling** decides
+  at the start; **parent-based** follows the parent's decision; a ratio
+  sampler keeps a fraction. **Tail sampling** decides after the trace
+  ends (needs a collector).
+- **Resource / service.name**: attributes describing the process that made
+  the spans.
+- **Instrumentation library**: a package that adds spans to a library you
+  use (otelhttp, otelpgx, otelaws, redisotel).
+- **Back-dated span**: a span started with an explicit past timestamp
+  (our "queue wait").
+- **Jaeger**: an open-source trace backend and UI.
+- **Prometheus**: a time-series database that **pulls** (scrapes)
+  `/metrics` from targets on an interval.
+- **Scrape / target / job (Prometheus)**: one fetch of `/metrics`; an
+  address to fetch; a named group of targets. `up` = 1 if the last scrape
+  worked.
+- **Time series**: one metric name plus one set of label values, with its
+  samples over time.
+- **Counter**: only goes up (resets on restart). **Gauge**: goes up and
+  down. **Histogram**: counts observations into buckets, plus sum and
+  count.
+- **Buckets / `le`**: a histogram's upper bounds ("less or equal");
+  quantiles can only be as precise as the buckets.
+- **Quantile / percentile (p50, p95)**: the value below which 50% / 95% of
+  observations fall.
+- **PromQL**: Prometheus's query language. `rate(x[5m])`: per-second
+  increase over 5 minutes; `increase(x[1h])`: total increase over an hour;
+  `histogram_quantile(0.95, sum by (le) (rate(x_bucket[5m])))`: p95;
+  `sum by`, `max`, `topk`.
+- **Label / cardinality / cardinality explosion**: a dimension on a
+  metric; the number of distinct series; what happens with an unbounded
+  label like a user or video id.
+- **Collector (Prometheus)**: code that produces metric values at scrape
+  time (our queue gauges read from Postgres).
+- **Registry**: the set of metrics one `/metrics` endpoint exposes.
+- **RED metrics**: Rate, Errors, Duration, the three numbers to watch for
+  any request-handling service.
+- **Grafana**: dashboards over Prometheus, Jaeger and other sources.
+  **Provisioning**: Grafana's data sources and dashboards defined in files.
+- **Stat panel vs time series panel**: one current number vs a graph.
+- **Compose profile**: optional services started only with `--profile`.
+- **Presence / heartbeat table**: alive = refreshed recently; a crash just
+  stops the refreshes.
+- **Thundering herd / cache stampede**: many callers refreshing the same
+  expired cache at once; avoided by letting one refresh while others wait.
+- **Log correlation**: `trace_id` on log lines, to go from a log line to
+  its trace.
+- **System / status page**: a public page with the platform's live
+  numbers. Ours: the lobby board.
