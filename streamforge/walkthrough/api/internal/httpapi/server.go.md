@@ -1,0 +1,66 @@
+# `api/internal/httpapi/server.go`
+
+## What this file is for
+Defines the `Server` (the API's dependencies bundled together), its options,
+and the **routing table**. In the analogy, this is the front desk's floor plan:
+which door leads where, and which doors need a staff badge.
+
+## Block by block
+
+### `Limiter` interface
+```go
+type Limiter interface {
+	Allow(ctx context.Context, key string, limit int64, window time.Duration) (bool, error)
+}
+```
+The handlers need "something that can say allow or refuse", not Redis in
+particular. `ratelimit.Limiter` satisfies this implicitly. Payoff in tests:
+`failingLimiter` (always errors) proves the API **fails open** when Redis is
+down, without stopping Redis. **Accept interfaces, return structs** is the Go
+idiom at work.
+
+### `Limit`, `Options`, `DefaultOptions`
+- All tunables in one struct, filled from config in `main.go`. Tests override
+  single fields (e.g. a signup limit of 2) to test behaviour quickly.
+- Defaults: sessions last 30 days; signup 5 per hour per IP; login 20 per minute
+  per IP and 10 per 15 minutes per email. The per-email limit matters because a
+  botnet can spread guesses across many IPs but must still target one account.
+
+### `ReadyCheck`
+A named function `func(context.Context) error`. `main.go` passes checks for
+Postgres and Redis; tests pass fakes. **Go concept: functions as struct fields.**
+
+### `Server` and `New`
+Handlers are **methods** on `*Server`, so they reach dependencies as `s.store`,
+`s.log`, never through global variables. That is **dependency injection**
+without a framework: tests build a Server with a test database.
+
+### `Routes`
+```go
+r.Use(middleware.RequestID)
+r.Use(s.logRequests)
+r.Use(middleware.Recoverer)
+r.Get("/healthz", ...); r.Get("/readyz", ...)
+r.Route("/api", func(r chi.Router) {
+	r.Use(requireJSONBody)
+	r.Post("/auth/signup", ...) ...
+	r.Group(func(r chi.Router) {
+		r.Use(s.requireUser)
+		...
+		r.Route("/admin", func(r chi.Router) { r.Use(requireAdmin); ... })
+	})
+})
+```
+- **Middleware order** (outermost first): RequestID (so logs have an ID) →
+  logRequests (measures everything inside, including panics turned into 500s)
+  → Recoverer.
+- `r.Route("/api", ...)`: a sub-router for paths under `/api`.
+- `r.Group(...)`: same path prefix, extra middleware. Every route inside needs a
+  logged-in user; every route inside `/admin` also needs an admin. **Security
+  by structure:** a new admin route added inside the group cannot forget the
+  checks.
+- Probes are outside `/api`: the Next.js proxy only forwards `/api/*`, so
+  `/readyz` (which reveals dependency status) is not exposed publicly through
+  the web app.
+- `/channels/me` (PATCH) vs `/channels/{handle}` (GET): no clash, different
+  methods, and `me` is too short to be a valid handle anyway.

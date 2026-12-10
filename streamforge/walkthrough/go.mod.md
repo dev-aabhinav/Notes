@@ -25,3 +25,17 @@ require github.com/go-chi/chi/v5 v5.5.0
 
 **One module for api, worker and pkg** (ADR 0001). `web/go.mod` exists only to
 fence the frontend folder off (see `web/go.mod.md`).
+
+## M1 changes
+- **Go version raised from 1.24.7 to 1.26.0.** Current releases of goose,
+  go-redis and `golang.org/x/crypto` declare `go 1.26.0`, and Go requires the
+  main module to be at least as new as its dependencies. With Go's
+  **toolchain** mechanism, an older local Go automatically downloads 1.26 to
+  build (that happened in this environment: "downloading go1.26.0").
+- New direct dependencies: `jackc/pgx/v5` (Postgres driver and pool),
+  `pressly/goose/v3` (migrations), `redis/go-redis/v9`, `golang.org/x/crypto`
+  (argon2). `go.sum` also lists modules that goose *could* use (e.g. SQLite
+  drivers); they are recorded for verification but not compiled into our
+  binaries because we never import them.
+- golangci-lint must be built with Go ≥ 1.26 to lint a 1.26 module; the old
+  local binary refused, so I built a current one. CI uses `version: latest`.

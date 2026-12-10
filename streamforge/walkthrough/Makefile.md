@@ -31,3 +31,16 @@ alone, so your edited `.env` is never overwritten.
 `up`, `down`, `logs` (infrastructure), `test` (Go tests with `-race`), `lint`
 (`go vet` + golangci-lint), `web-check` (same checks as CI's web job), `api`,
 `worker` (run with `go run`).
+
+## M1 changes
+```make
+-include .env
+export
+```
+- `include` reads `.env` as make variables (its `KEY=value` lines are valid
+  make syntax); `export` passes all of them to the commands make runs. So
+  `make test` sees `TEST_DATABASE_URL`, `make api` sees `DATABASE_URL`.
+- The leading `-` means "no error if the file is missing". GNU make also tries
+  to **rebuild included files** using any matching rule, so the `.env:` rule
+  creates `.env` from the template automatically on the first `make` command.
+- New target `migrate` (`go run ./api migrate`); `test` now uses `-count=1`.

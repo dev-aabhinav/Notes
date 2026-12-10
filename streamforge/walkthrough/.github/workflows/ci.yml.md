@@ -50,3 +50,21 @@ the repository's default permissions, which may include write.
 
 ## Result in M0
 First run on commit `28b6dcd`: both jobs green.
+
+## M1 changes: service containers
+```yaml
+services:
+  postgres: { image: postgres:17-alpine, env: {...}, ports: ["5432:5432"], options: --health-cmd "pg_isready ..." }
+  redis:    { image: redis:7.4-alpine, ports: ["6379:6379"], options: --health-cmd "redis-cli ping" }
+env:
+  TEST_DATABASE_URL: postgres://streamforge:streamforge@localhost:5432/streamforge?sslmode=disable
+  TEST_REDIS_URL: redis://localhost:6379/0
+```
+- **Service containers** start next to the job; ports are mapped to the runner,
+  so tests reach them at `localhost`.
+- `--health-*` options: GitHub waits until the health command passes before
+  running steps, so tests never start against a booting database.
+- `env:` at job level makes the variables visible to every step: the
+  integration tests run in CI instead of skipping.
+- `>-` in YAML: a folded block; the lines are joined with spaces into one
+  string.

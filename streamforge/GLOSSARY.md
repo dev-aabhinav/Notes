@@ -113,6 +113,47 @@ Film-studio analogy in *italics* where it helps.
 - **Invite code**: a code that unlocks uploading for an account.
 - **Rate limiting**: capping how many requests a client may make per time window.
 
+## Databases (added in M1)
+- **Connection pool**: a set of open database connections lent out to queries,
+  so each query does not pay for a new connection.
+- **Foreign key / `ON DELETE CASCADE`**: a column that must match a row in
+  another table / delete dependent rows automatically.
+- **CHECK constraint**: a rule every row must satisfy, enforced by the database.
+- **Partial index**: an index containing only rows that match a condition.
+- **Composite primary key**: a primary key made of several columns.
+- **Denormalisation**: storing a derived copy (e.g. total views) to make reads cheap.
+- **Row lock**: a lock an UPDATE takes on the rows it changes until commit;
+  other writers to those rows wait.
+- **Advisory lock**: an application-defined lock Postgres holds on a number,
+  used to make migrations run one at a time.
+- **SQLSTATE 23505**: Postgres's error code for a unique-constraint violation.
+- **Placeholder (`$1`)**: a parameter sent separately from SQL text; prevents
+  SQL injection.
+- **SQL injection**: user input changing the structure of a query.
+- **`RETURNING`**: makes INSERT/UPDATE return the affected rows.
+- **JOIN**: combine rows of two tables that match a condition.
+- **Upsert (`ON CONFLICT DO UPDATE`)**: insert, or update if the row exists.
+- **goose**: the migration tool; `goose_db_version` records applied migrations.
+- **pgx**: the Go Postgres driver we use.
+- **Integration test**: a test that uses real dependencies (Postgres, Redis).
+
+## Security (added in M1)
+- **PHC string format**: `$argon2id$v=19$m=...,t=...,p=...$salt$hash`; stores
+  algorithm and parameters with the hash.
+- **Timing attack**: learning secrets from how long responses take.
+- **Constant-time comparison**: compares all bytes regardless of where they differ.
+- **User enumeration**: discovering which emails have accounts from responses.
+- **Fail open / fail closed**: when a safety component breaks, allow / deny.
+- **Fixed-window rate limit**: count attempts per key per time window.
+- **X-Forwarded-For**: header proxies append client addresses to; only the
+  entries added by your own proxies are trustworthy.
+- **CORS preflight**: the browser asking a server for permission before a
+  cross-origin request with non-simple content (like JSON).
+- **Insecure direct object reference (IDOR)**: letting a user act on another
+  user's object by changing an ID in the request.
+- **401 vs 403**: not authenticated vs authenticated but not allowed.
+- **Liveness vs readiness probe**: restart-if-failing vs stop-routing-if-failing.
+
 ## Go
 - **Module / package**: a module is a versioned collection of packages
   (`go.mod`); a package is one folder of `.go` files.
@@ -128,8 +169,24 @@ Film-studio analogy in *italics* where it helps.
 - **`-ldflags -X`**: set a string variable at link time (version info).
 - **Race detector (`-race`)**: finds unsynchronised concurrent memory access.
 - **chi**: a small HTTP router for Go's `net/http`.
+- **`//go:embed`**: compiler directive that puts files inside the binary.
+- **`internal/` package**: importable only from within its parent tree.
+- **Sentinel error / `errors.Is` / `errors.As`**: a fixed error value / compare
+  by value through wrapping / find an error of a given type.
+- **Error wrapping (`%w`)**: adding context while keeping the original error.
+- **Method / receiver**: a function attached to a type, `func (s *Store) X()`.
+- **Closure**: a function value that captures variables from where it was made.
+- **`select`**: wait on several channel operations, run the first ready one.
+- **Buffered channel**: a channel that holds N values without a receiver.
+- **`sync.WaitGroup` / `sync.Mutex`**: wait for N goroutines / mutual exclusion.
+- **Type assertion (`x.(T)`)**: get the concrete type out of an interface value.
+- **Rune**: one Unicode character (a string is UTF-8 bytes).
+- **`t.Helper`, `t.Cleanup`, `t.Skip`, `t.Run`**: testing helpers: report at caller /
+  run after the test / skip / subtest.
+- **Toolchain directive**: Go downloads the Go version a module needs.
 
 ## Frontend
+- **Rewrite (Next.js)**: server-side proxy rule mapping a path to another URL.
 - **Next.js App Router**: routes defined by folders in `app/`.
 - **Server Component / Client Component**: rendered on the server with no JS
   shipped / rendered in the browser for interactivity (`"use client"`).
