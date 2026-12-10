@@ -27,3 +27,9 @@ First run on commit `bd0876d`: success.
 New step `npm run db:migrate` (after typecheck) proves the migrations apply to
 an empty database. The API tests' global setup also migrates a separate
 `medislot_test` database. First M1 run on commit `4cdb907`: success.
+
+## M6: `e2e` job
+Its own Postgres + Redis services, `npm ci`, `npx playwright install --with-deps chromium`
+(the browser matching the installed Playwright, plus Linux libraries), `npm run e2e`.
+On failure, uploads `apps/web/test-results` (traces) for 7 days. Three jobs now
+run in parallel: check, e2e, docker.

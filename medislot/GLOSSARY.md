@@ -112,6 +112,26 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **Vite**: dev server + build tool. **Proxy**: Vite forwarding `/api` to the API so the browser sees one origin.
 - **CORS**: browser rule blocking calls to other origins unless allowed; avoided by same-origin proxying.
 - **Tailwind CSS**: styling with small utility classes in the markup.
+- **SPA (single-page app)**: one HTML page; JavaScript swaps screens without full reloads.
+- **React Router**: maps URLs to pages; `Link`/`NavLink` change the URL without reloading; `Outlet` is where child pages render.
+- **Context**: a value (here: the logged-in user) any component can read without passing props down.
+- **Custom hook**: a function starting with `use` that bundles state/effects (`useAsync`, `useCountdown`).
+- **`useRef`**: a box that keeps a value across renders without causing a re-render (idempotency keys).
+- **`useMemo` / `useCallback`**: keep the same object/function between renders unless inputs change.
+- **Controlled component**: the parent owns the value and passes `value` + `onChange`.
+- **Render prop**: passing a function as `children` that receives data (`AsyncView`).
+- **AbortController**: cancels a fetch; used so stale responses never land.
+- **Route guard**: hides pages from the wrong role; not security, the API checks again.
+- **Loading / error / empty states**: the three things every data screen must handle besides the data.
+- **ARIA (`aria-pressed`, `aria-invalid`, `role="alert"`)**: attributes that tell screen readers what an element is or its state.
+- **Responsive (`sm:`, `md:`, `lg:`)**: Tailwind prefixes applying styles from a screen width up.
+- **NDJSON**: newline-delimited JSON, one object per line; good for streaming.
+- **Streaming response / `ReadableStream`**: reading the body piece by piece as it arrives.
+- **Async generator (`async function*`)**: a function that `yield`s values over time; consumed with `for await`.
+- **TextDecoder `stream: true`**: keeps half a multi-byte character for the next chunk.
+- **End-to-end (e2e) test / Playwright**: a real browser clicking the real app.
+- **Locator by role**: finding elements the way users do (`getByRole('button', { name })`).
+- **Browser context**: an isolated browser session (own cookies); two of them = two different users.
 
 ## Validation
 - **Zod**: describes valid data; checks it at runtime; `z.infer` gives the TS type.
@@ -179,3 +199,14 @@ Format: **Term**: clinic analogy (when one fits) → plain meaning → where it 
 - **Brute force / credential stuffing**: guessing passwords / trying leaked passwords across many accounts; why we limit per IP and per email.
 - **X-Forwarded-For / trust proxy**: header proxies add with the client IP; trust only the known number of hops.
 - **Closed-loop load test**: each client waits for a reply before the next request.
+
+## M6: frontend and Concurrency Lab
+| Term | Clinic analogy |
+| --- | --- |
+| Patient dashboard | The self-service kiosk |
+| Doctor day view | The printed daily sheet |
+| Admin dashboard | The practice manager's office |
+| Hold countdown | The egg timer while your name is pencilled in |
+| Concurrency Lab | 500 people rushing the desk for one chair, then checking the register |
+| Load-test patient | A cardboard cut-out in the queue: counts, can't log in |
+| Pool size | How many clerks can open the register at once |

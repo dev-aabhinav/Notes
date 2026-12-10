@@ -40,3 +40,7 @@ the exact count; other doctor's leave → 404; no-offset timestamp → 400.
 
 ## M5
 After schedule PUT and leave add/remove commit: `cache.invalidateDoctors([doctorId])`.
+
+## M6
+`GET /appointments?date=`: the doctor's day (all statuses) as `DayAppointmentDto`
+rows with patient names, using the clinic-local day boundaries. Tests: `dashboards.test.ts`.

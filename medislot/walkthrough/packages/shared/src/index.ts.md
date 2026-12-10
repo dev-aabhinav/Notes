@@ -9,3 +9,5 @@ Note the `.ts` extension in `export * from './health.ts'`: Node runs these files
 directly (type stripping) and needs the real file name. `@medislot/shared` is
 found because npm workspaces symlink `node_modules/@medislot/shared` →
 `packages/shared`.
+
+M6: also re-exports `admin.ts` and `lab.ts`.

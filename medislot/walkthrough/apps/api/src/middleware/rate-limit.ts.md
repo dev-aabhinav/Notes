@@ -42,3 +42,7 @@ Behind a hosting load balancer, `req.ip` would be the balancer's IP (everyone
 shares one bucket). `TRUST_PROXY_HOPS=1` tells Express to take the client from
 `X-Forwarded-For`, trusting exactly one hop. Never "trust all": a client could
 send a fake header and get a fresh bucket each time (tested).
+
+## M6
+New rule `labPerUser: { limit: 10, windowSeconds: 60 }` for `POST /api/lab/runs`
+(its own budget, so the Lab never eats the booking limit and vice versa).

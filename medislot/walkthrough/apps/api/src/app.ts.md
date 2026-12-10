@@ -109,3 +109,6 @@ null in tests), and `/api/waitlist`.
 ## M5
 New deps: `cache`, `rateLimiter`, `rateLimits`, `trustProxyHops`
 (`app.set('trust proxy', n)` only when > 0).
+
+## M6
+Mounts `/api/lab` (`labRouter`) with `labPoolSize` (default 10, reported in the Lab's start event).
