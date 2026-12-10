@@ -135,6 +135,33 @@ never copy them into the public project repo.
        `UploadStudio.tsx.md`, `AuthForm.tsx.md`, `web/lib/api.ts.md`,
        `pkg/store/videos.go.md`, `store_test.go.md`,
        `api/internal/httpapi/server.go.md`, `channel_handlers.go.md`
+11. `milestones/M7-summary.md`, then the M7 walkthroughs in this order:
+   1. `api/internal/views/views.go.md` (watch sessions, the heartbeat Lua
+      script, de-duplication, **the core of view counting**), then
+      `views_test.go.md`
+   2. `api/internal/views/flush.go.md` (Redis to Postgres in batches,
+      restore on failure)
+   3. `pkg/store/migrations/00006_view_analytics.sql.md`,
+      `pkg/store/analytics.go.md` (batch writes, trending decay, dashboard
+      queries), `analytics_test.go.md`
+   4. `api/internal/httpapi/view_handlers.go.md` (viewer cookie, start and
+      heartbeat), `analytics_handlers.go.md`, `view_handlers_test.go.md`
+   5. "M7 changes" in `api/internal/httpapi/server.go.md`,
+      `httpapi_test.go.md`, `api/main.go.md` (the flusher and its final
+      flush), `api/config.go.md`, `config_test.go.md`, `.env.example.md`
+   6. `web/lib/views/playClock.ts.md`, `playClock.test.ts.md`, then
+      `useViewTracking.ts.md` (**the browser side**), and "M7 changes" in
+      `web/components/player/VideoPlayer.tsx.md`, `app/watch/[id]/page.tsx.md`
+   7. Charts: `web/lib/charts/scale.ts.md`, `scale.test.ts.md`,
+      `web/lib/hooks/useWidth.ts.md`, `web/components/charts/ChartFrame.tsx.md`,
+      `DailyViewsChart.tsx.md`, `RetentionChart.tsx.md`,
+      `web/components/StatTile.tsx.md`, "M7 changes" in `web/app/globals.css.md`
+   8. Pages: `web/app/studio/analytics/page.tsx.md`,
+      `web/components/studio/VideoAnalyticsSection.tsx.md`, "M7 changes" in
+      `web/app/page.tsx.md` (Trending tab), `app/studio/page.tsx.md`,
+      `app/studio/videos/[id]/page.tsx.md`, `web/lib/api.ts.md`,
+      `web/lib/format.ts.md`, `format.test.ts.md`
+   9. `web/e2e/views-analytics.mjs.md`
 
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
