@@ -77,3 +77,8 @@ env:
   becomes ready). `TEST_S3_*` variables point the storage tests at it, so
   they run in CI instead of being skipped.
 - **`npm test`** in the web job runs the Vitest unit tests.
+
+## M3 changes
+An "Install FFmpeg" step (`apt-get install --no-install-recommends ffmpeg`)
+in the Go job, so the probe and pipeline tests run instead of skipping.
+`--no-install-recommends` skips optional extras and keeps the step quick.

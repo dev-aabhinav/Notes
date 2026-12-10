@@ -270,3 +270,45 @@ Film-studio analogy in *italics* where it helps.
 - **End-to-end (e2e) test**: tests the whole system as a user would.
 - **CDP (Chrome DevTools Protocol)**: low-level control of Chromium, e.g.
   network throttling.
+
+## Queue and workers (M3)
+- **Job queue**: a list of work items that workers take one at a time.
+- **At-least-once delivery**: every job runs at least once, maybe more (after
+  a crash); handlers must therefore be idempotent.
+- **`FOR UPDATE SKIP LOCKED`**: lock the selected rows, skipping rows others
+  have locked instead of waiting: many workers, no duplicates, no waiting.
+- **Lease / visibility timeout**: a claim that expires unless renewed.
+- **Heartbeat**: a periodic "still working" message that renews a lease.
+- **Reaper**: background step returning jobs with expired leases to the queue.
+- **Fencing token**: a number that increases with each new owner; writes with
+  an old number are rejected (here: the job's attempt count).
+- **Zombie worker**: a worker that froze past its lease and later resumes,
+  unaware it no longer owns its job.
+- **Poison pill / poison job**: a job that fails (or crashes its worker)
+  every time.
+- **Dead-letter queue (DLQ)**: where jobs go after too many failures, for a
+  human to inspect and replay.
+- **Replay**: putting a dead job back into the queue.
+- **Permanent vs retryable error**: retrying cannot help vs might help.
+- **Equal jitter**: half the backoff fixed, half random.
+- **Graceful shutdown**: on SIGTERM, stop taking work, finish or hand back
+  current work, then exit.
+- **SIGTERM / SIGKILL**: polite "please stop" (catchable) / immediate kill
+  (cannot be caught; no cleanup runs).
+- **Data-modifying CTE**: `WITH x AS (UPDATE ... RETURNING ...)`: several
+  changes in one atomic SQL statement.
+- **Helper process (testing)**: a test re-running its own binary as a child
+  process, e.g. to kill it.
+- **ffprobe**: FFmpeg's tool that reports a media file's streams and format.
+- **Container vs codec**: the file format holding streams (MP4, MKV, WebM)
+  vs the compression of each stream (H.264, VP9, AAC).
+- **Display rotation / display matrix**: metadata telling players to rotate
+  the picture (how phones store portrait video).
+- **`context.WithCancelCause` / `context.Cause`**: cancel a context with a
+  reason / read that reason.
+- **`context.AfterFunc`**: run a function when a context is done.
+- **panic / recover**: Go's crash mechanism / catching it in a deferred function.
+- **Named return value**: a function result with a name, settable from a defer.
+- **Method value**: `obj.Method` without calling it, usable as a function.
+- **`text/tabwriter`**: aligns columns in terminal output.
+

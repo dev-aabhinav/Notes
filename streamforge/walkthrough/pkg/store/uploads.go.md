@@ -154,3 +154,10 @@ atomic `AND status='active'` update, then marks the video `abandoned`.
 
 ## Tests (`uploads_test.go`)
 See `uploads_test.go.md`.
+
+## M3 changes
+- **`SourceOf(videoID)`**: the original's key, recorded size and the video's
+  status, only for videos with a completed upload (`source_key IS NOT NULL`).
+- **`SetVideoProbe(videoID, durationMs, height)`**: records ffprobe's
+  results. The height is the **displayed** height (after rotation): M4
+  chooses renditions from it.

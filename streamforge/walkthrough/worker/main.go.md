@@ -1,33 +1,41 @@
-# `worker/main.go`
+# `worker/main.go` (rewritten in M3)
 
-## What this file is for
-The entry point of the processing worker, the **editor** in the film-studio
-analogy. In M0 it starts, logs one line and waits to be stopped. Why ship an
-idle binary? So that the build, CI, and later Docker images and deploy config
-treat the worker as a real service from day one. In M3 it gains the job loop
-(claim a card from the to-do board, work on it, mark it done); in M4, FFmpeg.
-
-## Block by block
-
-```go
-logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-defer stop()
-logger.Info("worker started (no queue yet: arrives in M3)", "version", buildinfo.String())
-<-ctx.Done()
-logger.Info("worker stopped")
+The M0 version only waited for SIGTERM. Now it is a real worker with three
+subcommands:
 ```
-- Same JSON logger and same signal-to-context pattern as `api/main.go` (read
-  that walkthrough first; every concept is explained there).
-- `<-ctx.Done()` blocks until Ctrl-C or SIGTERM.
-- **Why the context matters for a worker** (preview of M3): when a deploy sends
-  SIGTERM, the worker must not start a new job, and must either finish the
-  current encode or hand the job back. The job loop will check `ctx` between
-  steps and pass it to FFmpeg via `exec.CommandContext`, so cancelling `ctx`
-  kills the FFmpeg child process. If a worker is killed hard instead (SIGKILL,
-  out of memory), the queue's visibility timeout makes another worker pick the
-  job up (ARCHITECTURE.md, "what happens when a worker crashes").
+worker              run: process jobs until SIGTERM (default)
+worker dead         list dead-lettered jobs
+worker replay <id>  requeue a dead job
+```
 
-## Tests
-None yet: there is no logic to test. The binary is built by CI
-(`go build ./...`) and was started and stopped by hand in M0.
+## Structure (same shape as `api/main.go`)
+- `main` → `run` returns an error instead of calling `os.Exit`, so deferred
+  cleanups (closing the database pool) always run. `main` logs and exits 1.
+- `loadConfig(os.Getenv, cmd == "run")`: storage settings are only required
+  for `run`; the operator commands only touch the database.
+- `signal.NotifyContext(..., os.Interrupt, syscall.SIGTERM)`: a context
+  cancelled on Ctrl+C or SIGTERM (what Docker and Fly send before stopping a
+  machine). The runner watches it.
+- `store.Open` + `queue.NewPostgres(st.Pool())`: the queue shares the store's
+  connection pool.
+
+## `work`
+1. Build the storage client and `Ping` it: fail at startup, not on the first job.
+2. Build the transcode handler with the limits from config.
+3. Build the `Runner`: handlers map `"transcode" → transcode.Handle`.
+   **Go concept: method values.** `transcode.Handle` (no parentheses) is a
+   function value bound to that `transcode` instance; it fits the `Handler`
+   type because the signatures match.
+4. `r.Run(ctx)` blocks until shutdown is complete (running jobs finished or
+   handed back), then "worker stopped" and exit 0. The manual run recorded in
+   `bench/results/2026-12-10-m3-worker-run.md` showed exactly that.
+
+## `replay`
+Parses the id with `strconv.ParseInt`; maps `queue.ErrNotFound` to "there is
+no dead job with id N". The first wording, "job not found", was misleading
+for a job that exists but is not dead; changed after trying it by hand.
+
+## `listDead`
+**Go concept: `text/tabwriter`** pads tab-separated cells into aligned
+columns for a readable terminal table. `w.Flush()` writes it out (and
+returns any write error).

@@ -30,3 +30,8 @@ would only replay what I believe Postgres does.
   still open (e.g. a goroutine that has not finished), so the drop never hangs.
 - Cleanup errors are only logged (`t.Logf`): a failed cleanup should not hide
   the real test result.
+
+## M3 changes: `NewWithURL`
+Returns the test database's URL as well as the store. The kill -9 runner
+test starts a **second process** that must connect to the same throwaway
+database. `New` now just calls `NewWithURL` and drops the URL.

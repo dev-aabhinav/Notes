@@ -59,6 +59,20 @@ never copy them into the public project repo.
    9. "M2 changes" in `.env.example.md`, `.github/workflows/ci.yml.md`,
       `go.mod.md`, `Makefile.md`
 
+7. `milestones/M3-summary.md`, then the M3 walkthroughs in this order:
+   1. `pkg/queue/queue.go.md` (at-least-once, permanent errors, backoff)
+   2. `pkg/queue/postgres.go.md` (SKIP LOCKED, leases, **fencing**, CTEs: the core)
+   3. `pkg/queue/queue_test.go.md`
+   4. `worker/internal/runner/runner.go.md` (heartbeats, shutdown, panics),
+      `runner_test.go.md` (the kill -9 test)
+   5. `worker/internal/probe/probe.go.md`, `probe_test.go.md`,
+      `worker/internal/mediatest/mediatest.go.md`
+   6. `worker/internal/pipeline/transcode.go.md`, `transcode_test.go.md`
+   7. `worker/main.go.md`, `worker/config.go.md`, `worker/config_test.go.md`
+   8. "M3 changes" in `pkg/storage/storage.go.md`, `pkg/store/uploads.go.md`,
+      `pkg/store/store.go.md`, `pkg/store/storetest/storetest.go.md`,
+      `.env.example.md`, `.github/workflows/ci.yml.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

@@ -142,3 +142,16 @@ silently missed the `ListParts` case.
 "Storage is behind a tiny wrapper with six methods. The key line is signing
 `Content-Length` into each part URL: the browser talks straight to R2, but
 it can only send exactly the bytes I authorised."
+
+## M3 changes
+- **`Download(ctx, key, path)`**: `GetObject` streamed into a file with
+  `io.Copy`, so a 1 GB original never sits in memory. FFmpeg needs a real
+  file because it seeks around in it (MP4 files often keep their index at
+  the end). Returns bytes written, which the handler compares with the
+  recorded size. `NoSuchKey` → `ErrNotFound`. The file's `Close` error is
+  checked: on some filesystems a failed close means data never reached the
+  disk.
+- **`Put(ctx, key, body, contentType)`**: a single-request upload for small
+  objects. Tests use it now; M4 will use it for playlists and thumbnails.
+  `io.ReadSeeker` because the SDK must read the body to sign it and then
+  rewind it to send it.

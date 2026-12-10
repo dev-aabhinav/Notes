@@ -126,3 +126,8 @@ return constraint == "" || pgErr.ConstraintName == constraint
 Checking `SELECT ... WHERE email = $1` then inserting has a race: two signups
 with the same email can both pass the check. The UNIQUE constraint is atomic;
 catching its violation is the only correct approach. Interviewers love this.
+
+## M3 changes: `Pool()`
+Exposes the connection pool so `pkg/queue` can use the same database and
+pool (ADR 0011: the queue lives in Postgres). One pool per process, shared,
+rather than two pools competing for the database's connection limit.
