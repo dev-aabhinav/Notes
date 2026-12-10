@@ -97,3 +97,7 @@ health case (via `createApp` with fakes).
 - Routers: `/api/doctor` → `doctor.ts`, `/api/admin` → `admin.ts`, and the
   public `catalogRouter` mounted at `/api` **after** the role-specific routers
   (`/api/clinics`, `/api/specialties`, `/api/doctors…`).
+
+## M3 changes
+- New dependency `bookingStrategy` (from `BOOKING_STRATEGY`, default `optimistic`).
+- `/api/bookings` → `bookingsRouter`.
