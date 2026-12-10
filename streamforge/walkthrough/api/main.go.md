@@ -94,3 +94,9 @@ post → 415, SIGTERM → "api stopped".
 - Copies the limits and quota from config into `httpapi.Options`.
 - Starts the sweeper: `go sweeper.Run(ctx, 15*time.Minute)`. It uses the same
   `ctx` that is cancelled on SIGTERM, so it stops cleanly on shutdown.
+
+## M4 changes
+`serve` calls `st.CheckSchema(ctx)` before starting: deploying a new API
+before running `api migrate` fails at once with a clear message instead of
+failing requests later. `api migrate` itself does not check (its job is to
+fix exactly that).

@@ -39,3 +39,8 @@ for a job that exists but is not dead; changed after trying it by hand.
 **Go concept: `text/tabwriter`** pads tab-separated cells into aligned
 columns for a readable terminal table. `w.Flush()` writes it out (and
 returns any write error).
+
+## M4 changes
+- `work` calls `st.CheckSchema(ctx)` first: the worker refuses to start
+  against a database missing migrations (see `pkg/store/store.go.md`).
+- The transcode handler gets `EncodeTimeout: cfg.EncodeTimeout`.

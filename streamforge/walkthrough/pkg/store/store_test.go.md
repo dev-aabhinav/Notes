@@ -43,3 +43,8 @@ wg.Wait()
   each loop iteration has its own `u`, so the goroutine captures the right user.
 - `t.Errorf` (not `Fatalf`) inside goroutines: `Fatal` must only be called from
   the test's own goroutine.
+
+## M4 changes
+`TestCheckSchema`: a freshly migrated database passes; after deleting the
+newest row from `goose_db_version` (goose's record of applied migrations),
+`CheckSchema` returns `ErrSchemaBehind`.

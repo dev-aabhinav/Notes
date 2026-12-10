@@ -312,3 +312,54 @@ Film-studio analogy in *italics* where it helps.
 - **Method value**: `obj.Method` without calling it, usable as a function.
 - **`text/tabwriter`**: aligns columns in terminal output.
 
+
+## Transcoding and HLS output (M4)
+- **Transcoding**: decoding one compressed video and encoding it again
+  (here: any upload → H.264).
+- **Rendition**: one encoded copy at one size and bitrate (e.g. 720p).
+- **Ladder / rung**: the set of renditions / one of them.
+- **"720p"**: 720 pixels on the shorter side; "p" = progressive (whole frames).
+- **Upscaling**: enlarging a video beyond its source size; adds bytes, not detail.
+- **Aspect ratio**: width ÷ height (16:9 for most landscape video).
+- **Chroma subsampling 4:2:0 / yuv420p**: colour stored at half resolution
+  in both directions; the format every browser decodes; needs even sizes.
+- **Keyframe (I-frame)**: a frame stored whole; decoding can only start at one.
+- **GOP (group of pictures)**: a keyframe and the frames that depend on it.
+- **Scene-cut keyframe**: an extra keyframe the encoder adds at a hard cut
+  (disabled with `-sc_threshold 0` so renditions stay aligned).
+- **Segment alignment**: segment N covers the same time span in every
+  rendition; required for seamless quality switching.
+- **CRF (constant rate factor)**: x264's constant-quality mode (lower =
+  better; 23 default).
+- **VBV / `-maxrate` / `-bufsize`**: a cap on the bitrate averaged over a
+  buffer window; CRF + VBV = "capped quality".
+- **Preset (`veryfast`)**: x264's speed vs compression trade-off.
+- **H.264 profile / level**: feature set (Baseline, Main, High) / limit on
+  decoding work (3.1 ≈ 720p30, 4.0 ≈ 1080p30).
+- **AAC-LC**: the common AAC audio profile (`mp4a.40.2`).
+- **Codec string (RFC 6381)**: `avc1.64001f` = H.264 High, level 3.1.
+- **Filter graph (`-filter_complex`)**: FFmpeg's text description of a
+  processing pipeline; `split` duplicates frames to several outputs.
+- **Media playlist / master (multivariant) playlist**: the list of one
+  rendition's segments / the list of renditions.
+- **`#EXTINF`**: a segment's duration in a media playlist.
+- **BANDWIDTH / AVERAGE-BANDWIDTH**: peak / average bits per second of a
+  rendition, including audio and container overhead.
+- **VOD playlist**: complete, ends with `#EXT-X-ENDLIST`; seekable.
+- **MPEG-TS overhead**: fixed per-segment container bytes (tables, headers);
+  why tiny segments show inflated bitrates.
+- **Poster**: the still image shown before playback.
+- **Sprite sheet**: many thumbnails in one image; **thumbnail VTT**: WebVTT
+  cues mapping time ranges to `sprite.jpg#xywh=x,y,w,h` rectangles.
+- **Media fragment (`#xywh=`)**: URL suffix selecting part of a resource.
+- **Cache-Control `max-age` / `immutable`**: how long a cache may reuse a
+  response / "never changes, don't revalidate".
+- **Content-Type**: the media type of a response (`video/mp2t`,
+  `application/vnd.apple.mpegurl`).
+- **errgroup**: Go helper to run goroutines, cap their number, and stop at
+  the first error.
+- **`context.WithTimeoutCause`**: a timeout that cancels with your own error,
+  readable with `context.Cause`.
+- **Schema drift**: code expecting a newer database schema than the one it
+  runs against (guarded by `CheckSchema`).
+- **Pure function**: same inputs → same output, no side effects; easy to test.

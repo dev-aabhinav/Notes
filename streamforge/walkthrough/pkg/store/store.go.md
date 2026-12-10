@@ -131,3 +131,21 @@ catching its violation is the only correct approach. Interviewers love this.
 Exposes the connection pool so `pkg/queue` can use the same database and
 pool (ADR 0011: the queue lives in Postgres). One pool per process, shared,
 rather than two pools competing for the database's connection limit.
+
+## M4 changes: `CheckSchema`
+- `Migrate` and the new `CheckSchema` share `withMigrations`, which builds
+  the goose provider (embedded files, session locker, pgx adapter) and hands
+  it to a function. Same setup, two uses.
+- `CheckSchema` calls goose's `HasPending`: are there embedded migrations
+  the database has not applied? If yes → `ErrSchemaBehind` ("run `api
+  migrate` first").
+- The API's `serve` and the worker's `work` call it before anything else.
+- **Why** (a real M4 incident): a worker built with migration 00003 ran
+  against a database without it; every job encoded for up to 45 s and then
+  failed inserting a 360p row. Failing at startup turns a slow, confusing
+  failure into an immediate, obvious one. The deploy rule it enforces:
+  **migrate first, then roll out new code** (migrations are written to be
+  backwards compatible with the old code still running).
+- Note: an *older* binary against a *newer* database still starts (pending
+  is only about missing migrations); that is what makes rolling deploys
+  possible.

@@ -73,6 +73,23 @@ never copy them into the public project repo.
       `pkg/store/store.go.md`, `pkg/store/storetest/storetest.go.md`,
       `.env.example.md`, `.github/workflows/ci.yml.md`
 
+8. `milestones/M4-summary.md`, then the M4 walkthroughs in this order:
+   1. `worker/internal/encode/ladder.go.md` (which copies to make, never upscale)
+   2. `worker/internal/encode/hls.go.md` (the one FFmpeg command: **the core**:
+      keyframes, alignment, capped quality)
+   3. `worker/internal/encode/playlist.go.md` (measured BANDWIDTH, codec strings)
+   4. `worker/internal/encode/thumbs.go.md` (poster, sprite, VTT)
+   5. `worker/internal/encode/encode_test.go.md`
+   6. "M4 changes" in `worker/internal/pipeline/transcode.go.md`, then
+      `worker/internal/pipeline/upload.go.md` (headers, cache, upload order)
+   7. `pkg/store/renditions.go.md` (publish transaction),
+      `pkg/store/migrations/00003_renditions_360p.sql.md`
+   8. "M4 changes" in `transcode_test.go.md`, `pkg/storage/storage.go.md`,
+      `storage_test.go.md`, `pkg/store/store.go.md` (CheckSchema),
+      `store_test.go.md`, `uploads.go.md`, `worker/config.go.md`,
+      `config_test.go.md`, `worker/main.go.md`, `api/main.go.md`,
+      `.env.example.md`, `go.mod.md`
+
 ## Coming later
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview

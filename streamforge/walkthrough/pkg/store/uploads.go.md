@@ -161,3 +161,8 @@ See `uploads_test.go.md`.
 - **`SetVideoProbe(videoID, durationMs, height)`**: records ffprobe's
   results. The height is the **displayed** height (after rotation): M4
   chooses renditions from it.
+
+## M4 changes
+`SetVideoProbe` now also stores `source_width` (the column existed since
+00001). The ladder is computed from both sides, and the watch page (M5) will
+want the aspect ratio before the player loads.

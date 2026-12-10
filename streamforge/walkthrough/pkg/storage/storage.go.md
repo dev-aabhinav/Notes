@@ -155,3 +155,14 @@ it can only send exactly the bytes I authorised."
   objects. Tests use it now; M4 will use it for playlists and thumbnails.
   `io.ReadSeeker` because the SDK must read the body to sign it and then
   rewind it to send it.
+
+## M4 changes
+- `PutFile(ctx, key, path, contentType, cacheControl)`: opens the local file
+  and `PutObject`s it with `ContentType` and `CacheControl`. An `*os.File`
+  is an `io.ReadSeeker`, which the SDK needs to compute the request
+  signature over the body and know its length. The file is closed with
+  `defer`. Used for every transcoding output.
+- `Head(ctx, key)`: `HeadObject` returns size, Content-Type and
+  Cache-Control without downloading. Used by tests to verify uploads.
+  `aws.ToInt64` / `aws.ToString` turn the SDK's pointer fields into values
+  (nil → zero value).

@@ -14,3 +14,12 @@ Same pattern as `api/config.go`: read every setting once at startup, collect
   2 s lease a heartbeat every 0.5 s and any half-second database hiccup would
   make healthy workers lose their jobs. A validation rule encoding an
   operational lesson.
+
+## M4 changes
+`ENCODE_TIMEOUT` (default `30m`, must be a positive duration) →
+`EncodeTimeout`, passed to the transcode handler. Why 30 minutes: sources are
+capped at 10 minutes (`MAX_DURATION_SECONDS`), and the measured whole-job
+time for a 60 s 1080p clip was 46.5 s on a 4 vCPU dev machine, so a
+10-minute 1080p video should take well under 10 minutes there; 30 leaves room
+for a slow shared VM. Going over is a permanent failure (see
+`transcode.go.md`).

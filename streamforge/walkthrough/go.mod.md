@@ -46,3 +46,9 @@ keys), `.../service/s3` (S3 client and presigner) and `smithy-go` (for the
 `APIError` interface). The `// indirect` lines below them are packages those
 depend on. `go-redis` and `x/crypto` moved from indirect to direct because
 `go mod tidy` re-sorted them now that the `api` code imports them directly.
+
+## M4 changes
+`golang.org/x/sync` moved from an indirect to a **direct** dependency (it was
+already pulled in by another module). The worker uses its `errgroup` package
+to upload outputs 8 at a time and stop at the first error. `go mod tidy` made
+the change.

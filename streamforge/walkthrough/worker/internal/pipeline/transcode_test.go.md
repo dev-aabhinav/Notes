@@ -15,3 +15,28 @@ the job like a worker.
 | `TestMissingOriginalIsRetried` | empty bucket → `storage.ErrNotFound`, retryable |
 | `TestRemovedVideoIsSkipped` | removed video → success, nothing probed |
 | `TestWorkDirIsCleanedUp` | the work dir is empty afterwards |
+
+## M4 changes
+New and rewritten tests (real Postgres + MinIO + FFmpeg):
+- `TestTranscodePublishesVideo` (replaces `TestProbesAndRecordsMetadata`):
+  a 5 s 640x360 clip with sound → step order
+  `download,probe,probed,encode,thumbnails,upload,publish`, encode percents
+  reaching ≥90, duration/width/height recorded, status `ready` with
+  `published_at`, rendition rows 240p (426x240) and 360p only (never above
+  the source), every object's Content-Type and Cache-Control, master
+  contents (codecs, no 480p), 5 cues in `sprite.vtt`.
+- `TestRotatedSilentVideo`: stored 320x240 flagged "rotate 90" → recorded
+  as 240x320, one rendition 240x320, master without `mp4a`.
+- `TestFinishTranscode`: the publish transaction (see `renditions.go.md`).
+- `TestEncodeTimeoutIsPermanent`: a 50 ms budget → permanent error naming it.
+- `TestUploadFailureIsRetried`: `flakyStorage` (embeds the real storage and
+  overrides `PutFile`; a `sync.Mutex` guards its counter because uploads run
+  in parallel) → retryable, still `processing`, no master; then a real
+  retry → `ready`.
+- Helpers: `meta` now also returns width; `download` fetches an object as a
+  string.
+
+**Go concept: struct embedding to override one method.** `flakyStorage`
+embeds `pipeline.Storage`, so it automatically has `Download`; defining
+`PutFile` on it replaces just that one. A tiny test double without a mocking
+library.

@@ -29,3 +29,9 @@ A unit test checks one function with no outside systems (like `policy_test.go`).
 An integration test checks our code together with a real dependency. They are
 slower (these take about 3 s in total), so I only use them where the real
 behaviour is the point.
+
+## M4 changes
+`TestPutFileSetsHeaders`: uploads a 1880-byte file (ten 188-byte TS
+packets' worth of `0x47`, the TS sync byte, though content doesn't matter)
+and checks `Head` returns the size, type and cache header; a missing local
+file is an error.
