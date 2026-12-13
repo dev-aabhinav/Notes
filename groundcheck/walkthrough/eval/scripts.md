@@ -1,0 +1,31 @@
+# `eval/*.py`: the evaluation command-line scripts
+
+All are thin: argument parsing and file paths here, logic in `groundcheck/evaluation/`. That keeps the logic importable, typed and unit-tested. Run each with `uv run python eval/<script>.py`.
+
+## Concepts
+- **`argparse`:** the standard library's command-line parser (like `yargs`/`commander` in Node). `choices=` restricts values; `action="store_true"` makes a flag a boolean; `required=True` makes an option mandatory.
+- **`if __name__ == "__main__": main()`:** runs `main()` only when the file is executed as a script, not when it is imported.
+- **`from common import ...`:** scripts import their sibling `common.py`. Python puts a script's own folder on the import path, so this works when running `python eval/x.py`. mypy is told about it with `mypy_path = "eval"` in `pyproject.toml`.
+
+## `eval/common.py`
+Paths (`REPO`, `RAW_DIR = data/raw`, `SPLITS_DIR`, `RESULTS_DIR`, `CONFIGS_DIR`), `SEED = 13`, split sizes (FEVER 1,000 dev / 2,000 test; RAGTruth 50 / 150 responses per task), and `command_line()`, which reconstructs the exact command (`uv run python eval/... --flags`) for the run record. `Path(__file__).resolve().parents[1]` = the repo root, wherever you run the script from. `shlex.join` quotes arguments safely for a shell.
+
+## `eval/prepare_data.py`
+1. Downloads each pinned raw file (skips verified copies) and prints "checksum verified".
+2. For each split and dataset, builds the manifest **only if it does not exist** (or with `--rebuild`), writes `*.jsonl` + `*.meta.json`.
+Why "only if missing": manifests define the benchmark. Rebuilding silently would change which examples are tested. I rebuilt once in M1, *before* any results existed, to apply the list-marker splitter fix.
+
+## `eval/tune_word_overlap.py`
+Loads **dev** splits only, computes each example's overlap score once (it does not depend on the threshold), then for each threshold 0.05…0.95 converts scores to labels with `np.where(scores >= t, supported, nei)` and computes macro-F1. Picks the best mean across the two datasets and writes `eval/configs/word_overlap.json` with the whole grid, the objective, the date and the command. Output in M1: threshold 0.45.
+
+## `eval/run_eval.py`
+- `--dataset`, `--split`, `--verifier` (choices enforced), `--confirm-test`, `--limit` (first N examples, for smoke tests), `--results-dir`, `--resamples`.
+- **Test-split speed bump:** without `--confirm-test` on the test split it exits with an error. It cannot stop someone determined, but it makes "looking at test" a deliberate act.
+- `make_verifier(name)`: reads tuned params from `eval/configs/<name>.json` if present.
+- Calls `record_run`, prints `summary.md`.
+
+## `eval/show_errors.py`
+Groups a run's wrong predictions by (gold → predicted), most common first, and prints a few random (seeded) examples of each with the claim and the start of the evidence. Warns loudly on a test run: studying test errors and then changing the method is leakage.
+
+## `eval/results_table.py`
+Reads every `eval/results/*/run.json` and prints one Markdown table row per run (optionally only one split). The README and EVALUATION.md tables are pasted from this output, so **no number is typed by hand**.

@@ -1,4 +1,4 @@
-# Tests walkthrough (M0)
+# Tests walkthrough
 
 The test files are explained alongside the code they test:
 - `tests/test_schemas.py` → see `walkthrough/groundcheck/schemas.py.md` (edge-case table)
@@ -26,3 +26,23 @@ The test files are explained alongside the code they test:
 
 ## Why the type-ignore comments
 Two tests deliberately do something illegal (assign to a frozen field, pass an unknown argument) to check that it fails. mypy would rightly reject that code, so those lines carry `# type: ignore[...]` with the specific error code, which keeps every other line strictly checked.
+
+## M1 test files
+Each is explained in the walkthrough of the code it tests:
+| Test file | Walkthrough |
+|---|---|
+| `tests/test_text.py` | `groundcheck/text.py.md` |
+| `tests/test_metrics.py` | `groundcheck/evaluation/metrics.py.md` |
+| `tests/test_bootstrap.py` | `groundcheck/evaluation/bootstrap.py.md` |
+| `tests/test_splits.py` | `groundcheck/evaluation/splits.py.md` |
+| `tests/test_sources.py` | `groundcheck/evaluation/sources.py.md` |
+| `tests/test_datasets.py` | `groundcheck/evaluation/datasets/fever.py.md`, `ragtruth.py.md` |
+| `tests/test_word_overlap.py` | `groundcheck/verifiers/word_overlap.py.md`, `majority.py.md` |
+| `tests/test_runner.py` | `groundcheck/evaluation/runner.py.md` |
+
+New techniques in M1 tests:
+- **Fixture files instead of real data:** tests write tiny JSONL files into `tmp_path` and use `monkeypatch.setattr(module, "raw_path", ...)` so loaders read them. Tests stay fast, offline and deterministic.
+- **Fake verifier:** `EchoVerifier` in `test_runner.py` makes the expected metrics computable by hand.
+- **Cross-checking against an independent implementation:** our metrics vs scikit-learn on random data.
+- **Two real bugs caught by the M1 tests before any result was recorded:** the splitter cut numbered lists ("1." became its own sentence), and the FEVER builder left a file open (Python's `ResourceWarning`, turned into a failure by `filterwarnings = ["error"]`).
+- `# type: ignore[import-untyped]` on the scikit-learn import: it ships no type information, so mypy is told to accept it, for that one import only.
