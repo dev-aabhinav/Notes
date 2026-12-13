@@ -57,3 +57,15 @@ New techniques in M1 tests:
 **Fakes instead of mocks.** `FakeLLM` is a tiny class that records calls and returns a canned `LLMResponse` or raises a canned error. It satisfies the `LLMClient` protocol, so mypy checks it too. That is clearer than patching the SDK with `unittest.mock`.
 
 **A bug the tests caught in M2.** One assertion first checked that `"[1]"` was absent from the prompt line `"[1] The Blue Cafe…"`. But `[1]` there is *our* sentence number, not a citation. The assertion was wrong, not the code, and it now compares the exact line. Tests can be wrong too: read a failure before "fixing" the code.
+
+## M3 test files
+| File | What it pins down |
+|---|---|
+| `tests/test_retrieval.py` | Chunking spans match the source text exactly; `top_k` breaks ties by position; BM25 ranks the obvious passage first; RRF arithmetic by hand; re-ranking only touches the top `depth`; `retrieve()` maps hits back to passages; model specs are pinned to 40-character commits; benchmark helpers (`corpus_id`, gold extraction); the factory builds BM25 without touching any model files and rejects unknown names. |
+| `tests/test_retrieval_eval.py` | hit@k needs *every* sentence of a gold set; evidence recall gives partial credit; MRR arithmetic; the summary's latency fields. |
+
+**Fakes again, not real models.** `FakeEncoder` returns hand-made vectors and `FakeScorer` returns fixed scores, so fusion and re-ranking are tested in milliseconds without downloading anything.
+
+**Two gated tests.** One checks every dev gold sentence is in its pool; it is skipped when `data/derived/` is missing (as in CI, which never downloads 1.9 GB). One runs the real ONNX models and is skipped unless `GROUNDCHECK_TEST_MODELS=1`; it checks that the real models put the obvious passage first. (Separately, by hand, the cross-encoder scored the model card's published example at −4.32, matching the documented value: evidence that the ONNX path behaves like the original model. That check is not an automated test.) Locally: 123 passed, 1 skipped.
+
+**A bug mypy caught:** `Hit` was first a `NamedTuple` with a field called `index`, which clashes with the built-in `tuple.index` method. It became a frozen dataclass.

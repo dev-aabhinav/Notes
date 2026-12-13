@@ -42,6 +42,14 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    6. "M2 scripts" in `walkthrough/eval/scripts.md`, "M2 change" in `walkthrough/groundcheck/evaluation/runner.py.md`, "M2 test files" in `walkthrough/tests/README.md`
    7. In the groundcheck repo: `docs/EVALUATION.md` ("Claim extraction (M2)"), ADR 0008 (update), ADR 0023, `eval/extraction/GUIDELINES.md`
 
+7. `milestones/M3-summary.md`, then the M3 walkthroughs in this order:
+   1. "M3 changes" in `walkthrough/pyproject.toml.md`, `walkthrough/groundcheck/config.py.md` and `walkthrough/groundcheck/evaluation/sources.py.md`
+   2. `walkthrough/groundcheck/retrieval/__init__.py.md`, `chunking.py.md`, `base.py.md`
+   3. `walkthrough/groundcheck/retrieval/bm25.py.md`, `models.py.md`, `dense.py.md`, `hybrid.py.md`, `rerank.py.md`, `factory.py.md`
+   4. `walkthrough/groundcheck/evaluation/datasets/fever_retrieval.py.md`, `walkthrough/groundcheck/evaluation/retrieval.py.md`
+   5. "M3 scripts" in `walkthrough/eval/scripts.md`, "M3 test files" in `walkthrough/tests/README.md`, "Retrieval (M3)" in `GLOSSARY.md`
+   6. In the groundcheck repo: `docs/EVALUATION.md` ("Retrieval (M3)"), ADRs 0024, 0025, 0026
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

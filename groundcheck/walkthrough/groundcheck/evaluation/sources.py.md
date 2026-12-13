@@ -22,3 +22,9 @@
 
 ## What would break if we removed the checksum check
 If the upstream dataset were edited, everyone would silently evaluate on different data, and numbers from different weeks would not be comparable, with no error anywhere.
+
+## M3 change: the BEIR Wikipedia dump and file groups
+- `BEIR_FEVER_REVISION` pins the BeIR/fever dataset commit; `RAW_FILES["beir_fever/corpus.parquet"]` pins its SHA-256 (1.9 GB, 5.4M pages).
+- **Why BEIR and not the FEVER copy on the Hub:** the first copy tried was truncated (it ended at "Pedro_E._Pico"), so 252 of 666 dev queries had no page. The BEIR copy is complete; every gold sentence was found by its text. Lesson: check coverage before trusting a data file.
+- `RawFile.group` (`"core"` or `"wiki"`): `prepare_data.py` downloads only `core`, so nobody fetches 1.9 GB to run the verification benchmarks. `prepare_retrieval.py` downloads `wiki`.
+- `tests/test_sources.py` now checks that every file has a known group.

@@ -74,3 +74,10 @@ The autouse fixture `_isolated_settings` runs before every test: it changes dire
 
 ## M2 change: `llm_model`
 `llm_model: str = "claude-haiku-5-5"` is read from `GROUNDCHECK_LLM_MODEL` and listed in `.env.example`. It is a setting rather than a constant, so the model can be switched without a code change. `AnthropicClient` refuses any model that has no price in `llm/pricing.py`.
+
+## M3 change: `model_dir`
+`model_dir: Path = Path("models")` (env `GROUNDCHECK_MODEL_DIR`) is where the ONNX models are downloaded and cached by `huggingface_hub`.
+- **Why a setting:** in Docker (M9) models must live in a known folder that can be baked into the image or mounted, so the first request does not download 300 MB.
+- **Why `Path`, not `str`:** pydantic-settings converts the env string to a `Path`, so the rest of the code can use `/` joins and never parses strings.
+- `models/` is git-ignored: model files are pinned by repo + revision in `groundcheck/retrieval/models.py`, not committed.
+- **Analogy:** the address of the archive room where the researcher's reference books are shelved.

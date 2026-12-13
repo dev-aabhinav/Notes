@@ -39,3 +39,13 @@ Contains `3.12`. uv uses it to pick (or download) the interpreter for the projec
 - `scikit-learn>=1.5` added as a **dev** dependency, only to cross-check our hand-written metrics in tests. It does not ship in the Docker image.
 - mypy: `packages = [...]` replaced by `files = ["groundcheck", "api", "eval", "tests"]` so the eval scripts and tests are type-checked too, and `mypy_path = "eval"` so mypy can resolve `from common import ...` in the scripts.
 - Lesson from M1: I first edited this file with a blind `sed` command that also hit the hatch section; reading the diff before committing caught it. Always read the diff of config files.
+
+## M3 changes
+| Change | Why |
+|---|---|
+| `bm25s` | Fast BM25 in NumPy (ADR 0009). We pass our own tokens so BM25 sees the same words as the rest of the pipeline. |
+| `onnxruntime` | Runs the embedding and cross-encoder models on CPU without PyTorch (ADR 0025): ~50 MB instead of ~1 GB+ of install, faster cold start. |
+| `tokenizers` | The Rust tokenizer the models were trained with; turns text into token ids exactly as the model expects. |
+| `huggingface-hub` | Downloads model files pinned to a commit (`revision`), with a local cache. |
+| `pyarrow` (dev only) | Reads the 1.9 GB Wikipedia parquet dump when building the benchmark. Not needed at runtime, so it is not shipped in the API image. |
+| `[[tool.mypy.overrides]]` with `ignore_missing_imports` | `bm25s`, `onnxruntime` and `pyarrow` ship no type information. The override is per-module, so strict checking stays on for our own code. |

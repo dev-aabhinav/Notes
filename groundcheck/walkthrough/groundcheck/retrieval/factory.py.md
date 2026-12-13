@@ -18,3 +18,10 @@
 - The inner `dense(model)` helper avoids repeating `DenseRanker(Encoder(...))`.
 - Hybrid is only built for the names that need it, so `bm25-rerank` never loads the bge model (no download, no memory).
 - Unknown names raise `ValueError` with the list of valid names.
+
+## Test-split confirmation (after the choice)
+The default was fixed on dev first. Each ranker was then run once on test (1332 queries):
+- `bm25-rerank` hit@5 0.965 [0.956, 0.974], 125 ms mean per request.
+- `hybrid-rerank` hit@5 0.967 [0.957, 0.976], 577 ms.
+- Paired difference +0.0015 [+0.000, +0.0038]: tied again. The choice held, and nothing was changed after seeing test.
+Source: `eval/results/2026-12-13_retrieval_test_*`, ADR 0026.
