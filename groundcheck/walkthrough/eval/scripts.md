@@ -49,3 +49,24 @@ Reads every `eval/results/*/run.json` and prints one Markdown table row per run 
 
 ### `eval/results_table.py --kind extraction`
 It prints the extraction table from `run.json` files. The default kind skips extraction runs, because they have different metrics. Tables in the README and EVALUATION.md are pasted from this output, so no number is typed by hand.
+
+## M3 scripts
+
+### `eval/prepare_retrieval.py`
+- It downloads the pinned BEIR FEVER corpus (1.9 GB, `RAW_FILES` group `"wiki"`, checksum-verified). `prepare_data.py` skips that group, so the M1 setup stays small.
+- It builds `eval/splits/fever_retrieval_{dev,test}.jsonl` and `.meta.json`, and writes the small page files under `data/derived/` (git-ignored).
+- It only builds missing manifests unless `--rebuild` is given, because rebuilding changes the benchmark.
+
+### `eval/run_retrieval_eval.py`
+- `--ranker`:
+  - `bm25`;
+  - `dense-minilm`, `dense-bge`, `dense-bge-instruct`;
+  - `hybrid` (BM25 + bge-small, RRF);
+  - `hybrid-rerank`, `bm25-rerank` (cross-encoder over the top 20).
+- `--split dev|test`, with `--confirm-test` for test. `--limit N` gives a smoke test.
+- `HYBRID_ENCODER = "bge-small-en-v1.5"` was chosen on dev by hit@5, the headline declared in advance. The instruction variant had a better MRR but a slightly lower hit@5; the difference is within the intervals.
+- Before loading, the script checks the pages file's SHA-256 against the meta file, so a stale or edited page file cannot produce numbers.
+- It writes `results/<date>_retrieval_<split>_<ranker>/`:
+  - `run.json`: ranker params tree, chunk window, model revisions, git state, hardware, metrics;
+  - `predictions.jsonl`: per query, the top-10 passage ids and scores, plus metrics;
+  - `summary.md`.
