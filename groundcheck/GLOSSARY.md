@@ -34,7 +34,34 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **Docker Compose:** runs several containers together on a private network from one YAML file.
 - **CI (continuous integration):** automatic checks on every push. **CD:** automatic deployment after checks pass (M9).
 
-## ML and evaluation (introduced in the ADRs; explained in depth when built)
+## Evaluation (built in M1; see walkthrough/groundcheck/evaluation/)
+- **Gold label:** the human-assigned correct answer for an example.
+- **Dev / test split:** dev is the practice pile, used for every choice (thresholds, models, error analysis); test is the sealed pile, run once per final method.
+- **Manifest:** a committed file listing exactly which examples form a split (ids, spans, labels), so the benchmark is frozen and reproducible.
+- **Checksum (SHA-256):** a fingerprint of a file's bytes; equal fingerprints mean identical files.
+- **Pinned revision:** a URL fixed to a git commit hash instead of a branch, so it always serves the same file.
+- **Stratified sampling:** sampling so each label (or task) keeps a chosen share.
+- **Seed:** the starting value of a random generator; same seed, same "random" choices.
+- **Confusion matrix:** counts of (gold, predicted) pairs; the diagonal is correct predictions.
+- **Precision / recall / F1:** of what we predicted as X, the share that is X / of the real X's, the share we found / their harmonic mean.
+- **Macro-F1:** the plain average of per-label F1, so rare labels count as much as common ones. Our headline metric.
+- **Flag precision / recall:** precision and recall with "not supported" (contradicted or not enough info) as the positive class; the product view.
+- **Base rate:** how common each label is. With a high base rate of "supported", accuracy mostly measures the base rate.
+- **Baseline:** a deliberately simple method that sets the floor (majority class, word overlap).
+- **Calibration / reliability diagram / ECE:** whether confidence matches accuracy / a plot of accuracy against confidence per bin / the size-weighted average gap between them.
+- **Bootstrap:** estimating uncertainty by recomputing a metric on many resamples (with replacement) of the evaluation set.
+- **Group (cluster) bootstrap:** resampling whole groups of related examples (all sentences of one answer) to avoid overconfident intervals.
+- **Confidence interval (95%):** a range built so that, over repeated samples, 95% of such ranges contain the true value.
+- **Leakage:** test information influencing the model or the method (training on test items, tuning on test scores). Makes scores look better than they will be on new data.
+- **FEVER:** Wikipedia claim-verification dataset with SUPPORTS / REFUTES / NOT ENOUGH INFO labels and evidence sentences.
+- **RAGTruth:** real LLM answers written from given context, with human-marked hallucination spans (Conflict, Baseless Info).
+- **Hallucination:** content in an AI answer that its sources do not support.
+- **RAG (retrieval-augmented generation):** an LLM answering from documents retrieved for it.
+- **Penn Treebank tokenisation:** an old NLP text format (`-LRB-` for "(", spaces before punctuation) used in FEVER.
+- **Protocol (Python typing):** an interface satisfied by any class with the right members, checked by mypy, no inheritance needed.
+- **Closure:** an inner function that uses variables from the function that created it.
+
+## ML (introduced in the ADRs; explained in depth when built)
 - **BM25 (M3):** keyword ranking. Scores a passage higher when it contains the query's *rare* words, with diminishing returns for repeats and a penalty for very long passages. *Desk:* the researcher scanning the index for the exact names and numbers.
 - **Embedding (M3):** a list of numbers (a vector) representing a text's meaning; similar meanings → nearby vectors. *Desk:* the researcher who knows "adhesive" and "glue" are about the same thing.
 - **Bi-encoder vs cross-encoder (M3):** a bi-encoder embeds claim and passage separately (fast, comparable by dot product); a cross-encoder reads them together (slower, more accurate). Used as retrieve-then-rerank.
@@ -42,7 +69,3 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **ONNX / quantization (M4):** a portable model format with a fast runtime / storing weights as 8-bit integers instead of 32-bit floats to run faster on CPU, at a small accuracy cost we measure.
 - **LLM judge (M4):** a large language model asked, with a strict prompt and JSON schema, to label a claim. *Desk:* the senior editor.
 - **Cascade (M4):** run the cheap verifier first, escalate only uncertain cases to the expensive one.
-- **Precision / recall / F1 (M1):** of what we flagged, how much was right / of what we should have flagged, how much we caught / their harmonic mean.
-- **Calibration (M1):** whether stated confidence matches actual accuracy (0.8 confidence → right about 80% of the time).
-- **Confidence interval (M1):** a range that likely contains the true value of a metric, reflecting that our test set is a sample.
-- **Train/test leakage (M1):** when information from the test set influences development (e.g. tuning on it), making scores look better than they will be on new data.

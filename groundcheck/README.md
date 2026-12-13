@@ -20,6 +20,19 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    8. `deploy/api.Dockerfile.md`, `docker-compose.yml.md`
    9. `.github/workflows/ci.yml.md`
 
+5. `milestones/M1-summary.md`, then the M1 walkthroughs in this order:
+   1. `walkthrough/groundcheck/text.py.md`
+   2. `walkthrough/groundcheck/evaluation/types.py.md`
+   3. `walkthrough/groundcheck/evaluation/metrics.py.md` (precision, recall, F1, calibration from first principles)
+   4. `walkthrough/groundcheck/evaluation/bootstrap.py.md` (confidence intervals)
+   5. `walkthrough/groundcheck/evaluation/sources.py.md`, `splits.py.md`
+   6. `walkthrough/groundcheck/evaluation/datasets/__init__.py.md`, `fever.py.md` (leakage), `ragtruth.py.md`
+   7. `walkthrough/groundcheck/verifiers/base.py.md`, `word_overlap.py.md`, `majority.py.md`
+   8. `walkthrough/groundcheck/evaluation/runner.py.md`
+   9. `walkthrough/eval/scripts.md`
+   10. "M1 changes" in `walkthrough/pyproject.toml.md` and `walkthrough/tests/README.md`
+   11. In the groundcheck repo: `docs/EVALUATION.md`, ADRs 0021 and 0022
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.
