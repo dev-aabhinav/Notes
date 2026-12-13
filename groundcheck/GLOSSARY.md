@@ -85,6 +85,28 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **Micro-average:** sum the counts over all answers, then divide (long answers weigh more); a macro-average would average per-answer scores.
 - **Oracle / ceiling check:** feeding the gold answers in as predictions, to see the best score the metric can give.
 
+## Retrieval (built in M3; see walkthrough/groundcheck/retrieval/)
+- **Passage / chunk:** a piece of a source small enough to compare with one claim; here, one sentence, with its exact span.
+- **Ranker:** anything that orders documents by relevance to a query.
+- **BM25:** a keyword ranking formula; rare words count more, repeated words saturate (k1), and long documents are damped (b).
+- **IDF (inverse document frequency):** how rare a word is across the documents; rare words are more informative.
+- **Embedding / bi-encoder:** a model that turns one text into a vector; texts with similar meanings get nearby vectors.
+- **Cosine similarity:** the angle-based similarity of two vectors; for unit vectors it is just the dot product.
+- **Pooling (CLS / mean):** how per-token vectors become one text vector: take the first token's vector, or average the real tokens.
+- **Tokenizer / sub-word token:** splits text into vocabulary pieces the model knows ("un", "##believ", "##able").
+- **Attention mask / padding / truncation:** marks real tokens vs filler; filler makes a batch rectangular; truncation cuts inputs that are too long.
+- **Cross-encoder:** a model that reads query and passage together and outputs one relevance score; accurate but runs once per pair.
+- **Two-stage retrieval / re-ranking:** a cheap ranker picks candidates, an expensive one re-orders only those.
+- **Hybrid search / RRF (Reciprocal Rank Fusion):** combine rankers by adding 1 / (60 + rank) from each; uses ranks, so the scores never need rescaling.
+- **ONNX / ONNX Runtime:** a portable file format for trained models, and a fast engine that runs it (here on CPU, without PyTorch).
+- **Model revision pinning:** downloading model files at a fixed git commit, so they can never change silently.
+- **hit@k:** share of queries with at least one gold passage in the top k.
+- **Evidence recall@k:** share of a query's gold sentences found in the top k, averaged over queries.
+- **MRR (mean reciprocal rank):** average of 1 / rank of the first relevant result.
+- **Distractor:** an irrelevant document added to make the search realistic.
+- **Paired bootstrap:** resample the same examples for two systems and look at the interval of their *difference*.
+- **p50 / p95 latency:** the median, and the time 95% of requests finish within.
+
 ## ML (introduced in the ADRs; explained in depth when built)
 - **BM25 (M3):** keyword ranking. Scores a passage higher when it contains the query's *rare* words, with diminishing returns for repeats and a penalty for very long passages. *Desk:* the researcher scanning the index for the exact names and numbers.
 - **Embedding (M3):** a list of numbers (a vector) representing a text's meaning; similar meanings → nearby vectors. *Desk:* the researcher who knows "adhesive" and "glue" are about the same thing.

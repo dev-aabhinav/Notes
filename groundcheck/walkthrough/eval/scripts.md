@@ -70,3 +70,19 @@ It prints the extraction table from `run.json` files. The default kind skips ext
   - `run.json`: ranker params tree, chunk window, model revisions, git state, hardware, metrics;
   - `predictions.jsonl`: per query, the top-10 passage ids and scores, plus metrics;
   - `summary.md`.
+
+### `eval/compare_runs.py` (M3)
+**Analogy.** Two researchers worked on the *same* 666 statements. Instead of comparing their overall scores (each with its own wide margin of error), look statement by statement at where they differ, and ask whether that difference could be luck.
+
+**Technical.** A paired bootstrap:
+- `diff[i] = metric_A[i] − metric_B[i]` per example;
+- resample *groups* 1,000 times and take the mean difference each time;
+- the 95% percentile interval of the difference is the result.
+
+Easy and hard queries affect both runs equally and cancel out, so this is far more sensitive than checking whether two separate intervals overlap.
+
+**Decision rule (ADR 0026):** if the interval includes 0, the runs are tied on that metric and the cheaper one wins.
+
+**Used in M3:**
+- hybrid + re-rank vs BM25 + re-rank on dev: hit@5 difference +0.003 [+0.000, +0.0075]. Only 2 of 666 queries differ, so they are **tied**, and the 4.5× faster BM25 + re-rank becomes the default.
+- BM25 + re-rank vs plain BM25: +0.035 [+0.018, +0.051]. That is significant, so re-ranking earns its cost.
