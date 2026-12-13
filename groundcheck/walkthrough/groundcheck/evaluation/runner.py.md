@@ -24,3 +24,6 @@ Every number in the README must come from a real run, with date, dataset, split,
 
 ## Tests (`tests/test_runner.py`)
 A fake `EchoVerifier` predicts the label named in the claim text, so the expected metrics can be worked out by hand: accuracy 0.75, ECE 0.15 (confidence 0.9 everywhere, accuracy 0.75), cost $1 per 1,000 claims, per-subset accuracy. A second test checks the folder contents and that a second run on the same day creates a new folder.
+
+## M2 change: `git_state()`
+`git_state()` returns `{"commit": ..., "dirty": ...}`. It was split out of `record_run` so that the extraction evaluation script records the code version in exactly the same way, without importing the private helpers `_git` and `_is_dirty` (a leading underscore means "internal to this module" by convention).

@@ -71,3 +71,6 @@ The autouse fixture `_isolated_settings` runs before every test: it changes dire
 - `demo_mode = True` default: a deploy with a forgotten variable would start spending money.
 - `env_prefix`: a platform's own `ENV` or `REDIS_URL` variable could silently override ours.
 - `lru_cache`: harmless functionally, but settings would be re-parsed on every call.
+
+## M2 change: `llm_model`
+`llm_model: str = "claude-haiku-5-5"` is read from `GROUNDCHECK_LLM_MODEL` and listed in `.env.example`. It is a setting rather than a constant, so the model can be switched without a code change. `AnthropicClient` refuses any model that has no price in `llm/pricing.py`.

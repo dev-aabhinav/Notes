@@ -33,6 +33,15 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    10. "M1 changes" in `walkthrough/pyproject.toml.md` and `walkthrough/tests/README.md`
    11. In the groundcheck repo: `docs/EVALUATION.md`, ADRs 0021 and 0022
 
+6. `milestones/M2-summary.md`, then the M2 walkthroughs in this order:
+   1. "M2 changes" in `walkthrough/groundcheck/text.py.md` and `walkthrough/groundcheck/config.py.md`
+   2. `walkthrough/groundcheck/llm/__init__.py.md`, `base.py.md`, `pricing.py.md`, `anthropic_client.py.md`
+   3. `walkthrough/groundcheck/claims/__init__.py.md`, `citations.py.md`, `base.py.md`, `rule_based.py.md`, `llm_extractor.py.md`, `factory.py.md`
+   4. `walkthrough/eval/extraction.md` (**includes a review task for you**)
+   5. `walkthrough/groundcheck/evaluation/extraction.py.md` (the covers rule, with a worked example)
+   6. "M2 scripts" in `walkthrough/eval/scripts.md`, "M2 change" in `walkthrough/groundcheck/evaluation/runner.py.md`, "M2 test files" in `walkthrough/tests/README.md`
+   7. In the groundcheck repo: `docs/EVALUATION.md` ("Claim extraction (M2)"), ADR 0008 (update), ADR 0023, `eval/extraction/GUIDELINES.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

@@ -46,3 +46,14 @@ New techniques in M1 tests:
 - **Cross-checking against an independent implementation:** our metrics vs scikit-learn on random data.
 - **Two real bugs caught by the M1 tests before any result was recorded:** the splitter cut numbered lists ("1." became its own sentence), and the FEVER builder left a file open (Python's `ResourceWarning`, turned into a failure by `filterwarnings = ["error"]`).
 - `# type: ignore[import-untyped]` on the scikit-learn import: it ships no type information, so mypy is told to accept it, for that one import only.
+
+## M2 test files
+| File | What it pins down |
+|---|---|
+| `tests/test_llm.py` | Price arithmetic and refusal of unknown models. The client's success path and request shape, checked with a fake SDK object (`SimpleNamespace` responses), so no network and no cost. Every unusable response (refusal, max_tokens, no text, bad JSON, non-object) raises `LLMError` **with the cost still attached** (`@pytest.mark.parametrize` runs one test body over five cases). SDK errors are wrapped. |
+| `tests/test_claims.py` | Citation parsing, merging of trailing markers, rule-based spans, the LLM extractor with a `FakeLLM`: spans from our units, invalid items dropped, fallbacks keep cost, no call for an empty answer. Also factory choices. |
+| `tests/test_extraction_eval.py` | The covers rule on a hand-worked toy answer, metric arithmetic, and the committed gold file's integrity plus oracle ceiling. |
+
+**Fakes instead of mocks.** `FakeLLM` is a tiny class that records calls and returns a canned `LLMResponse` or raises a canned error. It satisfies the `LLMClient` protocol, so mypy checks it too. That is clearer than patching the SDK with `unittest.mock`.
+
+**A bug the tests caught in M2.** One assertion first checked that `"[1]"` was absent from the prompt line `"[1] The Blue Cafe…"`. But `[1]` there is *our* sentence number, not a citation. The assertion was wrong, not the code, and it now compares the exact line. Tests can be wrong too: read a failure before "fixing" the code.

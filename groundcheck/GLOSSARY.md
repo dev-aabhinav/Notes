@@ -61,6 +61,30 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **Protocol (Python typing):** an interface satisfied by any class with the right members, checked by mypy, no inheritance needed.
 - **Closure:** an inner function that uses variables from the function that created it.
 
+## Claim extraction and LLM calls (built in M2; see walkthrough/groundcheck/claims/ and llm/)
+- **Claim:** a statement a source could support or contradict. *Desk:* one red-pen underline.
+- **Atomic claim:** a claim holding exactly one fact. "Opened in 1990 in Paris" is two atomic claims.
+- **Self-contained (decontextualised) claim:** understandable without the surrounding text; pronouns are replaced by what they refer to ("It" → "The Blue Cafe").
+- **Check-worthy sentence:** a sentence holding at least one claim; greetings and meta-comments are not.
+- **Sentence unit:** a sentence of the answer with its span, its text without citation markers, and the ids it cites.
+- **Citation marker:** a bracketed number like `[1]` that points at a source.
+- **Span / offsets:** half-open `[start, end)` character positions in the answer, used for highlighting.
+- **Structured output:** asking the API for JSON that matches a JSON Schema, so the reply has a guaranteed *shape* (its meaning still needs checking).
+- **JSON Schema:** a JSON document describing the allowed shape of other JSON (types, required keys, no extra keys).
+- **Token:** the unit LLMs read and are billed in, roughly ¾ of an English word.
+- **Effort:** an API setting for how much the model reasons before answering; more effort means more output tokens and more cost.
+- **stop_reason:** why the model stopped: normal end, `max_tokens` (cut off) or `refusal`.
+- **Fallback:** using the rule-based extractor when the LLM call fails, and recording why.
+- **Fake (test double):** a small hand-written class standing in for a real dependency (here the LLM client), so tests are fast, free and deterministic.
+- **Gold set / annotation guidelines:** hand-written correct answers, and the written rules used to produce them.
+- **Single annotator / inter-annotator agreement:** one person labelled the data / how often two independent labellers agree; we have no agreement figure yet.
+- **Claim recall / claim precision:** the share of gold claims stated by some prediction / the share of predictions that state some gold claim.
+- **Atomicity (gold claims per matched prediction):** how many facts a matching prediction bundles; 1 is ideal.
+- **Distinctive words:** words of a gold claim that no other gold claim of the same sentence uses; they decide which sibling a prediction states.
+- **Stemming:** cutting word endings so word forms match ("sanded" → "sand").
+- **Micro-average:** sum the counts over all answers, then divide (long answers weigh more); a macro-average would average per-answer scores.
+- **Oracle / ceiling check:** feeding the gold answers in as predictions, to see the best score the metric can give.
+
 ## ML (introduced in the ADRs; explained in depth when built)
 - **BM25 (M3):** keyword ranking. Scores a passage higher when it contains the query's *rare* words, with diminishing returns for repeats and a penalty for very long passages. *Desk:* the researcher scanning the index for the exact names and numbers.
 - **Embedding (M3):** a list of numbers (a vector) representing a text's meaning; similar meanings → nearby vectors. *Desk:* the researcher who knows "adhesive" and "glue" are about the same thing.

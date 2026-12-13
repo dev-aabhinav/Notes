@@ -29,3 +29,23 @@ Groups a run's wrong predictions by (gold → predicted), most common first, and
 
 ## `eval/results_table.py`
 Reads every `eval/results/*/run.json` and prints one Markdown table row per run (optionally only one split). The README and EVALUATION.md tables are pasted from this output, so **no number is typed by hand**.
+
+## M2 scripts
+
+### `eval/sample_extraction.py`
+- It draws the 18 answers for the extraction gold set from RAGTruth's upstream *train* split, quality "good", **excluding every answer in `ragtruth_dev`**. This keeps extraction labels and verifier evaluation apart.
+- It uses `sample_per_stratum` (from M1) with 6 per task, then a seeded `random.Random(13).sample` picks 2 dev answers per task.
+- Without flags it writes `eval/extraction/candidates.jsonl` (git-ignored): answers, sentence spans and empty claim lists, ready for labelling.
+- `--check` re-draws the sample and compares answer id, task, split, text and sentence spans with `gold.jsonl`. It exits with an error on any difference, so nobody can quietly swap an easy answer in. The claims themselves are not compared.
+
+### `eval/run_extraction_eval.py`
+- Flags: `--extractor rule_based|llm` and `--split dev|test`. `--confirm-test` is required for test, the same speed bump as `run_eval.py`.
+- `make_extractor`: for `llm`, it exits unless a key is set and demo mode is off. It records `model` and `effort` in the run.
+- **Budget cap:** before each answer it checks `spent >= --max-cost-usd` (default $0.05). If the cap is hit, it exits *without saving a run*. A partial run would look like a result.
+- The run folder `<date>_extraction_<split>_<extractor>/` contains:
+  - `run.json`: date, gold path and SHA-256, extractor, git state, command, hardware, wall time, cost, fallback count and metrics;
+  - `predictions.jsonl`: per answer, which extractor really ran, the fallback reason, invalid items and claims;
+  - `summary.md`.
+
+### `eval/results_table.py --kind extraction`
+It prints the extraction table from `run.json` files. The default kind skips extraction runs, because they have different metrics. Tables in the README and EVALUATION.md are pasted from this output, so no number is typed by hand.

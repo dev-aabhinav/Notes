@@ -34,5 +34,16 @@
 | Offsets are exact | `test_spans_point_into_the_original_text` |
 | Tokenizer | `test_word_tokens_lowercase_and_split_punctuation` |
 
-## Known weaknesses (measured in M2)
+## Known weaknesses
 "He arrived at 5 p.m. Then…" will not split after "p.m." (an abbreviation at a real sentence end). Sentences without terminal punctuation on one line are merged. Both are acceptable for a baseline.
+
+## M2 changes: shared word helpers
+`STOPWORDS`, `content_words`, `MIN_CLAIM_WORDS = 4` and `is_claim_like` moved here from `verifiers/word_overlap.py` and `datasets/ragtruth.py`. Three stages need the *same* definitions:
+- the word-overlap verifier;
+- the RAGTruth manifest builder, which drops fragments;
+- the claim extractors and the extraction metric.
+
+If each kept its own copy, they could drift apart silently. After the move, the manifests were rebuilt and came out byte-identical (no `git diff`), which proves behaviour did not change.
+
+- `content_words(text)`: the set of tokens that are not stopwords.
+- `is_claim_like(text)`: at least 4 word tokens and not a heading ending in `:`. It drops "Sure!" and "Here is a summary:", but keeps "Unable to answer based on given passages." (6 words). That is a measured weakness of the rule-based extractor (check-worthy precision 0.897 on test).
