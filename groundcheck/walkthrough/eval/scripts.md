@@ -86,3 +86,29 @@ Easy and hard queries affect both runs equally and cancel out, so this is far mo
 **Used in M3:**
 - hybrid + re-rank vs BM25 + re-rank on dev: hit@5 difference +0.003 [+0.000, +0.0075]. Only 2 of 666 queries differ, so they are **tied**, and the 4.5× faster BM25 + re-rank becomes the default.
 - BM25 + re-rank vs plain BM25: +0.035 [+0.018, +0.051]. That is significant, so re-ranking earns its cost.
+
+## M4 scripts
+
+### `eval/tune_nli.py`
+**Analogy.** Before the fact-checker starts work, the editor-in-chief runs a trial on old cases (dev only) to decide which fact-checker to hire, whether the cheaper "compressed" version of them is good enough, and how sure they must be before signing off.
+
+**What it does.**
+1. Loads FEVER dev (1,000 claims) and RAGTruth dev (991 sentences).
+2. Runs evidence selection once per claim (top-5 sentences with `bm25-rerank`) and caches it in `data/derived/nli_scores/`. Retrieval does not depend on the NLI model, so it is not repeated 12 times.
+3. For each of 12 configurations (3 sizes × fp32/int8 × concat/max) scores every claim once, caching P(entailment), P(contradiction) and the model time per claim.
+4. Tries 19 × 19 = 361 threshold pairs on the cached scores; keeps the best mean macro-F1.
+5. Applies the selection rule (below), picks the cascade's escalation threshold, and writes `eval/configs/nli.json` and `eval/results/<date>_tuning_nli_dev/`.
+
+**The rule was committed before any run** (commit "eval: add NLI tuning on dev with the selection rule fixed before any run"), so the choice cannot be bent to fit results:
+- int8 is used unless it loses more than 0.01 mean macro-F1 vs fp32;
+- the default is the best configuration, but a faster one within 0.01 of it wins;
+- the cascade escalates claims below the largest confidence threshold that sends ≤ 25% of dev claims to the LLM.
+
+**Python worth knowing.**
+- `global CACHE` in `main()`: the smoke mode points the cache at a temporary folder so a 12-example trial can never pollute the real cache. `global` lets a function rebind a module-level name.
+- `labels_for` is `decide()` vectorised with NumPy boolean masks: `pred[support_ok] = SUPPORTED` sets every position where the mask is True at once. 361 threshold pairs × 2,000 claims run in seconds.
+- `git_state()` is recorded at the **start**, so the run names the commit whose code actually ran, even if files are edited while it runs.
+- `--smoke N`: first N examples, temporary cache, nothing saved. It caught a bug before the real run: slotted dataclasses have no `__dict__`.
+
+### `eval/run_eval.py` (M4 change)
+Now builds every verifier through `groundcheck/verifiers/factory.py`, the same code the API will use. Paid verifiers (`llm_judge`, `cascade`) need an API key, demo mode off and `--max-cost-usd`; the client is wrapped in `BudgetedClient`, and if the cap is hit mid-run the folder is deleted ("no run saved"), because later claims would have silently fallen back.

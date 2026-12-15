@@ -69,3 +69,15 @@ New techniques in M1 tests:
 **Two gated tests.** One checks every dev gold sentence is in its pool; it is skipped when `data/derived/` is missing (as in CI, which never downloads 1.9 GB). One runs the real ONNX models and is skipped unless `GROUNDCHECK_TEST_MODELS=1`; it checks that the real models put the obvious passage first. (Separately, by hand, the cross-encoder scored the model card's published example at −4.32, matching the documented value: evidence that the ONNX path behaves like the original model. That check is not an automated test.) Locally: 123 passed, 1 skipped.
 
 **A bug mypy caught:** `Hit` was first a `NamedTuple` with a field called `index`, which clashes with the built-in `tuple.index` method. It became a frozen dataclass.
+
+## M4 test files
+| File | What it pins down |
+|---|---|
+| `tests/test_verifiers.py` | Evidence selection (whole when short, top-k in document order when long); the decision rule by hand (thresholds, tie-break, NEI confidence); concat makes one call with the joined premise; max quotes the strongest passage; no evidence → no model call; softmax stability; NLI models pinned with the right label order; the LLM judge (our quote, cleaned reason, exact prompt, out-of-range passage, errors billed and marked); the cascade (escalates only unsure claims, keeps NLI on judge failure); the budget cap. Opt-in: all six real NLI files give the model card's labels. |
+| `tests/test_verifier_factory.py` | Factory constants equal `eval/configs/*.json`; paid verifiers refuse without key or in demo mode. |
+
+**Fakes with hand-chosen probabilities.** `FakeNLI` returns a fixed probability row per keyword in the premise, so every expected verdict can be worked out on paper. `Fixed` is a verifier that always returns one result and counts calls, which is all the cascade tests need.
+
+**A test that ties code to evidence.** `test_constants_match_the_recorded_dev_tuning` is unusual: it checks that numbers in code equal numbers in a tuning record. It turns "please remember to update both" into a failing build.
+
+Locally: 146 passed, 3 skipped (the opt-in model tests, which pass with `GROUNDCHECK_TEST_MODELS=1`).

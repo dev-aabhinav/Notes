@@ -50,6 +50,13 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    5. "M3 scripts" in `walkthrough/eval/scripts.md`, "M3 test files" in `walkthrough/tests/README.md`, "Retrieval (M3)" in `GLOSSARY.md`
    6. In the groundcheck repo: `docs/EVALUATION.md` ("Retrieval (M3)"), ADRs 0024, 0025, 0026
 
+8. `milestones/M4-summary.md`, then the M4 walkthroughs in this order:
+   1. "M4 changes" in `walkthrough/groundcheck/retrieval/models.py.md` and `walkthrough/groundcheck/verifiers/base.py.md`
+   2. `walkthrough/groundcheck/verifiers/evidence.py.md`, then `nli.py.md`
+   3. `walkthrough/groundcheck/llm/budget.py.md`, `walkthrough/groundcheck/verifiers/llm_judge.py.md`, `cascade.py.md`, `factory.py.md`
+   4. "M4 scripts" in `walkthrough/eval/scripts.md`, "M4 test files" in `walkthrough/tests/README.md`, "Verification (M4)" in `GLOSSARY.md`
+   5. In the groundcheck repo: `docs/EVALUATION.md` ("What the NLI verifier shows"), ADR 0027, the ADR 0012 update, `eval/results/2026-12-15_tuning_nli_dev/summary.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

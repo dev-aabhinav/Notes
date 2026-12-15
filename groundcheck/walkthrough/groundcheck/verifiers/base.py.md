@@ -16,3 +16,10 @@
 
 ## Relation to `Verdict` (M0)
 `VerifierResult` is the library-internal answer about one claim against a list of texts. The pipeline (M4/M6) wraps it into a `Verdict` with claim and passage ids for the API.
+
+## M4 change: three optional fields on `VerifierResult`
+- `decided_by`: which verifier made the call. In a cascade it tells you whether NLI or the LLM judge decided.
+- `rationale`: the judge's one-sentence reason, for the UI. NLI leaves it empty: it has no words, only probabilities.
+- `fallback_reason`: set when a stage failed and a cheaper answer was used ("llm error: …", "budget … used up"). `None` means everything ran as intended.
+
+All default to `None`, so the baselines did not change and their results stay valid.

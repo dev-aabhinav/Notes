@@ -115,3 +115,22 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **ONNX / quantization (M4):** a portable model format with a fast runtime / storing weights as 8-bit integers instead of 32-bit floats to run faster on CPU, at a small accuracy cost we measure.
 - **LLM judge (M4):** a large language model asked, with a strict prompt and JSON schema, to label a claim. *Desk:* the senior editor.
 - **Cascade (M4):** run the cheap verifier first, escalate only uncertain cases to the expensive one.
+
+## Verification (built in M4; see walkthrough/groundcheck/verifiers/)
+| Term | Meaning | Desk analogy |
+|---|---|---|
+| NLI (natural language inference) | Classifying a (premise, hypothesis) pair as entailment, contradiction or neutral | The fact-checker's three stamps |
+| Premise / hypothesis | The evidence text / the claim being checked; the model reads premise first | Clipping / underlined sentence |
+| Entailment | The premise makes the hypothesis true | "Backs it up" |
+| DeBERTa-v3 | The transformer family of our NLI models (Microsoft); xsmall/small/base differ in layers and width | The fact-checker's training level |
+| Logit / softmax | Raw model scores / turning them into probabilities that sum to 1 | Raw tally / percentages |
+| Quantization (dynamic, int8) | Storing weights as 8-bit integers instead of 32-bit floats; activations converted on the fly. Smaller and usually faster, slightly less precise | A compressed copy of the fact-checker's notes |
+| Threshold tuning | Choosing the probability cut-offs on dev to maximise a metric | How sure the checker must be before stamping |
+| Grid search | Trying every combination of settings on a grid | Trying every pair of cut-offs |
+| Concat vs max mode | Read the top passages together in one go, or one at a time keeping the strongest signal | Read the clippings as one story, or one by one |
+| LLM judge | A large language model asked for a verdict, a passage number and a reason | The senior editor |
+| Verbalised confidence | Confidence stated in words by an LLM (high/medium/low); not calibrated until measured | "I'm fairly sure" |
+| Cascade | Cheap model first; expensive model only when the cheap one is unsure | Fact-checker first, editor for doubtful cases |
+| Escalation rate | Share of claims the cascade sends to the second stage | How often the editor is called |
+| Budget cap | A hard limit on money spent; once reached, paid calls are refused | Petty-cash box |
+| Fallback | Using a cheaper answer when the preferred stage fails, and saying so | The checker's verdict stands, slip notes why |

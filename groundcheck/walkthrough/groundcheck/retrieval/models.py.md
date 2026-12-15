@@ -49,3 +49,13 @@ Both are small BERT-style transformers (6 layers, 22M parameters), run with **ON
 
 ## Sanity check done when the code was written (not a benchmark)
 For "How many people live in Berlin?", the cross-encoder scored "Berlin has a population of 3.5 million." at 8.68 and "Berlin is well known for its museums." at −4.32. The second matches the value published in the model's own documentation (−4.320) to three decimals, which is good evidence the ONNX path matches the original. An opt-in test (`GROUNDCHECK_TEST_MODELS=1`) checks that each real model ranks the obvious passage first.
+
+## M4 changes: NLI models
+- **Six new entries** `nli-deberta-v3-{xsmall,small,base}` and `…-int8`: the official cross-encoder NLI exports, pinned to commits. Trained on SNLI and MultiNLI only, so neither FEVER nor RAGTruth leaked into training (checked on the model cards, which list only those two datasets).
+- **`-int8`** is the maintainers' dynamically quantized export (`model_quint8_avx2.onnx`): weights stored as 8-bit integers, activations quantized on the fly. About a third of the file size. "avx2" names the CPU instructions it was tuned for, which every x86-64 CPU of the last decade has; ARM laptops run it too, just without that tuning.
+- **`labels`** on `ModelSpec`: the column order of the model's output, copied from its `config.json` (`id2label`: contradiction, entailment, neutral). Code looks columns up by name (`labels.index("entailment")`), so a model with another order cannot be misread.
+- **Inputs filtered by name.** DeBERTa-v3 exports take no `token_type_ids` (BERT-style models do). `OnnxModel` now feeds only the inputs the graph declares (`session.get_inputs()`).
+- **`NLIModel.probabilities(pairs)`**: (premise, hypothesis) pairs → softmax probabilities. Premise first, as the model was trained. With a pair over 512 tokens the tokenizer trims the longer side (the evidence), so the claim stays whole.
+- **`softmax`**: subtracts each row's maximum before `exp` so large logits cannot overflow; the result is mathematically the same because the factor cancels.
+
+**Checked by hand and in an opt-in test:** all six models give the labels the model card documents for its two example pairs (entailment, contradiction).
