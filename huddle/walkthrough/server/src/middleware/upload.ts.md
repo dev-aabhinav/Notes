@@ -67,3 +67,15 @@ user over their limit is refused before we read 5 MB from them.
 
 ## Tests (`avatar.test.ts`)
 Upload works; 5 MB + 1 byte → 413 and nothing uploaded; HTML named `.png` → 415; no file → 400.
+
+---
+
+## Updated in M3: several images per request
+
+- The multer setup moved into `parser(maxFiles)`, and the type check into `assertImage(file,
+  allowed)`, shared by both helpers.
+- **`optionalImages(field, max, allowed)`** for posts: `multer().array(field, max)` puts 0–4 files
+  on `req.files`; each is checked by magic bytes. Files are optional because a text-only post is
+  fine, and a JSON request (no multipart) passes through untouched.
+- `parts: maxFiles + 5`: room for the files plus a few text fields (`text`, `caption`).
+- Memory bound per request: 4 × 5 MB = 20 MB at worst, and the upload limiter caps how often.

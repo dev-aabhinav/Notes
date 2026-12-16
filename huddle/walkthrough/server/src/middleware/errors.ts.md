@@ -48,3 +48,10 @@ if (err instanceof MulterError) {
 multer throws `MulterError` when a limit is crossed. `413 Payload Too Large` for size; everything
 else (an unexpected field name, two files) is the client's mistake → `400 INVALID_UPLOAD`. Without
 this branch, these would fall through to the generic `500`, wrongly telling the client the server broke.
+
+---
+
+## Updated in M3
+A third multer case: more files than allowed (`LIMIT_FILE_COUNT`) or a file in an unexpected
+field (`LIMIT_UNEXPECTED_FILE`) → `400 TOO_MANY_FILES`. The three outcomes are picked with a
+nested conditional that returns a `[status, code, message]` tuple, then one `res.json`.

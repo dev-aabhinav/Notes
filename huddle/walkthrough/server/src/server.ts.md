@@ -130,3 +130,11 @@ honest type (anything can be thrown in JS); we only print it.
 `createApp({ ..., media: createMediaStore(env) })`: Cloudinary if the three variables are set,
 else `null` (uploads answer 503, everything else works). This is the only place real Cloudinary is
 created; tests never reach this file.
+
+---
+
+## Updated in M3
+`media` is created once and shared by the app and the story sweeper:
+`const stopSweeper = startStorySweeper(media, logger)`, and `stopSweeper()` runs first on
+shutdown. The sweeper lives in `server.ts`, not `app.ts`, because tests build many apps and must
+not start timers; tests call `sweepExpiredStories` directly instead.

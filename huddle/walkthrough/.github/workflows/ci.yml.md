@@ -30,3 +30,19 @@ is accepted.
 ## What it does not do yet
 
 Deploy. In M8 a deploy job is added that runs only if this job passes (ADR 0020).
+
+---
+
+## Updated in M3: images from a mirror
+The first M3 push failed before any of our steps ran: GitHub's runner got `429 Too Many Requests`
+from Docker Hub while pulling `mongo:8.0` (Docker Hub limits anonymous pulls, and CI runners share
+IP addresses). A re-run failed the same way. Fix: pull the **same official images** from Amazon's
+public mirror, `public.ecr.aws/docker/library/mongo:8.0` and `.../redis:7.4-alpine`. I compared
+digests: the mirror's `mongo:8.0` has the identical `sha256:409c6c…` digest as Docker Hub's, so CI
+tests exactly the same software.
+
+**Image digest:** a hash of an image's content. Same digest = byte-for-byte the same image,
+whatever registry served it. Tags like `8.0` can move; digests can't.
+
+Lesson for interviews: a red CI isn't always your code. Read the failing step first (here
+"Initialize containers", not "Test").

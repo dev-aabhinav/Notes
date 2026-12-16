@@ -83,3 +83,11 @@ file (logged as a warning).
 ## Tests (`avatar.test.ts`, `unit.media.test.ts`)
 Exact URL for a fake upload; replace destroys the old id; delete destroys and returns `avatar: null`;
 `media: null` → 503; URL builder returns `null` without cloud name or id.
+
+---
+
+## Updated in M3
+- New variant `story`: `c_limit,w_1080,h_1920,f_auto,q_auto`, fit inside a portrait phone screen,
+  never cropped (a story is shown whole).
+- `postImage(publicId)` returns `{ thumb, feed, full }`: square grid thumbnail, feed width,
+  full-screen viewer. Same image, three URLs; the client picks per screen.

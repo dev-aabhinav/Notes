@@ -41,3 +41,9 @@ The `!` (non-null assertion) tells TypeScript "this isn't undefined". Safe here 
 | `GET /:username/friends` | `usernameParams`, `paginationQuery` | `friends.listOf` |
 
 `authUserId(req)` (from `requireAuth.ts`) returns the id the access token proved.
+
+---
+
+## Updated in M3
+`GET /:username/posts` (pagination) → `posts.listByUser`, same privacy rule as the friend list
+(`403 PROFILE_PRIVATE`). The router now also receives the post service.

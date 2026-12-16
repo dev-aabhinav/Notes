@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md). Each has what/why, interview Q&As and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -64,7 +64,19 @@ If it hasn't been measured, say **"not measured yet"**.
        [`lib/regex.ts`](walkthrough/server/src/lib/regex.ts.md) →
        "Updated in M2" sections of `app.ts`, `server.ts`, `env.ts`, `services/auth.ts`, `rateLimits.ts`, `errors.ts`, `helpers/app.ts` →
        tests: [`helpers/fakeMedia.ts`](walkthrough/server/test/helpers/fakeMedia.ts.md), [`m2-tests.md`](walkthrough/server/test/m2-tests.md)
-   11. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   11. **M3 feed and stories**: [`routes/posts.ts`](walkthrough/server/src/routes/posts.ts.md),
+       [`routes/stories.ts`](walkthrough/server/src/routes/stories.ts.md) →
+       [`schemas/posts.ts`](walkthrough/server/src/schemas/posts.ts.md) →
+       [`services/posts.ts`](walkthrough/server/src/services/posts.ts.md) (most important),
+       [`services/stories.ts`](walkthrough/server/src/services/stories.ts.md),
+       [`services/cleanup.ts`](walkthrough/server/src/services/cleanup.ts.md) →
+       models ([`Post`](walkthrough/server/src/models/Post.ts.md), [`Like`](walkthrough/server/src/models/Like.ts.md),
+       [`Comment`](walkthrough/server/src/models/Comment.ts.md), [`Story`](walkthrough/server/src/models/Story.ts.md)) →
+       [`lib/timeCursor.ts`](walkthrough/server/src/lib/timeCursor.ts.md) →
+       "Updated in M3" sections of `upload.ts`, `errors.ts`, `services/media.md`, `routes/users.ts`, `app.ts`, `server.ts`, `services/auth.ts`, `ci.yml` →
+       [`bench/feed-query-plan.mts`](walkthrough/bench/feed-query-plan.mts.md) →
+       tests: [`helpers/social.ts`](walkthrough/server/test/helpers/social.ts.md), [`m3-tests.md`](walkthrough/server/test/m3-tests.md)
+   12. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 

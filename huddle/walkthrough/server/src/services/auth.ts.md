@@ -121,3 +121,10 @@ await User.deleteOne({ _id: user._id });
   the user can retry. The other order would leave friends pointing at a missing account.
 - The Cloudinary delete is **best effort**: an outside service being down must not stop someone
   deleting their account. The orphaned image id is logged.
+
+---
+
+## Updated in M3
+`deleteAccount` calls `deleteUserContent(user._id, media, logger)` (see `services/cleanup.ts.md`)
+before the friend cleanup and before deleting the user, keeping the "dependents first, user last"
+order.

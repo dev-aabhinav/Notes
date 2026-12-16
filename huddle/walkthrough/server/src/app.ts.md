@@ -198,3 +198,10 @@ app.use('/api/friends', ...loggedIn, createFriendRouter({ friends }));
   every request would be counted under `user:undefined`, one shared bucket for everybody.
 - `/api/auth` is **not** behind `loggedIn`: signup and login happen before you have a token; its
   own routes add `requireAuth` where needed.
+
+---
+
+## Updated in M3
+Two more services (`posts` needs `users` for `findVisibleUser`; `stories` stands alone) and two
+more routers behind `loggedIn`: `/api/posts` and `/api/stories`. Both get `userLimits` so their
+upload routes can use the upload limiter.

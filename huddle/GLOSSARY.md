@@ -1,6 +1,6 @@
 # Glossary
 
-Analogy first, then the technical meaning. Grows every milestone. (M0, M1 and M2 terms.)
+Analogy first, then the technical meaning. Grows every milestone. (M0–M3 terms.)
 
 | Term | Analogy | Technical meaning |
 |---|---|---|
@@ -87,4 +87,21 @@ Analogy first, then the technical meaning. Grows every milestone. (M0, M1 and M2
 | **Test double / fake** | a practice studio that only notes what it received | simplified stand-in for a real dependency in tests |
 | **Transformation URL** | "reference 123, passport size" | Cloudinary URL segment (`c_fill,w_96,f_auto,q_auto`) describing resize, crop, format, quality |
 | **Unique index (as a race guard)** | the register refuses a second identical entry | database-enforced uniqueness; the last line of defence against concurrent duplicates |
+
+## M3: feed and stories
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **502 Bad Gateway** | the studio lost your photo, not your fault or the office's | an upstream service the server depends on failed |
+| **Claim-then-act** | taking the slip off the board before doing the job, so nobody else does it too | atomically take ownership of a task (e.g. `findOneAndDelete`) before its side effects |
+| **Counter (denormalised)** | the "+1" tally written on the notice itself | a stored value you could compute, kept to make reads cheap |
+| **Fan-out on read / on write** | reading every friend's board when you look vs copying each notice to every friend's board | build feeds at query time vs at post time |
+| **`explain`** | asking the clerk how they'd search, not for the result | MongoDB's query plan with stages and execution stats |
+| **Image digest** | a fingerprint of the exact photo print | content hash of a container image; same digest = same image |
+| **N+1 queries** | asking the office once for the list, then once per name | one query per item after loading a list; fixed by batching with `$in` |
+| **`Promise.allSettled`** | waiting until every parcel either arrived or was lost, then checking each | resolves after all promises settle, reporting each outcome |
+| **Safe method (HTTP)** | looking at the board never changes it | GET/HEAD must not change server state |
+| **`SORT_MERGE`** | merging already-sorted piles instead of sorting one big heap | plan stage merging several index ranges that are each already in order |
+| **Sweeper** | the warden's rounds removing expired notices | periodic background job that cleans up expired data |
+| **Tiebreak key** | adding room number when two names match | a unique field added to a sort so the order is total |
 

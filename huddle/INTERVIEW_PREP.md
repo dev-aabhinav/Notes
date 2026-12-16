@@ -51,6 +51,16 @@ an aggregation ranking friends-of-friends by mutual count. Avatars go through mu
 cap and a magic-byte check to Cloudinary; I store only the public id and build resized,
 auto-format URLs per use."
 
+## Feed and stories story (M3), 60 seconds
+
+"The feed is built on read: posts whose author is me or a friend, newest first, with a cursor on
+(createdAt, _id) so equal timestamps never skip or repeat. A compound index lets MongoDB merge each
+author's sorted range; I checked with explain that there's no in-memory sort. Likes are documents
+with a unique index and the post keeps a counter that only moves on a real insert, so double-taps
+count once. Stories expire exactly through a query filter, a sweeper deletes them with their
+Cloudinary images and claims each one atomically so several instances can run it, and a delayed
+TTL index is the safety net."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.
