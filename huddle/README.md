@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. [`milestones/M0-summary.md`](milestones/M0-summary.md): what exists and why, plus interview and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -36,7 +36,23 @@ If it hasn't been measured, say **"not measured yet"**.
    6. [`walkthrough/server/src/middleware/errors.ts.md`](walkthrough/server/src/middleware/errors.ts.md): 404 + error handler
    7. Tests: [`helpers/db.ts`](walkthrough/server/test/helpers/db.ts.md), [`env.test.ts`](walkthrough/server/test/env.test.ts.md), [`health.test.ts`](walkthrough/server/test/health.test.ts.md)
    8. Client: [`main.tsx`](walkthrough/client/src/main.tsx.md), [`App.tsx`](walkthrough/client/src/App.tsx.md), [`vite.config.ts`](walkthrough/client/vite.config.ts.md), [`App.test.tsx`](walkthrough/client/src/App.test.tsx.md)
-   9. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   9. **M1 auth**, in request order: [`schemas/auth.ts`](walkthrough/server/src/schemas/auth.ts.md) →
+      [`routes/auth.ts`](walkthrough/server/src/routes/auth.ts.md) →
+      [`middleware/requireAuth.ts`](walkthrough/server/src/middleware/requireAuth.ts.md),
+      [`rateLimits.ts`](walkthrough/server/src/middleware/rateLimits.ts.md),
+      [`checkOrigin.ts`](walkthrough/server/src/middleware/checkOrigin.ts.md) →
+      [`services/auth.ts`](walkthrough/server/src/services/auth.ts.md) →
+      [`services/tokens.ts`](walkthrough/server/src/services/tokens.ts.md) (most important),
+      [`services/codes.ts`](walkthrough/server/src/services/codes.ts.md),
+      [`services/password.ts`](walkthrough/server/src/services/password.ts.md),
+      [`services/email`](walkthrough/server/src/services/email.md) →
+      models ([`User`](walkthrough/server/src/models/User.ts.md), [`RefreshToken`](walkthrough/server/src/models/RefreshToken.ts.md),
+      [`VerificationCode`](walkthrough/server/src/models/VerificationCode.ts.md)) →
+      [`lib/crypto.ts`](walkthrough/server/src/lib/crypto.ts.md), [`lib/errors.ts`](walkthrough/server/src/lib/errors.ts.md),
+      [`lib/logger.ts`](walkthrough/server/src/lib/logger.ts.md), [`middleware/errors.ts`](walkthrough/server/src/middleware/errors.ts.md),
+      [`types/express.d.ts`](walkthrough/server/src/types/express.d.ts.md) →
+      tests: [`helpers/app.ts`](walkthrough/server/test/helpers/app.ts.md), [`auth-tests.md`](walkthrough/server/test/auth-tests.md)
+   10. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 

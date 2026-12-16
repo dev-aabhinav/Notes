@@ -1,6 +1,6 @@
 # Glossary
 
-Analogy first, then the technical meaning. Grows every milestone. (M0 terms.)
+Analogy first, then the technical meaning. Grows every milestone. (M0 and M1 terms.)
 
 | Term | Analogy | Technical meaning |
 |---|---|---|
@@ -34,3 +34,34 @@ Analogy first, then the technical meaning. Grows every milestone. (M0 terms.)
 | **TypeScript** | labels on every box saying what may go inside | JavaScript plus static types, checked at compile time, erased at runtime |
 | **Volume (Docker)** | a storage locker that survives when the room is removed | persistent storage outside a container's lifecycle |
 | **Zod** | the form checker who rejects forms with missing or wrong fields | runtime schema validation library that also produces TypeScript types |
+
+## M1: auth and security
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **Access token** | hostel ID card, valid 15 minutes, checked by the gate guard without phoning the office | short-lived JWT sent as `Authorization: Bearer`; verified by signature |
+| **Account enumeration** | finding out which rooms are occupied by asking the office tricky questions | learning which emails have accounts from different responses or timings |
+| **argon2id** | a slow, memory-hungry fingerprint machine | memory-hard password hashing function, OWASP's first choice |
+| **Atomic update** | the clerk checks and stamps the slip in one motion, nobody can cut in | a single-document MongoDB update is applied completely and in isolation |
+| **Bearer token** | whoever holds the card gets in | credential that grants access to whoever presents it |
+| **Closure** | a clerk who remembers the instructions given when they were hired | a function that keeps access to variables from the scope it was created in |
+| **Cookie attributes** | how the sealed envelope may travel | `HttpOnly` (no JS), `Secure` (HTTPS only), `SameSite` (cross-site rules), `Path`, `Max-Age` |
+| **CSRF** | a prankster slipping a pre-filled form into your bag, clipped to your ID | another site making your browser send a request that carries your cookies |
+| **Declaration merging** | adding a column to the official form | TypeScript merges interface declarations, e.g. adding `userId` to Express's `Request` |
+| **Dependency injection** | handing the clerk their tools instead of them fetching them | passing collaborators (logger, email, config) in, so tests can pass fakes |
+| **HMAC** | a fingerprint made with the warden's personal stamp | keyed hash; cannot be recomputed without the secret key |
+| **Idempotent** | pressing the lift button twice still calls one lift | repeating the operation has the same effect as doing it once |
+| **JWT** | a card with your room number in plain view and a tamper-proof stamp | `header.payload.signature`, base64url; readable by anyone, unforgeable without the key |
+| **Mass assignment** | ticking "warden approved" on your own form | client sets fields it shouldn't (e.g. `emailVerified`) |
+| **NoSQL injection** | writing "any room" in the room-number box | sending query operators (`{ "$ne": null }`) where a plain value was expected |
+| **OTP / one-time code** | a number posted to your room, read back at the counter once | short code proving inbox access; single use, expires |
+| **Rate limiting** | only so many forms per visitor per quarter hour | cap requests per key (IP) per window; 429 when exceeded |
+| **Refresh token** | the sealed renewal slip | long-lived opaque token, stored hashed, exchanged for new access tokens |
+| **Refresh-token rotation / family** | every renewal tears up the old slip; all slips from one visit form a chain | new refresh token on each use; reuse of an old one revokes the chain |
+| **Salt** | a random ink colour per student so identical passwords look different | random bytes mixed into each password hash |
+| **Service layer** | the rulebook clerk in the back office | business logic with no HTTP knowledge, called by routes (and later sockets) |
+| **Stateless vs stateful** | ID card checked by its stamp vs slip checked against the office ledger | verifiable by itself vs meaningful only via server-side storage |
+| **Timing attack** | guessing by how long the clerk takes to answer | learning secrets from response-time differences; defeated by constant-time comparison and equal work |
+| **TTL index** | a cleaner who removes expired slips about once a minute | MongoDB index that deletes documents after a date; lazy (~60 s), not for security checks |
+| **Upsert** | update the slip if there is one, otherwise write a new one | update-or-insert in one operation |
+| **XSS** | someone sneaking a note into the office's notice board that tricks visitors | injected script running on our page with our page's privileges |

@@ -30,6 +30,16 @@ To be written in M8 (two browsers: chat with typing and read receipts, then a vi
 
 To be written in M7–M9.
 
+## Auth story (M1), 60 seconds
+
+"Login gives a 15-minute JWT, kept in memory, and a 7-day refresh token in an httpOnly SameSite
+cookie scoped to the auth routes. The refresh token is random, stored only as a hash, and rotates on
+every use. If an already-used one comes back after a 10-second grace window, I revoke that whole
+login's token family, because it means someone copied it. Passwords are argon2id; email codes are
+HMAC'd with 5 atomic attempts; login gives identical answers and timing for unknown emails and wrong
+passwords; every input goes through Zod. It's covered by 65 tests against a real MongoDB, including
+races, forged and `alg: none` tokens."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.
