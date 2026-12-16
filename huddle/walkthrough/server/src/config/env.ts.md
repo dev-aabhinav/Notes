@@ -90,3 +90,27 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 | `z.coerce` on PORT | `"4000"` is a string, so validation fails and the server never starts |
 | the throw on failure | the server would start with `undefined` config and fail later, far from the cause |
 | `source` parameter | tests would have to mutate the global `process.env` |
+
+---
+
+## Updated in M1
+
+New variables:
+
+| Variable | Rule | Why |
+|---|---|---|
+| `LOG_LEVEL` | enum, default `info` | `silent` in tests |
+| `JWT_ACCESS_SECRET` | ≥ 32 chars | signs JWTs; short secrets can be brute-forced offline from one captured token |
+| `CODE_HASH_SECRET` | ≥ 32 chars | HMAC key for email codes |
+| `EMAIL_PROVIDER` | `console` \| `brevo`, default console | |
+| `EMAIL_FROM` | email, default `no-reply@huddle.local` | sender address |
+| `BREVO_API_KEY` | optional | required only for brevo |
+
+**`.superRefine((env, ctx) => ...)`** adds rules involving several variables, each reported with a
+`path` so the error names the right variable:
+
+1. `EMAIL_PROVIDER=brevo` requires `BREVO_API_KEY`.
+2. `NODE_ENV=production` forbids `EMAIL_PROVIDER=console` (codes would land in production logs).
+3. The two secrets must differ: **one secret per purpose**, so leaking one doesn't compromise the other.
+
+Tests added to `env.test.ts` for each rule (10 tests total).

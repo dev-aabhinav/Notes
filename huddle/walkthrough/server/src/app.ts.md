@@ -150,3 +150,25 @@ means `/api/health` and `'/ready'` means `/api/health/ready`.
 | `cors(...)` | the browser blocks the frontend from reading API responses on cross-origin calls (sockets in M5) |
 | `express.json` | `req.body` is `undefined` in every route that reads JSON |
 | `notFound` | unknown URLs get Express's default HTML 404 instead of our JSON shape |
+
+---
+
+## Updated in M1
+
+`createApp` now takes **`AppDeps`**: `{ env, logger, email, rateLimits? }`. Everything that talks to
+the outside world is passed in, so tests build the app with a silent logger, a console email outbox
+and generous rate limits (`test/helpers/app.ts`). This is dependency injection again, scaled up.
+
+New middleware, in order:
+
+1. **`pinoHttp({ logger, autoLogging: { ignore: health } })`**, first so every request, even a
+   failing one, gets a log line and `req.log`. Health checks are skipped (the platform polls them
+   every few seconds; they'd drown the logs).
+2. helmet, cors, `express.json` as before.
+3. **`cookieParser()`**: parses the `Cookie` header into `req.cookies`, needed for `huddle_rt`.
+4. Services and limiters are created once per app: `createAuthService({ env, email })`,
+   `createAuthRateLimiters({ ...DEFAULT_RATE_LIMITS, ...deps.rateLimits })` (spread merges: later keys win).
+5. `app.use('/api/auth', createAuthRouter({ env, auth, limits }))`.
+6. `notFound`, `errorHandler`, as before (now a richer handler).
+
+`trust proxy` comment updated: rate limiters key on `req.ip`, so it is now load-bearing.

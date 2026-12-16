@@ -114,3 +114,12 @@ honest type (anything can be thrown in JS); we only print it.
 | the SIGTERM handler | each deploy cuts off in-flight requests (Node's default for SIGTERM is to exit immediately) |
 | `.unref()` | clean shutdown takes 10 s longer than needed |
 | `.catch` on `main()` | startup errors become unhandled rejections with a noisier message |
+
+---
+
+## Updated in M1
+
+- Creates the **logger** right after loading env: `createLogger({ level: env.LOG_LEVEL, pretty: env.NODE_ENV === 'development' })`.
+- Creates the **email sender** from config (`createEmailSender(env, logger)`) and passes both into `createApp`.
+- Startup/shutdown messages go through the logger (structured JSON in production). The final
+  `.catch` still uses `console.error`, because if startup failed, the logger may not exist yet.
