@@ -81,3 +81,12 @@ New techniques in M1 tests:
 **A test that ties code to evidence.** `test_constants_match_the_recorded_dev_tuning` is unusual: it checks that numbers in code equal numbers in a tuning record. It turns "please remember to update both" into a failing build.
 
 Locally: 146 passed, 3 skipped (the opt-in model tests, which pass with `GROUNDCHECK_TEST_MODELS=1`).
+
+## M5 test files
+| File | What it pins down |
+|---|---|
+| `tests/test_citation_check.py` | All five citation statuses, a citation to a missing id, each source read alone, a contradicting citation listed, answer-level precision and recall by hand, undefined precision with no citations, `binary_scores` by hand, contradicted counts as "does not support", the AttributionBench label mapping (with `raw_path` monkeypatched so no download). |
+| `tests/test_credibility.py` | `host_of` edge cases (no scheme, port, malformed); 26 URLs through `classify`, one per rule and per ordering decision; label-aligned suffix matching; the vendored satire list (108 clean, unique entries); `site_of`; satire cues ignore stories *about* satire; byline and date detection (initials, "By clicking", future years); score arithmetic, clamping, neutral 50, metadata, level boundaries; agreement counts sites not pages; the credibility metrics by hand. |
+| `tests/test_verifier_factory.py` (M5 change) | `eval/configs/citation.json` agrees with the default verifier's threshold. |
+
+**A bug a test caught (M5):** the byline pattern needed two or more letters per name word, so "By Jane Q. Smith" found no author. Fixed by allowing an initial ("Q."), and by keeping the name on the byline's own line (`[ \t]+`, not `\s+`) so the next line's date cannot become part of the name.

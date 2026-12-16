@@ -134,3 +134,22 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 | Escalation rate | Share of claims the cascade sends to the second stage | How often the editor is called |
 | Budget cap | A hard limit on money spent; once reached, paid calls are refused | Petty-cash box |
 | Fallback | Using a cheaper answer when the preferred stage fails, and saying so | The checker's verdict stands, slip notes why |
+
+## Citations and credibility (built in M5; see walkthrough/groundcheck/citation_check.py.md and walkthrough/groundcheck/credibility/)
+| Term | Meaning | Desk analogy |
+|---|---|---|
+| Citation / attribution | The answer pointing at a specific source for a sentence | A footnote |
+| Attributable | The cited text supports the claim (AttributionBench's label) | The footnoted page backs the sentence |
+| Citation precision | Citations whose source supports the claim ÷ all citations | Share of footnotes that are right |
+| Citation recall | Supported claims with a supporting citation ÷ claims some source supports | Share of backed sentences footnoted correctly |
+| Wrong source | Cited source does not support, but another source does | Footnote points at the wrong page |
+| Out-of-distribution (OOD) test | A test set from different source datasets than training/tuning | Checking the desk on a different newspaper's drafts |
+| Site type | The kind of publisher (official, academic, news, forum, blog, satire…) | Archive notes on the corkboard |
+| Registrable domain | The part of a host a person or organisation registers ("bbc.co.uk" in "news.bbc.co.uk") | The publisher's front door |
+| Public suffix | A suffix under which anyone can register (".com", ".co.uk") | The street, not the house |
+| Label-aligned suffix match | "a.b.com" matches "b.com" only at a dot boundary | "Bob's Bakery" is not "Bakery" |
+| Coverage | Share of items where the rules say something other than "other" | How often the archivist has a note at all |
+| Precision when asserting | When the rules name a type, how often a person agrees | How often the archivist's notes are right |
+| Circularity | The same person writes the rules and the labels that test them | Marking your own exam |
+| Vendoring | Copying a third-party file into the repo, with its licence | Keeping a photocopy of the reference list, with its credit line |
+| LGPL | A licence that lets the file be used inside other projects but keeps the file itself under the LGPL | — |

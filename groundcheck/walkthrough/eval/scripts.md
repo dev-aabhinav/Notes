@@ -112,3 +112,27 @@ Easy and hard queries affect both runs equally and cancel out, so this is far mo
 
 ### `eval/run_eval.py` (M4 change)
 Now builds every verifier through `groundcheck/verifiers/factory.py`, the same code the API will use. Paid verifiers (`llm_judge`, `cascade`) need an API key, demo mode off and `--max-cost-usd`; the client is wrapped in `BudgetedClient`, and if the cap is hit mid-run the folder is deleted ("no run saved"), because later claims would have silently fallen back.
+
+## M5 scripts
+
+### `eval/tune_citation.py`
+**Analogy.** Before checking footnotes for real, the editor-in-chief decides on old cases how sure the fact-checker must be before saying "this page backs the sentence".
+
+**What it does.** Scores AttributionBench dev (1,198 citations) once with the default NLI model (xsmall int8, concat), caches the probabilities in `data/derived/citation_scores/`, tries support thresholds 0.05–0.95 (contradiction fixed at 0.95) for binary macro-F1, and writes `eval/configs/citation.json` plus `eval/results/2026-12-16_tuning_citation_dev/`.
+
+**Rule committed before the run:** keep the default threshold (0.05) unless another beats it by at least 0.01 macro-F1. Result: 0.05 was best (0.665), so the default stayed and the citation check uses the same verifier as claim checking. `tests/test_verifier_factory.py` checks `citation.json` against the factory.
+
+**An honest caveat.** The best value sits at the edge of the grid (0.05 was the lowest value tried), so an even lower threshold might be better. We did not extend the grid after seeing results: that would be tuning to the data. Noted as a limitation.
+
+**Python worth knowing.** It reuses `labels_for` and `SUPPORTED` from `tune_nli.py` (one implementation of the decision rule, vectorised).
+
+### `eval/run_citation_eval.py`
+Runs a verifier on AttributionBench, one claim with its cited text per row, and writes `eval/results/<date>_citation_<split>_<verifier>/` (run.json, predictions.jsonl, summary.md). `--confirm-test` is required for `test` and `test_ood`. `git_state()` is recorded at the start. Paid verifiers are not wired in yet (they would need the budget flags from `run_eval.py`).
+
+### `eval/run_credibility_eval.py`
+Classifies each URL of `eval/credibility/{dev,test}.jsonl` (URL only, no page fetched), and writes `eval/results/<date>_credibility_<split>/` with accuracy, coverage, precision-when-asserting, level accuracy, per-type counts and the error list. The items file's SHA-256 goes into run.json so a later edit to the labels is detectable.
+
+### The hand-labelled credibility set (`eval/credibility/`)
+- **Where the URLs come from:** real URLs written inside AttributionBench references; one per host. Dev: 70 hosts from the dev split (seed 0). Test: hosts from the test split not in dev; the first 70 (seed 1) were looked at while writing the rules and were thrown away; the 60 test items come from the other 304 (seed 2).
+- **Order of work, which is the whole point:** label dev → adjust rules on dev (one rule added: date-archive URLs) → commit the rules → only then draw and label test → run test once.
+- **Who labelled:** drafted during development and not yet reviewed; review them yourself before quoting the numbers. `GUIDELINES.md` defines each type; `README.md` lists weaknesses (circularity, small n, no satire in the sample, one labeller).

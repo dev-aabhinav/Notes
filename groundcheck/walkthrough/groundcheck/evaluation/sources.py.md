@@ -28,3 +28,8 @@ If the upstream dataset were edited, everyone would silently evaluate on differe
 - **Why BEIR and not the FEVER copy on the Hub:** the first copy tried was truncated (it ended at "Pedro_E._Pico"), so 252 of 666 dev queries had no page. The BEIR copy is complete; every gold sentence was found by its text. Lesson: check coverage before trusting a data file.
 - `RawFile.group` (`"core"` or `"wiki"`): `prepare_data.py` downloads only `core`, so nobody fetches 1.9 GB to run the verification benchmarks. `prepare_retrieval.py` downloads `wiki`.
 - `tests/test_sources.py` now checks that every file has a known group.
+
+## M5 change: AttributionBench
+- `ATTRIBUTION_BENCH_REVISION` pins osunlp/AttributionBench at commit `62569e6`; three entries `attribution_bench/{dev,test,test_ood}.jsonl` with their SHA-256, licence Apache-2.0, group `"attribution"`.
+- `prepare_data.py` does not download them; `run_citation_eval.py` and `tune_citation.py` call `download()` on first use (12 MB in total).
+- `tests/test_sources.py` accepts the new revision constant and group.
