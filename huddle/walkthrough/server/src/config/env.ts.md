@@ -1,0 +1,92 @@
+# `server/src/config/env.ts`: validated configuration
+
+## What this file is for
+
+Reads environment variables once, checks them against a schema, and returns a typed config object.
+If anything is wrong, it throws one clear error listing every problem.
+
+**Hostel analogy.** Before the office opens, the caretaker checks the key cabinet: is every key
+there and the right shape? If the main-gate key is missing, the office doesn't open half-way and
+lock students out at noon; it doesn't open at all, and a note says which key is missing.
+
+## Concepts first used here
+
+### Environment variables
+Key/value strings given to a process by its environment (your shell, Docker, Render's dashboard).
+We put configuration and **secrets** here instead of in code, so the same code runs in dev, CI and
+production with different values, and secrets never enter git (the `.env` file is git-ignored;
+only `.env.example`, with fake values, is committed). Node reads them via `process.env`, and
+**every value is a string** (or `undefined`).
+
+### Zod schema
+A runtime description of what valid data looks like. `schema.safeParse(x)` returns
+`{ success: true, data }` or `{ success: false, error }`. TypeScript types are erased when compiled,
+so they cannot check data arriving at runtime; Zod can, and it can also generate the TypeScript type.
+
+## Block by block
+
+```ts
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+```
+Only these three values are allowed; if unset, `development`. A typo like `prod` is rejected rather
+than silently treated as "not production".
+
+```ts
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+```
+`z.coerce.number()` runs `Number(value)` first, because env vars are strings: `"4000"` → `4000`,
+`"abc"` → `NaN` → rejected. `.int().min(1).max(65535)` are the valid TCP port numbers.
+
+```ts
+  MONGO_URL: z.string().startsWith('mongodb', 'MONGO_URL must be ...'),
+```
+Required (no default): there is no safe default for production data. `startsWith('mongodb')`
+accepts both `mongodb://` (local) and `mongodb+srv://` (Atlas). The second argument is the error message.
+
+```ts
+  CLIENT_ORIGIN: z.url(),
+```
+Must be a full URL (`http://localhost:5173`). Used for CORS; a bare `localhost` would produce a CORS
+header no browser matches, a confusing bug, so we reject it at startup.
+
+```ts
+export type Env = z.infer<typeof envSchema>;
+```
+Derives the TypeScript type from the schema: `{ NODE_ENV: 'development'|'test'|'production'; PORT: number; MONGO_URL: string; CLIENT_ORIGIN: string }`.
+The shape is written once; the schema and the type can never disagree.
+
+```ts
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+```
+
+- The `source` parameter with a default is what makes this testable: tests pass a plain object
+  instead of mutating the real `process.env` (which would leak between tests).
+- `safeParse` (not `parse`) so we control the error message; `z.prettifyError` lists **all**
+  problems at once (fix everything in one go, not one per restart).
+- `result.data` contains coerced and defaulted values, and unknown keys (every other env var like
+  `PATH`) are stripped, so the config object holds only what we declared.
+
+## Edge cases and tests (`test/env.test.ts`)
+
+| Case | Test |
+|---|---|
+| defaults + coercion (`PORT: '5000'` → 5000) | "applies defaults and coerces PORT" |
+| PORT missing → 4000 | "defaults PORT to 4000" |
+| MONGO_URL missing / wrong scheme | two tests, error names `MONGO_URL` |
+| non-numeric PORT | "rejects a non-numeric PORT" |
+| CLIENT_ORIGIN not a URL | "rejects a CLIENT_ORIGIN that is not a URL" |
+
+## What would break if we removed…
+
+| Part | Effect |
+|---|---|
+| `z.coerce` on PORT | `"4000"` is a string, so validation fails and the server never starts |
+| the throw on failure | the server would start with `undefined` config and fail later, far from the cause |
+| `source` parameter | tests would have to mutate the global `process.env` |
