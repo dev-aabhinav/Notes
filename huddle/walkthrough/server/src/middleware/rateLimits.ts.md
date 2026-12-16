@@ -34,3 +34,29 @@ trip them; `rateLimit.test.ts` sets 2–3 to test blocking).
 - Per IP: users behind one campus NAT share a budget; an attacker with many IPs is limited by argon2
   cost and per-code attempt limits instead. Per-*account* lockout was rejected because anyone could
   lock a victim out by guessing badly on purpose.
+
+---
+
+## Updated in M2: per-user limits
+
+New config: `api: 600` (all users/friends routes, per 15 min) and `uploads: 20`.
+
+```ts
+export function createUserRateLimiters(config) {
+  const byUser = (req: Request) => `user:${req.userId}`;
+  return { api: limiter(config.windowMs, config.api, byUser), uploads: limiter(config.windowMs, config.uploads, byUser) };
+}
+```
+
+### `keyGenerator`
+express-rate-limit counts requests per **key**. The default key is the client IP. For logged-in
+routes we use the user id instead:
+- Fairer: a whole hostel or campus behind one IP (NAT) doesn't share one budget.
+- Harder to dodge: switching IP doesn't reset an account's count.
+- The `user:` prefix keeps these keys from ever colliding with IP keys if both share a store (M7, Redis).
+
+It only works **after** `requireAuth` (see `app.ts`). Login/signup limits stay per IP because
+there is no user yet.
+
+**Why limit uploads separately (20 / 15 min)?** Each upload costs Cloudinary credits and 5 MB of
+memory while it's processed; reading profiles costs almost nothing.

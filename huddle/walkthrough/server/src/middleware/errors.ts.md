@@ -34,3 +34,17 @@ Why the generic 500: messages and stacks can reveal file paths, library versions
 ZodError → 400 with field paths (`auth.signup.test.ts` "rejects invalid input"); bad JSON → 400
 (`INVALID_JSON` test); AppErrors throughout the auth suites; 404 in `health.test.ts`. The 500
 path has no route that triggers it deliberately; it's covered by design (no AppError → generic).
+
+---
+
+## Updated in M2: upload errors
+
+```ts
+if (err instanceof MulterError) {
+  const tooLarge = err.code === 'LIMIT_FILE_SIZE';
+  res.status(tooLarge ? 413 : 400).json({ error: { code: tooLarge ? 'FILE_TOO_LARGE' : 'INVALID_UPLOAD', ... } });
+}
+```
+multer throws `MulterError` when a limit is crossed. `413 Payload Too Large` for size; everything
+else (an unexpected field name, two files) is the client's mistake → `400 INVALID_UPLOAD`. Without
+this branch, these would fall through to the generic `500`, wrongly telling the client the server broke.

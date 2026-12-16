@@ -1,6 +1,6 @@
 # Glossary
 
-Analogy first, then the technical meaning. Grows every milestone. (M0 and M1 terms.)
+Analogy first, then the technical meaning. Grows every milestone. (M0, M1 and M2 terms.)
 
 | Term | Analogy | Technical meaning |
 |---|---|---|
@@ -65,3 +65,26 @@ Analogy first, then the technical meaning. Grows every milestone. (M0 and M1 ter
 | **TTL index** | a cleaner who removes expired slips about once a minute | MongoDB index that deletes documents after a date; lazy (~60 s), not for security checks |
 | **Upsert** | update the slip if there is one, otherwise write a new one | update-or-insert in one operation |
 | **XSS** | someone sneaking a note into the office's notice board that tricks visitors | injected script running on our page with our page's privileges |
+
+## M2: profiles, friends and media
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **Aggregation pipeline** | an assembly line in the records room; only the finished list comes out | MongoDB stages (`$match`, `$unwind`, `$group`, `$sort`, `$limit`) run in order inside the database |
+| **`$addToSet` / `$pull`** | write a name in the register only if it isn't there / cross out every copy | array update operators; both idempotent |
+| **base64url** | writing a slip in letters that survive being shouted down a corridor | byte encoding using URL-safe characters (`-`, `_` instead of `+`, `/`) |
+| **`bulkWrite`** | handing the clerk two forms in one trip | several write operations in one round trip; not a transaction |
+| **CDN** | photo copies kept in every block's common room | servers worldwide caching files near users |
+| **Cursor pagination** | "continue after `meera_k`" slip | page by the last-seen sort key instead of skipping N rows |
+| **Idempotent** | pressing the lift button twice still calls one lift | doing an operation again leaves the same result |
+| **Magic bytes** | opening the parcel flap instead of trusting the label | fixed first bytes identifying a file format |
+| **multer** | the parcel counter with a scale | Express middleware parsing `multipart/form-data` uploads |
+| **Multikey index** | an index card for every word in a name, not just the first | MongoDB index on an array field: one entry per element |
+| **Multipart form data** | a parcel with several labelled compartments | request body split into parts with their own headers; carries raw file bytes |
+| **Opaque token** | a sealed slip you return without reading | value the client must send back unchanged and not interpret |
+| **`populate`** | the clerk fetching the resident's card for each slip | Mongoose replacing referenced ids with documents via a second query |
+| **ReDoS** | a riddle that keeps the clerk busy all day | regex patterns with catastrophic backtracking used to burn CPU |
+| **Test double / fake** | a practice studio that only notes what it received | simplified stand-in for a real dependency in tests |
+| **Transformation URL** | "reference 123, passport size" | Cloudinary URL segment (`c_fill,w_96,f_auto,q_auto`) describing resize, crop, format, quality |
+| **Unique index (as a race guard)** | the register refuses a second identical entry | database-enforced uniqueness; the last line of defence against concurrent duplicates |
+

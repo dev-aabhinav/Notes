@@ -40,6 +40,17 @@ HMAC'd with 5 atomic attempts; login gives identical answers and timing for unkn
 passwords; every input goes through Zod. It's covered by 65 tests against a real MongoDB, including
 races, forged and `alg: none` tokens."
 
+## Friends and media story (M2), 60 seconds
+
+"Each user stores an array of friend ids, capped at 1,000, updated on both sides with idempotent
+`$addToSet`/`$pull` in one `bulkWrite`, so a crash halfway is repaired by retrying. Requests are
+documents that exist only while pending, with a unique index on (from, to) that stops duplicates
+even when they arrive at the same moment; a crossing request auto-accepts. Search is an anchored,
+escaped prefix regex over a multikey index of name words, with cursor pagination. Suggestions are
+an aggregation ranking friends-of-friends by mutual count. Avatars go through multer with a 5 MB
+cap and a magic-byte check to Cloudinary; I store only the public id and build resized,
+auto-format URLs per use."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.

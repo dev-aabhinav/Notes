@@ -55,3 +55,54 @@ if someone adds a sensitive field to the schema later, it does not leak automati
 | `lowercase: true` | `Alice@x.com` and `alice@x.com` would be different accounts |
 | `select: false` | a careless `res.json(user)` would leak the password hash |
 | the TTL index | abandoned sign-ups would hold usernames forever |
+
+---
+
+## Updated in M2: profile, privacy, friends, search
+
+### New fields
+| Field | Why |
+|---|---|
+| `bio` (≤ 160, default `''`) | short profile text; trimmed |
+| `avatarPublicId` (default `null`) | the Cloudinary id, **not a URL**: URLs are built per size when sending (see `services/media`) |
+| `privacy` (`public` \| `friends`) | who sees bio, friend count and friend list |
+| `friends: ObjectId[]` | ids of friends, stored on **both** users (ADR 0025), capped by `MAX_FRIENDS = 1000` |
+| `searchTerms: string[]` (`select: false`) | lowercase name words + username, for prefix search |
+
+### Why cap friends at 1,000?
+A MongoDB document can be at most 16 MB. In BSON each array element costs ~17 bytes (type byte,
+the index as a string key like `"523"`, 12-byte ObjectId), so 1,000 friends ≈ 17 kB. Loading the
+user stays cheap, and the array can be used directly in `{ author: { $in: friends } }` for the feed (M3).
+
+### Multikey indexes
+An index on an **array** field indexes every element separately. So `{ searchTerms: 1 }` lets
+`{ searchTerms: /^zel/ }` find a user whose name is "Asha Zelinski" through the word "zelinski",
+and `{ friends: 1 }` answers "who has X as a friend?".
+
+### Why an anchored regex can use the index
+`/^zel/` means "starts with zel": all matches sit next to each other in the sorted index (from
+`zel` up to `zem`), so MongoDB scans just that range. `/zel/` (no `^`) could be anywhere in the
+string and forces a scan of every entry. Case-insensitive regex (`/i`) also can't use the index
+well, which is why terms are stored **lowercase** and the query is lowercased.
+
+### `buildSearchTerms(name, username)`
+Lowercase, split on whitespace, drop empty strings, add username, de-duplicate with a `Set`.
+`"  Asha  Verma "`, `"asha"` → `["asha", "verma"]`.
+
+### The `pre('save')` hook
+Mongoose middleware that runs before every `.save()`. It recomputes `searchTerms` only when `name`
+or `username` changed (`isModified`). `function () {}` (not an arrow) because Mongoose sets `this`
+to the document. Catch: `updateOne()` does **not** run save hooks, so name/username must only be
+changed through `.save()`, which `users.updateMe` does.
+
+*Remove the hook and:* renamed users are not findable by their new name.
+
+### `toPublicUser(user, images)` and `toUserSummary(user, images)`
+- `PublicUser` is **my own account** (includes email, privacy).
+- `UserSummary` is what **anyone** may see: id, name, username, avatar.
+Both are built field by field (an allow-list), so a field added later never leaks by accident.
+`images` is passed in to turn `avatarPublicId` into URLs. `toUserSummary` accepts lean objects
+(plain JS objects from `.lean()`) as well as full documents.
+
+### `SUMMARY_FIELDS = 'name username avatarPublicId'`
+Used with `.select()` so list queries don't load the whole `friends` array of every user.

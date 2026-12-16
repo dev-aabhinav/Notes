@@ -11,3 +11,14 @@
 
 Why go through the real endpoints instead of inserting users directly? It tests the real flow and
 keeps tests honest: if sign-up breaks, every test that depends on it fails loudly.
+
+---
+
+## Updated in M2
+- `testEnv` has a fake Cloudinary account (`CLOUDINARY_CLOUD_NAME: 'huddle-test'`), so image URLs
+  are predictable in assertions.
+- `createTestApp({ rateLimits?, media? })` now takes an options object. `media` defaults to a new
+  `FakeMediaStore`; `media: null` simulates "Cloudinary not configured". Returns `{ app, email, media }`.
+- Distinguishing "not passed" (`undefined`) from "explicitly null" is why the code checks
+  `options.media === undefined` rather than `options.media ?? new FakeMediaStore()` (`??` would
+  replace `null` too, and the 503 test could never happen).

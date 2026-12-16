@@ -114,3 +114,25 @@ New variables:
 3. The two secrets must differ: **one secret per purpose**, so leaking one doesn't compromise the other.
 
 Tests added to `env.test.ts` for each rule (10 tests total).
+
+---
+
+## Updated in M2: Cloudinary variables and blank values
+
+```ts
+const optionalValue = z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).optional());
+...
+BREVO_API_KEY: optionalValue,
+CLOUDINARY_CLOUD_NAME: optionalValue, CLOUDINARY_API_KEY: optionalValue, CLOUDINARY_API_SECRET: optionalValue,
+```
+
+### `z.preprocess`
+Runs a function on the raw value **before** validation. Here: turn `""` into `undefined`. Why:
+`.env.example` has lines like `CLOUDINARY_API_KEY=`, which Node reads as an empty string, not
+"missing". Without this, copying the example file made the server refuse to start. (Found while
+documenting M2; now tested.)
+
+### New `superRefine` rules
+- All three Cloudinary variables, or none. Two out of three is a configuration mistake: fail fast
+  with "Set all three CLOUDINARY_* variables, or none of them".
+- In production, they are required (a live site without uploads is broken, not "optional").

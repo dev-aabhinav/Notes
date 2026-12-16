@@ -172,3 +172,29 @@ New middleware, in order:
 6. `notFound`, `errorHandler`, as before (now a richer handler).
 
 `trust proxy` comment updated: rate limiters key on `req.ip`, so it is now load-bearing.
+
+---
+
+## Updated in M2: users, friends, media
+
+```ts
+const images = createImageUrls(env.CLOUDINARY_CLOUD_NAME);
+const auth = createAuthService({ env, email, images, media, logger });
+const users = createUserService({ images, media, logger });
+const friends = createFriendService({ images, users });
+...
+const loggedIn = [requireAuth(env.JWT_ACCESS_SECRET), userLimits.api];
+app.use('/api/users', ...loggedIn, createUserRouter({ users, friends, limits: userLimits }));
+app.use('/api/friends', ...loggedIn, createFriendRouter({ friends }));
+```
+
+- **`media: MediaStore | null`** is a new dependency, like `email`: the real server passes
+  Cloudinary (or `null`), tests pass `FakeMediaStore`. This is **dependency injection**: the app
+  receives its collaborators instead of creating them, which is what makes it testable.
+- **Services are built once** at startup and shared by every request. `friends` receives `users`
+  (it reuses `findVisibleUser`), so the dependency direction is friends → users, never back.
+- **`loggedIn`** is an array of two middleware spread into `app.use`. Order matters:
+  `requireAuth` first sets `req.userId`, then the per-user limiter uses it as its key. Swap them and
+  every request would be counted under `user:undefined`, one shared bucket for everybody.
+- `/api/auth` is **not** behind `loggedIn`: signup and login happen before you have a token; its
+  own routes add `requireAuth` where needed.

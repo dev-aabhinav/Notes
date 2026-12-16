@@ -99,3 +99,25 @@ session revocation after reset/change/delete.
 | skipped `revokeAllRefreshTokens` on reset | an attacker already logged in would stay logged in |
 | relied only on `findOne` checks for uniqueness | a race creates two accounts with one email (prevented by the unique index) |
 | deleted the user first in `deleteAccount` | a crash would leave orphan sessions |
+
+---
+
+## Updated in M2
+
+### New dependencies: `images`, `media`, `logger`
+`toPublicUser(user, images)` now needs `images` to turn `avatarPublicId` into URLs; the account
+response now includes `bio`, `privacy`, `avatar`, `friendCount`.
+
+### `deleteAccount` cleans up more
+```ts
+await User.updateMany({ friends: user._id }, { $pull: { friends: user._id } });
+await FriendRequest.deleteMany({ $or: [{ from: user._id }, { to: user._id }] });
+if (user.avatarPublicId && media) await media.destroy(...).catch(log a warning);
+await User.deleteOne({ _id: user._id });
+```
+- `updateMany({ friends: id })` uses the `{ friends: 1 }` multikey index to find everyone who
+  lists this user, and `$pull`s the id from each.
+- **Dependent data first, user last**: if anything fails halfway, the account still exists and
+  the user can retry. The other order would leave friends pointing at a missing account.
+- The Cloudinary delete is **best effort**: an outside service being down must not stop someone
+  deleting their account. The orphaned image id is logged.

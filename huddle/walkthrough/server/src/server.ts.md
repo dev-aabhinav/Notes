@@ -123,3 +123,10 @@ honest type (anything can be thrown in JS); we only print it.
 - Creates the **email sender** from config (`createEmailSender(env, logger)`) and passes both into `createApp`.
 - Startup/shutdown messages go through the logger (structured JSON in production). The final
   `.catch` still uses `console.error`, because if startup failed, the logger may not exist yet.
+
+---
+
+## Updated in M2
+`createApp({ ..., media: createMediaStore(env) })`: Cloudinary if the three variables are set,
+else `null` (uploads answer 503, everything else works). This is the only place real Cloudinary is
+created; tests never reach this file.
