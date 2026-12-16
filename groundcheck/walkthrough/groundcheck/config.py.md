@@ -81,3 +81,15 @@ The autouse fixture `_isolated_settings` runs before every test: it changes dire
 - **Why `Path`, not `str`:** pydantic-settings converts the env string to a `Path`, so the rest of the code can use `/` joins and never parses strings.
 - `models/` is git-ignored: model files are pinned by repo + revision in `groundcheck/retrieval/models.py`, not committed.
 - **Analogy:** the address of the archive room where the researcher's reference books are shelved.
+
+## M6 changes: serving settings
+| Setting (env `GROUNDCHECK_…`) | Default | Why |
+|---|---|---|
+| `max_concurrent_checks` | 2 | Semaphore size: checks running the models at once on a 4-CPU box |
+| `queue_timeout_seconds` | 30 | How long a request waits for a slot before 503 |
+| `trust_proxy_headers` | False | Only trust `X-Forwarded-For` behind our own proxy, or rate limits can be dodged |
+| `check_retention_days` | 30 | Saved checks older than this are deleted at start-up (privacy) |
+| `cache_ttl_seconds` | 604800 (7 days) | Verdict cache expiry |
+| `cors_origins` | `["http://localhost:3000"]` | Origins whose browser pages may call the API (the M7 frontend) |
+
+`database_url` and `redis_url` existed since M0 and are now used. The demo-mode comment now says what demo mode does in M6: no paid calls, ever, whatever keys are set. `.env.example` lists every new setting, with no secrets.

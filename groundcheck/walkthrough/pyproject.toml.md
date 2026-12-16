@@ -49,3 +49,11 @@ Contains `3.12`. uv uses it to pick (or download) the interpreter for the projec
 | `huggingface-hub` | Downloads model files pinned to a commit (`revision`), with a local cache. |
 | `pyarrow` (dev only) | Reads the 1.9 GB Wikipedia parquet dump when building the benchmark. Not needed at runtime, so it is not shipped in the API image. |
 | `[[tool.mypy.overrides]]` with `ignore_missing_imports` | `bm25s`, `onnxruntime` and `pyarrow` ship no type information. The override is per-module, so strict checking stays on for our own code. |
+
+## M6 changes
+| Change | Why |
+|---|---|
+| `redis>=5` | The Redis client for the cache, rate limits and spend ledger |
+| `psycopg[binary]>=3.2` | The Postgres driver (v3); `[binary]` ships a compiled libpq, so nothing needs building |
+| `psycopg-pool>=3.2` | The connection pool (1–4 connections reused) |
+| mypy `files` gains `bench` | The latency benchmark is type-checked like everything else |

@@ -63,6 +63,14 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    4. "M5 scripts" in `walkthrough/eval/scripts.md`, "M5 test files" in `walkthrough/tests/README.md`, "Citations and credibility (M5)" in `GLOSSARY.md`
    5. In the groundcheck repo: `docs/CREDIBILITY.md`, `docs/EVALUATION.md` ("Citation check (M5)", "Source credibility (M5)"), ADRs 0028 and 0029, `eval/credibility/README.md`
 
+10. `milestones/M6-summary.md`, then the M6 walkthroughs in this order:
+   1. "M6 change" in `walkthrough/groundcheck/claims/citations.py.md` and `claims/base.py.md` (the bug the pipeline tests found)
+   2. `walkthrough/groundcheck/report.py.md`, then `pipeline.py.md`
+   3. `walkthrough/groundcheck/verifiers/cache.py.md`, `walkthrough/groundcheck/fetch.py.md`
+   4. `walkthrough/api/schemas.py.md`, `backends.py.md`, `main.py.md`; "M6 changes" in `walkthrough/groundcheck/config.py.md` and `walkthrough/pyproject.toml.md`
+   5. `walkthrough/bench/api_latency.py.md`, "M6 test files" in `walkthrough/tests/README.md`, "API and serving (M6)" in `GLOSSARY.md`
+   6. In the groundcheck repo: `docs/API.md`, `docs/SYSTEM_DESIGN.md`, `docs/RUNBOOK.md`, ADRs 0030, 0031, 0032, `bench/results/2026-12-16_api_latency/summary.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

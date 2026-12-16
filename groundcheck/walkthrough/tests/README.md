@@ -90,3 +90,20 @@ Locally: 146 passed, 3 skipped (the opt-in model tests, which pass with `GROUNDC
 | `tests/test_verifier_factory.py` (M5 change) | `eval/configs/citation.json` agrees with the default verifier's threshold. |
 
 **A bug a test caught (M5):** the byline pattern needed two or more letters per name word, so "By Jane Q. Smith" found no author. Fixed by allowing an initial ("Q."), and by keeping the name on the byline's own line (`[ \t]+`, not `\s+`) so the next line's date cannot become part of the name.
+
+## M6 test files
+| File | What it pins down |
+|---|---|
+| `tests/fakes.py` | `KeywordVerifier` (moved out of `test_citation_check.py`, now shared): it supports or contradicts when the evidence contains a keyword chosen per claim, so every verdict is worked out on paper. |
+| `tests/test_pipeline.py` | Claim verdicts and citation statuses; summary numbers by hand; fixes ordered and traceable; weakest sources with reasons; `cited_by` / `supports`; missing, unreadable and weak sources; an unreadable cited source asks for its text; agreement between independent sites reaches credibility; cache hits on a repeat and the 15-claim cap; no claims gives `None`, not 0. |
+| `tests/test_fetch_and_cache.py` | HTML to text; robots.txt read once per site; disallow and a 403 robots.txt respected; every rejection explains itself; internal hosts refused without any request; same-host requests spaced (fake clock and sleep); the cache key changes with every input; hits counted and a broken cache backend survived; degraded results not cached. |
+| `tests/test_api.py` | Through `TestClient` with fakes: report plus share id; URL-only sources fetched and failures reported; a repeat served from the cache; 422 for invalid requests; 429 with `Retry-After`; `X-Forwarded-For` trusted only when configured; 404 for bad or unknown ids; `/ready`; the paid path records spend and stops at the daily cap; demo mode never builds a paid client; a failed save still returns the report; 503 when busy. |
+| `tests/test_backends.py` | The fixed window (fake clock); spend resets each day; store round trip and retention; `connect` falls back fast when nothing listens. One live test against real Redis and Postgres, run only with `GROUNDCHECK_TEST_SERVICES=1` (its own CI job with service containers). |
+
+**Fakes everywhere, real services once.** The API tests never load a model or open a socket: `Services` takes a fake verifier, a fake fetcher opener and in-memory backends. The live backend test is the one place real Redis and Postgres are used, because a fake cannot prove the SQL and Redis commands are right.
+
+**A bug the tests caught (M6).** The first pipeline test failed because "Paris. [1] The cafe…" attached citation 1 to the *next* sentence. The extractor was wrong, not the test. Fixed with a regression test (see "M6 change" in `walkthrough/groundcheck/claims/base.py.md`).
+
+**A slow test that pointed at a real problem.** The fallback test took 5.4 s because `connect` waited for the pool's timeout. That would also delay a real start-up, so the code was fixed: it now makes a direct connection attempt first, and the test takes 0.13 s.
+
+Locally: 243 passed, 4 skipped (opt-in model and live-service tests; the live backend tests pass with the services running).

@@ -153,3 +153,34 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 | Circularity | The same person writes the rules and the labels that test them | Marking your own exam |
 | Vendoring | Copying a third-party file into the repo, with its licence | Keeping a photocopy of the reference list, with its credit line |
 | LGPL | A licence that lets the file be used inside other projects but keeps the file itself under the LGPL | — |
+
+## API and serving (built in M6; see walkthrough/api/ and walkthrough/groundcheck/pipeline.py.md)
+| Term | Meaning | Desk analogy |
+|---|---|---|
+| Groundedness | Claims some source supports ÷ claims | Share of the draft the archive backs |
+| Aggregation | Turning per-source verdicts into one claim label (support wins, then contradiction, then NEI) | Editor reads all the fact-checker's slips for one sentence |
+| Liveness vs readiness | "Process is up" vs "can do useful work, with what" | Lights on vs desk staffed |
+| SSRF | Tricking a server into fetching internal addresses for you | Sending the runner into the back office |
+| robots.txt | A site's rules for automated clients (RFC 9309) | House rules on the archive door |
+| User-Agent | The name a client sends with each request | The runner's badge |
+| DNS rebinding | A name that resolves to a public address at check time and an internal one at fetch time | A badge check fooled by a changed door number |
+| Fixed-window rate limit | Count requests per key per clock minute | A tally at the door, wiped every minute |
+| Sliding window / token bucket | Smoother limits without the 2× burst at window edges | — |
+| Fail open / fail closed | On error, allow / deny | Broken turnstile left open; broken cash box locked |
+| Semaphore | A counter allowing N holders at once | Two chairs at the desk |
+| 503 + Retry-After | "Busy, come back in N seconds" | "Take a seat, we'll call you" |
+| 429 | "Too many requests" | Turned away at the door |
+| 422 | Request body failed validation | Form filled in wrongly |
+| Cache key / TTL | What a cached value is filed under / how long it lives | Card index label / when the card is thrown away |
+| LRU | Evict the least recently used entry when full | Oldest untouched card goes first |
+| Decorator pattern | A wrapper with the same interface that adds behaviour | A cover sheet clipped to the slip |
+| Atomic increment (INCR, INCRBYFLOAT) | Read-add-write in one step no one can interleave | One pen for the tally |
+| Pipeline (Redis) | Several commands in one round trip | Handing over a list instead of asking one at a time |
+| JSONB | Postgres binary JSON column, queryable | Filing the whole memo in the folder |
+| Connection pool | A few reused database connections | Keeping the cabinet drawer open |
+| Parameterised query | SQL with placeholders; data never becomes code | Writing the name in the box, not on the instructions |
+| Retention | How long data is kept before deletion | Shredding memos after 30 days |
+| CORS | Browser rule on which other sites' pages may call an API | Which offices may phone the desk |
+| p50 / p95 | Median / 95th-percentile latency | Typical wait / bad-day wait |
+| Cold / warm cache | First request (nothing cached) / repeat | First read vs looking up the card |
+| Double-checked locking | Check, lock, check again, so a one-time setup runs once | Two clerks don't both fetch the same book |

@@ -35,3 +35,14 @@ It requires a `name`, a `version` and `extract(answer) -> ExtractionResult`. The
 `test_trailing_citation_markers_merge_into_previous_sentence` checks two things:
 - the sentence span grows to cover `"[2][3]"`;
 - the ids become `("2", "3")`.
+
+## M6 change: a marker after the full stop belongs to the sentence before
+**The bug.** In "The cafe is in Paris. [1] It serves pizza. [2]", the sentence splitter cuts after "Paris." because the marker comes *after* the full stop. The next piece then starts with "[1]", so citation 1 was attached to "It serves pizza." and the first sentence had no citation. That produced wrong `wrong_source` and `uncited` statuses.
+
+**How it was found.** By the M6 pipeline tests, not by the extraction benchmark: no gold answer happens to use this pattern. The extraction dev numbers were re-run and are unchanged (0.466 / 0.511 / 0.957 / 1.000).
+
+**The fix.** In `sentence_units`, if a piece starts with markers (`leading_citations_end`, in `citations.py`) and there is a previous unit, the markers move to the previous unit, which `_with_markers` stretches to cover them. The rest of the piece becomes its own sentence, with its span starting after the markers and any spaces. The old "citation-only piece" merge now uses the same `_with_markers` helper (one implementation, not two).
+
+**Versions bumped.** `RuleBasedExtractor.version` and `LLMClaimExtractor.version` went from "1" to "2", with a comment, so results produced by the old behaviour can be told apart from new ones.
+
+**Test.** `test_marker_after_full_stop_mid_paragraph_belongs_to_the_sentence_before`.

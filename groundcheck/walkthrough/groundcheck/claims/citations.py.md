@@ -35,3 +35,6 @@ True when there is at least one marker *and* nothing remains after stripping mar
 - Order and duplicates are handled in `find_citations`.
 - Spacing is tidied by `strip_citations`.
 - `is_citation_only` is true for `"[1]"` and `"[2][3]."` and false for normal text or `[sic]`.
+
+## M6 change: `leading_citations_end(text)`
+`_LEADING = ^(?:\s*\[\d+(?:\s*,\s*\d+)*\])+` matches a run of markers at the very start of a piece ("[1]", "[1][2]", " [1, 2]") and returns its length (0 if none). `sentence_units` uses it to give those markers to the sentence *before* (see "M6 change" in `base.py.md`). Like `_MARKER`, it matches numbers only, so "[Note] ..." is untouched.
