@@ -80,6 +80,12 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    6. "M7 test files" in `walkthrough/tests/README.md`, "Frontend (M7)" in `GLOSSARY.md`
    7. In the groundcheck repo: ADR 0033, `docs/ARCHITECTURE.md` ("Web app (M7)"), `web/README.md`, `eval/gallery/README.md`
 
+12. `milestones/M8-summary.md`, then the M8 walkthroughs in this order:
+   1. "M8 scripts" in `walkthrough/eval/scripts.md` (`error_analysis.py`, `tune_evidence.py`, the `compare_runs.py` change)
+   2. "M8 change" in `walkthrough/groundcheck/verifiers/nli.py.md` (hybrid mode), then `verifiers/evidence.py.md` (`skip_wordless`), `text.py.md` (`has_words`) and `verifiers/factory.py.md`
+   3. "M8 test files" in `walkthrough/tests/README.md`, "Error analysis and evidence reading (M8)" in `GLOSSARY.md`
+   4. In the groundcheck repo: ADR 0034, `docs/EVALUATION.md` ("Error analysis and a targeted change (M8)"), `eval/results/2026-12-16_error_analysis_ragtruth_dev/summary.md`, `eval/results/2026-12-16_tuning_evidence_dev_rerun/summary.md`, `eval/results/2026-12-16_comparison_test_hybrid_vs_default/summary.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

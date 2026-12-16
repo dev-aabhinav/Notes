@@ -178,3 +178,44 @@ It writes `web/src/data/examples.json` with each input, its report, and `generat
 
 ### `api/export_openapi.py`
 Writes `app.openapi()` (the schema FastAPI builds from the Pydantic models) to `web/openapi.json`, with sorted keys and a trailing newline so the same schema always gives the same bytes. It is the first link in the chain: Pydantic model → OpenAPI JSON → TypeScript types. `tests/test_web_data.py::test_openapi_file_matches_the_api` fails when it is stale.
+
+
+## M8 scripts (error analysis and one targeted change)
+
+**Desk analogy.** The editor-in-chief sorts last month's wrong calls into piles, tries two fixes on practice drafts under rules written down first, and opens the sealed pile once.
+
+```mermaid
+flowchart LR
+    A["error_analysis.py"] --> B["piles + hand sample"]
+    B --> C["tune_evidence.py<br/>(rule committed first)"]
+    C --> D["configs/evidence.json<br/>winner: null"]
+    C --> E["run_eval.py nli-xsmall-hybrid<br/>dev, then test once"]
+    E --> F["compare_runs.py --metric macro_f1 …"]
+```
+
+### `eval/error_analysis.py`
+- **Inputs:** RAGTruth dev and the M4 score cache (`data/derived/nli_scores/`). It reuses `tune_nli.selections` and `score_all`, so the retrieval and model outputs are exactly those that chose the default.
+- **For each claim:**
+  - the default label, via the real `nli.decide`;
+  - the joined-premise scores;
+  - the best single-passage entailment (from the "max" cache);
+  - the count of passages without words.
+- **Piles for "supported but missed":**
+  - `single_passage_supports` (best single ≥ 0.5);
+  - `junk_passages` (at least half the passages without words);
+  - `other`.
+- **Hand sample:** 30 random `other` claims (seed 0), labelled in `eval/error_analysis/ragtruth_dev_sample.json`. The script refuses to run if that file does not cover exactly the sampled ids, so labels cannot silently go stale. `--print-sample` shows them for labelling.
+- **Result:** 424 misses = 44 single-passage + 93 junk + 287 other. Hand sample: 10 multi-passage, 5 meta-statements, 4 JSON fields, 4 judgements, 3 paraphrases, 2 questionable labels, 1 list fragment, 1 retrieval miss.
+
+### `eval/tune_evidence.py`
+- **Rule in the docstring,** committed (`9c04e2a`) before any score was computed:
+  - four candidates;
+  - M4's threshold grid and objective;
+  - four gates: RAGTruth gain interval above 0, FEVER drop ≤ 0.01, flag F1 not lower, model time ≤ 3×;
+  - a tie-break toward the smaller change.
+- `paired_macro_f1` bootstraps groups and computes macro-F1(A) − macro-F1(B) on the same resample, which is more sensitive than comparing two separate intervals.
+- `--tag` names a re-run folder. It was added for the second run after the batching fix; both runs are committed.
+- **Writes** `configs/evidence.json` (winner `null`) and `results/<date>_tuning_evidence_dev[_tag]/`.
+
+### `eval/compare_runs.py` (M8 change)
+It now also handles label metrics (`macro_f1`, `accuracy`, `flag_f1`, `flag_precision`, `flag_recall`) by recomputing them from the `gold` and `pred` columns on each resample. "A better on N examples" counts examples where A's label is right and B's is wrong.

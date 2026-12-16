@@ -30,3 +30,22 @@ flowchart LR
 
 ## Tests (`tests/test_verifiers.py`)
 Short evidence kept whole and in order with ranks; long evidence reduced to the top 2 by BM25 and returned in document order; no evidence gives nothing.
+
+
+## M8 change: `skip_wordless`
+
+**Desk analogy.** The researcher cuts a JSON print-out into "sentences" and sometimes hands over five slips that say only `{` and `},`. With `skip_wordless=True`, slips without at least two real words are thrown out before choosing the five.
+
+**Block by block.**
+- `candidates` is a list of `(position, passage)` for every chunk.
+  - Positions are counted *before* filtering, so the kept passages keep their place in the source when they are put back in order.
+  - `index` maps passage ids back to those original positions.
+- `worded or candidates`: if *every* passage is punctuation, nothing is dropped. The verifier then says "not enough info" from what is really there, rather than from nothing.
+- `params()` now includes `skip_wordless`. The verdict cache key is built from these params, so verdicts made with and without the option never mix.
+
+**Result.** Off by default. On dev it did not help clearly (+0.011 RAGTruth macro-F1, interval [−0.017, +0.039]), and FEVER dev fell 0.017. A likely reason: dropping `{` lets more JSON key/value lines in, and the NLI model reads those no better.
+
+**Tests:**
+- punctuation passages are dropped and positions are kept;
+- everything is kept when nothing has words;
+- `has_words` itself is tested in `tests/test_text.py`.

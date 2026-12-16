@@ -25,3 +25,13 @@
 
 ## Tests (`tests/test_verifier_factory.py`)
 Constants match configs; baselines build without models; unknown names rejected; paid verifiers refuse without a key or in demo mode; (opt-in) the default is NLI in demo mode.
+
+
+## M8 change
+`NLI_CONFIGS` gains `"nli-xsmall-hybrid"`: the same int8 xsmall model in `hybrid` mode, with thresholds (0.05, 0.95) from `eval/results/2026-12-16_tuning_evidence_dev_rerun`. `DEFAULT_NLI` is still `"nli-xsmall"`, because no M8 candidate passed the rule fixed in advance.
+
+`tests/test_verifier_factory.py` now checks two things:
+- the M4 variants still equal `eval/configs/nli.json`;
+- the hybrid thresholds equal the "hybrid" row of the run named in `eval/configs/evidence.json`, whose `winner` must be `null`.
+
+So code and recorded tuning still cannot drift apart.

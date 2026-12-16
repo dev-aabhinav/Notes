@@ -47,3 +47,13 @@ If each kept its own copy, they could drift apart silently. After the move, the 
 
 - `content_words(text)`: the set of tokens that are not stopwords.
 - `is_claim_like(text)`: at least 4 word tokens and not a heading ending in `:`. It drops "Sure!" and "Here is a summary:", but keeps "Unable to answer based on given passages." (6 words). That is a measured weakness of the rule-based extractor (check-worthy precision 0.897 on test).
+
+
+## M8 change: `has_words`
+`has_words(text)` is true when the text has at least two runs of two or more ASCII letters.
+- `"He was 71."` → true.
+- `'"WiFi": "free",'` → true.
+- `"{"`, `"},"`, `"| 3 | 4 |"` → false.
+- `"Ok."` → false: one word is not enough.
+
+The rule is deliberately crude and English-first, like the rest of the module. It is used only by `EvidenceSelector(skip_wordless=True)` (ADR 0034).

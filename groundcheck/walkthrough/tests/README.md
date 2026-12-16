@@ -128,3 +128,12 @@ Locally: 243 passed, 4 skipped (opt-in model and live-service tests; the live ba
 Also from the screenshots: a "Supported" verdict with a 6% model score looked contradictory. The panel now explains that the default counts support from 5%.
 
 Locally: Python 246 passed, 4 skipped; web 17 passed.
+
+
+## M8 test files
+- `tests/test_verifiers.py`:
+  - `skip_wordless` drops punctuation passages and keeps original positions, and keeps everything when nothing has words;
+  - hybrid mode quotes the best single passage, and ignores single-passage contradictions.
+- `tests/test_text.py`: `has_words` on sentences, JSON lines, punctuation and one-word text.
+- `tests/test_verifier_factory.py`: the opt-in hybrid thresholds match the dev selection run; `evidence.json` records no winner.
+- `tests/test_web_data.py` (unchanged) also covers the new dashboard row through `build_dashboard.py --check`.

@@ -211,3 +211,13 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 | Reliability diagram / ECE | Stated confidence vs share correct; average gap to the diagonal | Does "80% sure" mean right 8 in 10? |
 | Dot-and-whisker chart | A score with its confidence interval | A score with its error bar |
 | Drift | Two copies of the same fact getting out of step | The wall chart no longer matching the files |
+
+
+## Error analysis and evidence reading (M8; see walkthrough/eval/scripts.md "M8 scripts")
+- **Dilution:** a passage that supports the claim on its own is hidden when it is joined with other passages into one premise.
+- **Hybrid reading:** entailment from the better of the joined premise and the best single passage; contradiction from the joined premise only.
+- **Wordless passage:** a chunk with fewer than two real words, such as `{` or `},` from a JSON source.
+- **Pre-registered rule:** the decision rule written and committed before any candidate is scored, so the result cannot shape the rule.
+- **Gate:** one condition of that rule (quality, no regression, latency) that a candidate must pass.
+- **Paired bootstrap of macro-F1:** resample groups, compute both systems' macro-F1 on the same resample, keep the difference. The 95% interval of that difference decides "real gain or tie".
+- **Negative result:** the rule picked nothing. It is reported as such; the rule is not changed afterwards.
