@@ -71,6 +71,15 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    5. `walkthrough/bench/api_latency.py.md`, "M6 test files" in `walkthrough/tests/README.md`, "API and serving (M6)" in `GLOSSARY.md`
    6. In the groundcheck repo: `docs/API.md`, `docs/SYSTEM_DESIGN.md`, `docs/RUNBOOK.md`, ADRs 0030, 0031, 0032, `bench/results/2026-12-16_api_latency/summary.md`
 
+11. `milestones/M7-summary.md`, then the M7 walkthroughs in this order:
+   1. "M7 scripts" in `walkthrough/eval/scripts.md` (dashboard and gallery builders, OpenAPI export), then `walkthrough/web/openapi.json.md` and `walkthrough/web/package.json.md`
+   2. `walkthrough/web/src/lib/api.ts.md`, `segments.ts.md`, `format.ts.md`, `data.ts.md`
+   3. `walkthrough/web/src/components/ReportView.tsx.md`, then `HighlightedAnswer`, `EvidencePanel`, `SourceCard`, `FixList`, `LabelChip`
+   4. `walkthrough/web/src/components/CheckForm.tsx.md`, `SavedCheckView.tsx.md`
+   5. `walkthrough/web/src/app/layout.tsx.md`, `page.tsx.md`, `examples/page.tsx.md`, `evaluation/page.tsx.md`, `checks/[id]/page.tsx.md`; the charts `IntervalChart.tsx.md`, `CalibrationChart.tsx.md`
+   6. "M7 test files" in `walkthrough/tests/README.md`, "Frontend (M7)" in `GLOSSARY.md`
+   7. In the groundcheck repo: ADR 0033, `docs/ARCHITECTURE.md` ("Web app (M7)"), `web/README.md`, `eval/gallery/README.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

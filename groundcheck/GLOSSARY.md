@@ -184,3 +184,30 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 | p50 / p95 | Median / 95th-percentile latency | Typical wait / bad-day wait |
 | Cold / warm cache | First request (nothing cached) / repeat | First read vs looking up the card |
 | Double-checked locking | Check, lock, check again, so a one-time setup runs once | Two clerks don't both fetch the same book |
+
+## Frontend (built in M7; see walkthrough/web/)
+| Term | Meaning | Desk analogy |
+|---|---|---|
+| Next.js App Router | Routes from folders under `app/`; `page.tsx` is a page, `layout.tsx` wraps pages | The newspaper's page layout grid |
+| Server component | Runs on the server only and sends HTML, no JS for itself (the default) | A printed page |
+| Client component (`"use client"`) | Also runs in the browser; can hold state and handle clicks | An interactive desk terminal |
+| Hydration | React attaching event handlers to server-made HTML in the browser | Plugging in the terminal |
+| SSG / `generateStaticParams` | Rendering pages to HTML at build time | Printing the binder in advance |
+| Dynamic route `[id]` | One page file for many URLs | One form template, many filled copies |
+| `useState` / `useEffect` | Remembered values / side effects with cleanup | Notes on the desk / a timer you must switch off |
+| Lifting state up | Shared state lives in the closest common parent | The editor holds the pointer, not each clerk |
+| Discriminated union | A type whose `status` field decides which other fields exist | A form whose sections depend on a tick box |
+| AbortController | Cancels an in-flight fetch | Calling the runner back |
+| OpenAPI | Machine-readable description of an HTTP API | The published form template |
+| Code generation (openapi-typescript) | Types written by a tool from the schema, never by hand | Photocopying the template instead of redrawing it |
+| Tailwind utility classes | Small single-purpose classes (`p-4`, `text-sm`) composed in markup | Pre-cut letter blocks |
+| Responsive breakpoints (`sm:`, `md:`, `lg:`) | Styles that apply from a screen width up | Tabloid vs broadsheet layout |
+| `prefers-color-scheme` / `dark:` | Follow the OS light or dark setting | Night edition |
+| ARIA (`role`, `aria-pressed`, `aria-label`, `aria-live`) | Attributes that tell assistive tech what an element is and does | Braille labels on the desk |
+| Landmarks / skip link | `nav`, `main`, `footer`, plus a link to jump to content | Section tabs in the binder |
+| `NEXT_PUBLIC_` variable | Compiled into the browser bundle, so never secret | Printed on the front page |
+| `rel="noopener noreferrer nofollow"` | Safe outbound links to user-supplied URLs | Not lending the opened page our keys |
+| jsdom / Testing Library | A fake DOM for tests / queries by role and label like a user | A rehearsal desk |
+| Reliability diagram / ECE | Stated confidence vs share correct; average gap to the diagonal | Does "80% sure" mean right 8 in 10? |
+| Dot-and-whisker chart | A score with its confidence interval | A score with its error bar |
+| Drift | Two copies of the same fact getting out of step | The wall chart no longer matching the files |

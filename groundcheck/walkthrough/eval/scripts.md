@@ -136,3 +136,45 @@ Classifies each URL of `eval/credibility/{dev,test}.jsonl` (URL only, no page fe
 - **Where the URLs come from:** real URLs written inside AttributionBench references; one per host. Dev: 70 hosts from the dev split (seed 0). Test: hosts from the test split not in dev; the first 70 (seed 1) were looked at while writing the rules and were thrown away; the 60 test items come from the other 304 (seed 2).
 - **Order of work, which is the whole point:** label dev → adjust rules on dev (one rule added: date-archive URLs) → commit the rules → only then draw and label test → run test once.
 - **Who labelled:** drafted during development and not yet reviewed; review them yourself before quoting the numbers. `GUIDELINES.md` defines each type; `README.md` lists weaknesses (circularity, small n, no satire in the sample, one labeller).
+
+## M7 scripts (data for the web app)
+
+### `eval/build_dashboard.py`
+**Analogy.** The editor-in-chief's wall chart, copied line by line from the filed test reports by a clerk who is not allowed to type numbers.
+
+**What it does.** Reads a fixed list of `run.json` files and writes `web/src/data/evaluation.json`, which the `/evaluation` page renders. The runs are:
+- test splits of FEVER and RAGTruth verification;
+- retrieval;
+- extraction;
+- citation test and test_ood;
+- credibility;
+- the latency benchmark.
+
+**Choices worth defending.**
+- **Test runs only.** Dev runs were used to make choices, so their scores are optimistic.
+- **Every row carries its run folder, commit, date and command.** The page links each number to its evidence.
+- **Deterministic output** (`sort_keys`, no timestamp). `--check` regenerates in memory and compares with the committed file. `tests/test_web_data.py` runs it, so an edited or stale file fails the build.
+- **A "not measured yet" list lives in the script**, so the dashboard states what is missing (LLM judge, concurrency, labeller agreement…).
+- **Verification tables include flag recall and precision**, not just macro-F1. On RAGTruth the majority class has the best accuracy (0.914) while catching nothing, and the page says so in the table description.
+
+**Python worth knowing.** `next(RESULTS_DIR.glob(...))` takes the first match of a pattern. It raises `StopIteration` if the run is missing, so the script fails loudly rather than producing a table with holes.
+
+### `eval/build_gallery.py`
+**Analogy.** A binder of past drafts with the desk's *actual* memos clipped on, each stamped with the date and the edition of the desk that wrote it.
+
+**What it does.** Runs the free default pipeline (`Checker(RuleBasedExtractor(), nli-xsmall)`) on:
+- **3 constructed examples** (`eval/gallery/constructed.json`): satire source, wrong footnotes, contradiction plus an uncited claim. URLs use the reserved `.example` domain (RFC 2606), so no real site is imitated, and the texts are written by us.
+- **4 real RAGTruth answers** (MIT licence), picked by a **fixed rule written before looking at results**: dev split, manifest order, QA only, the first 2 that annotators flagged and the first 2 they did not. That prevents cherry-picking flattering examples. Human-marked spans are kept and shown next to our verdicts.
+
+It writes `web/src/data/examples.json` with each input, its report, and `generated` (date, commit, dirty flag, command, verifier).
+
+**Details.**
+- `meta.seconds` is set to 0 before saving. Timing varies per machine and would change the file on every rebuild; the benchmark is where timing lives.
+- The test requires `dirty: false`, so the gallery must be built from committed code. That is why the scripts were committed first and the data in a second commit.
+
+**What the gallery already showed (M8 material, written in `eval/gallery/README.md`).**
+- On the satire page, the whole-page premise including "all stories on this site are fictional" gave "not enough info", even though the page contains the claim almost word for word. Given only that sentence, the verifier says "supported".
+- RAGTruth 12281: meta-sentences like "Unable to answer based on given passages" are treated as factual claims.
+
+### `api/export_openapi.py`
+Writes `app.openapi()` (the schema FastAPI builds from the Pydantic models) to `web/openapi.json`, with sorted keys and a trailing newline so the same schema always gives the same bytes. It is the first link in the chain: Pydantic model → OpenAPI JSON → TypeScript types. `tests/test_web_data.py::test_openapi_file_matches_the_api` fails when it is stale.

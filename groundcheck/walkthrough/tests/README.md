@@ -107,3 +107,24 @@ Locally: 146 passed, 3 skipped (the opt-in model tests, which pass with `GROUNDC
 **A slow test that pointed at a real problem.** The fallback test took 5.4 s because `connect` waited for the pool's timeout. That would also delay a real start-up, so the code was fixed: it now makes a direct connection attempt first, and the test takes 0.13 s.
 
 Locally: 243 passed, 4 skipped (opt-in model and live-service tests; the live backend tests pass with the services running).
+
+## M7 test files
+| File | What it pins down |
+|---|---|
+| `tests/test_web_data.py` | Three generated files stay honest: (1) `web/openapi.json` equals the live API's schema; (2) `evaluation.json` equals what `build_dashboard.py --check` regenerates from the saved runs; (3) every gallery report validates as a `CheckReport`, has 3 disclaimers, one source report per input, claim spans that point into *its* answer, human spans in range, constructed inputs identical to `constructed.json`, and was built from a clean tree. |
+| `web/src/lib/segments.test.ts` | Splitting an answer for highlighting: no characters lost; earlier claim wins on overlap; spans past the end are clamped; human spans cut inside a claim; empty text. |
+| `web/src/lib/api.test.ts` | Error mapping: a FastAPI 422 list becomes "sources → 0: …"; `Retry-After` is read on 429 and 503; a non-JSON 502 page does not crash. |
+| `web/src/components/ReportView.test.tsx` | Uses a **real gallery report** as its fixture: every claim is highlighted and focusable; the first is selected; Enter selects another and the evidence panel follows; every disclaimer is on screen; sources say "claim 1", never the internal id "c0". |
+| `web/src/components/CheckForm.test.tsx` | Client-side validation messages; a source sends only its active field (URL or text); with `fetch` stubbed, a network failure shows "Could not reach the API" and a link to the examples; a 503 shows "Try again in 7 seconds". |
+
+**Testing Library's idea.** Query the page the way a user perceives it: `getByRole("button", { name: /Claim 2/ })`, `getByLabelText("AI answer")`. A test that finds elements by role and label also checks that screen readers can find them.
+
+**Stubbing `fetch`.** `vi.stubGlobal("fetch", vi.fn().mockRejectedValue(...))` replaces the browser's `fetch` for one test, the same idea as our Python fakes: no network, deterministic, fast. `vi.unstubAllGlobals()` in `afterEach` restores it.
+
+**Two bugs found by looking at the real page** (in a browser via Playwright screenshots, not by a unit test):
+- Source cards said "claims c0, c2" (internal ids) while the page numbers claims 1, 2, 3. Fixed, and now covered by a test.
+- Every dashboard row was bold, not just the default, because a `<th>` is bold by default and `font-[inherit]` inherited from the wrong place.
+
+Also from the screenshots: a "Supported" verdict with a 6% model score looked contradictory. The panel now explains that the default counts support from 5%.
+
+Locally: Python 246 passed, 4 skipped; web 17 passed.
