@@ -61,6 +61,16 @@ count once. Stories expire exactly through a query filter, a sweeper deletes the
 Cloudinary images and claims each one atomically so several instances can run it, and a delayed
 TTL index is the safety net."
 
+## Web app story (M4), 60 seconds
+
+"The frontend is React with Redux Toolkit and RTK Query. The access token lives only in memory; on
+load I call the refresh endpoint once with the httpOnly cookie, and protected routes wait on a
+'checking' state instead of redirecting. Because refresh tokens rotate, token refresh is
+single-flight: parallel 401s share one promise and then retry. Server data is cached by RTK Query
+with tags, so a new post invalidates the feed; likes are optimistic across every cached copy of a
+post with rollback. Tests render the real app and fake only the network with MSW, and they found a
+real bug where remounting a form hid its success message."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.

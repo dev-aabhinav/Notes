@@ -1,84 +1,33 @@
-# `client/src/App.tsx`: placeholder home page that checks the API
+# `client/src/App.tsx`: providers and the start-up session check
+
+> Rewritten in M4. The M0 version was a single "API: up/down" page; the concepts it introduced
+> (components, `useState`, `useEffect` and its cleanup) are explained in the M0 summary and reused here.
 
 ## What this file is for
-
-The only page in M0. It proves the whole chain works end to end: browser → Vite dev server (or
-Vercel later) → `/api` proxy → Express → response. The real app replaces it in M4.
-
-**Hostel analogy.** Before the hostel opens, you pick up the room's internal phone and dial the
-office: if someone answers, the line works. The page shows "API: up" or "API: down".
+Wraps the app in the Redux `Provider`, checks the session once at start-up, and renders the router.
 
 ## Concepts first used here
 
-### React component
-A function that returns JSX (HTML-like syntax that compiles to `React.createElement` calls).
-React calls it to get what to show, and calls it again whenever its state changes ("re-render").
+### Provider (React context)
+`<Provider store={store}>` puts the store in React **context**: any component below can reach it
+with `useAppSelector`/`useAppDispatch` without passing it through props.
 
-### `useState`
-`const [apiStatus, setApiStatus] = useState<ApiStatus>('checking')` keeps a value between renders.
-Calling `setApiStatus('up')` stores the new value and schedules a re-render. `<ApiStatus>` tells
-TypeScript the only allowed values.
+### Dependency injection for tests
+`App` takes `store` and `router` as props instead of creating them. `main.tsx` passes a browser
+router; tests pass a fresh store and a **memory** router at any URL (`test/render.tsx`).
 
-### `useEffect`
-Runs code **after** React has put the component on screen; used for side effects (network calls,
-subscriptions, timers). The second argument `[]` means "run once after the first render". The
-function it returns is the **cleanup**, run when the component is removed (and, in development
-StrictMode, once right after mounting to expose missing cleanups).
-
-### `import.meta.env`
-Vite replaces `import.meta.env.VITE_...` with values from `.env` files at build time. Only
-variables starting with `VITE_` are exposed, and everything exposed ends up in public JavaScript.
+### `useEffect` with StrictMode
+In development StrictMode runs every effect twice (mount → cleanup → mount). `SessionBootstrap`
+would call `refreshSession` twice, but the second call joins the first one's in-flight promise
+(the mutex in `baseQuery.ts`), so only one request is sent. Two rotations of the refresh token on
+every page load would be wasteful.
 
 ## Block by block
+- `SessionBootstrap`: on mount, `refreshSession(dispatch)` → status becomes `authenticated` or
+  `anonymous`. `void` marks the promise as deliberately not awaited (lint rule). It renders its
+  children straight away; `RequireAuth` decides what to show while status is `checking`.
+- `App`: `Provider` → `SessionBootstrap` → `RouterProvider`. `router ?? createBrowserRouter(routes)`
+  is a fallback default.
 
-```tsx
-type ApiStatus = 'checking' | 'up' | 'down';
-```
-A union of string literals: the status can only be one of these three. A typo like `'Up'` is a compile error.
-
-```tsx
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
-```
-Defaults to the relative path `/api`, which hits the same origin as the page. ADR 0011 explains
-why the API is kept same-origin (first-party refresh cookie).
-
-```tsx
-useEffect(() => {
-  const controller = new AbortController();
-  fetch(`${API_BASE}/health`, { signal: controller.signal })
-    .then((res) => setApiStatus(res.ok ? 'up' : 'down'))
-    .catch((err: unknown) => {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setApiStatus('down');
-    });
-  return () => controller.abort();
-}, []);
-```
-
-- `fetch` returns a promise of a `Response`. `res.ok` is `true` for status 200–299.
-- `fetch` only rejects on **network** failure (server unreachable, CORS block). An HTTP 500 still
-  *resolves*, which is why we check `res.ok` in `.then` *and* handle `.catch`.
-- `AbortController`: the cleanup calls `controller.abort()`, which cancels the request if the
-  component disappears first. The cancelled fetch rejects with an `AbortError`, which we ignore,
-  because it is not "API down", just "nobody is waiting any more".
-- In development, React StrictMode mounts → cleans up → mounts again, so you see one aborted request
-  and one real one in DevTools. That is expected; it proves the cleanup works.
-
-```tsx
-<main className="flex min-h-screen ... dark:bg-slate-950 dark:text-slate-100">
-```
-Tailwind utility classes: `flex` (flexbox), `min-h-screen` (at least the viewport height),
-`dark:` variants apply when `<html class="dark">` (set up in `index.css`).
-
-```tsx
-<p role="status">API: <span data-status={apiStatus}>{apiStatus}</span></p>
-```
-`role="status"` makes screen readers announce changes politely. `data-status` gives tests and CSS
-a stable hook.
-
-## Tests (`App.test.tsx`)
-
-| Case | Expectation |
-|---|---|
-| `/api/health` returns 200 | shows "up"; fetch was called with `/api/health` |
-| network failure | shows "down" |
+*Remove `SessionBootstrap` and:* every reload looks like a logout: status stays `checking` forever
+and protected pages show a spinner.

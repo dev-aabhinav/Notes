@@ -1,17 +1,21 @@
-# `client/src/main.tsx`: the browser entry point
+# `client/src/main.tsx`: browser entry point
 
-`index.html` loads this file. It finds `<div id="root">` and tells React to render `<App />` inside it.
+> Updated in M4 (it used to render `<App />` with no arguments).
 
-```tsx
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
-```
+## What this file is for
+The file Vite loads first (`index.html` → `<script src="/src/main.tsx">`). It creates the store and
+the browser router once, applies the theme, and mounts React into `<div id="root">`.
 
-- `createRoot` is React 18+'s API, which enables concurrent rendering.
-- `!` (non-null assertion) tells TypeScript "this element definitely exists". `getElementById`
-  returns `HTMLElement | null`; we know `index.html` contains it. If someone removed the div, React
-  would throw at startup, which is a loud, obvious failure.
-- `import './index.css'`: Vite bundles CSS imported from JS; Tailwind generates only the classes
-  actually used.
-- `StrictMode`: development-only double rendering/effects to surface bugs like effects without
-  cleanup. Important for us in M5, where a missing cleanup means duplicate socket listeners
-  (every message would appear twice). No effect in production builds.
+## Block by block
+- `import './index.css'`: Vite bundles the Tailwind CSS.
+- `makeStore()`: one store for the lifetime of the tab.
+- `applyTheme(store.getState().theme.theme)`: makes sure `<html class>` and `localStorage` match the
+  store at start-up (the inline script in `index.html` already set the class; this keeps them
+  consistent). Side effect: the starting theme gets saved even if it came from the OS preference.
+- `createBrowserRouter(routes)`: uses the real URL bar and history (`pushState`).
+- `createRoot(...).render(<StrictMode>...)`: React 18+ root API. `!` tells TypeScript the element
+  exists (it's in `index.html`).
+
+### Concept: StrictMode
+Development only: renders and runs effects twice to expose effects without cleanup. It's why the
+refresh mutex matters even on a single page load (see `App.tsx.md`).

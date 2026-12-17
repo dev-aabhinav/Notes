@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md). Each has what/why, interview Q&As and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -76,7 +76,31 @@ If it hasn't been measured, say **"not measured yet"**.
        "Updated in M3" sections of `upload.ts`, `errors.ts`, `services/media.md`, `routes/users.ts`, `app.ts`, `server.ts`, `services/auth.ts`, `ci.yml` →
        [`bench/feed-query-plan.mts`](walkthrough/bench/feed-query-plan.mts.md) →
        tests: [`helpers/social.ts`](walkthrough/server/test/helpers/social.ts.md), [`m3-tests.md`](walkthrough/server/test/m3-tests.md)
-   12. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   12. **M4 web app**, in the order a page load runs: [`index.html`](walkthrough/client/index.html.md) (no-flash script) →
+       [`main.tsx`](walkthrough/client/src/main.tsx.md) → [`App.tsx`](walkthrough/client/src/App.tsx.md) →
+       [`app/store.ts`](walkthrough/client/src/app/store.ts.md), [`app/hooks.ts`](walkthrough/client/src/app/hooks.ts.md) →
+       [`features/auth/authSlice.ts`](walkthrough/client/src/features/auth/authSlice.ts.md), [`features/theme/themeSlice.ts`](walkthrough/client/src/features/theme/themeSlice.ts.md) →
+       [`api/api.ts`](walkthrough/client/src/api/api.ts.md) → [`api/baseQuery.ts`](walkthrough/client/src/api/baseQuery.ts.md) (most important) →
+       [`authApi`](walkthrough/client/src/api/authApi.ts.md), [`usersApi`](walkthrough/client/src/api/usersApi.ts.md),
+       [`friendsApi`](walkthrough/client/src/api/friendsApi.ts.md), [`postsApi`](walkthrough/client/src/api/postsApi.ts.md) (optimistic likes),
+       [`storiesApi`](walkthrough/client/src/api/storiesApi.ts.md), [`types`](walkthrough/client/src/api/types.ts.md) →
+       [`routes.tsx`](walkthrough/client/src/routes.tsx.md) → [`components/guards.tsx`](walkthrough/client/src/components/guards.tsx.md),
+       [`Layout`](walkthrough/client/src/components/Layout.tsx.md) →
+       pages: [`auth`](walkthrough/client/src/pages/auth.tsx.md), [`FeedPage`](walkthrough/client/src/pages/FeedPage.tsx.md),
+       [`PostPage`](walkthrough/client/src/pages/PostPage.tsx.md), [`ProfilePage`](walkthrough/client/src/pages/ProfilePage.tsx.md),
+       [`FriendsPage`](walkthrough/client/src/pages/FriendsPage.tsx.md), [`SearchPage`](walkthrough/client/src/pages/SearchPage.tsx.md),
+       [`SettingsPage`](walkthrough/client/src/pages/SettingsPage.tsx.md), [`NotFoundPage`](walkthrough/client/src/pages/NotFoundPage.tsx.md) →
+       components: [`PostCard`](walkthrough/client/src/components/PostCard.tsx.md), [`Composer`](walkthrough/client/src/components/Composer.tsx.md),
+       [`Comments`](walkthrough/client/src/components/Comments.tsx.md), [`Stories`](walkthrough/client/src/components/Stories.tsx.md),
+       [`FriendButton`](walkthrough/client/src/components/FriendButton.tsx.md), [`UserRow`](walkthrough/client/src/components/UserRow.tsx.md),
+       [`Avatar`](walkthrough/client/src/components/Avatar.tsx.md), [`ThemeToggle`](walkthrough/client/src/components/ThemeToggle.tsx.md),
+       [`ui`](walkthrough/client/src/components/ui.tsx.md) →
+       [`lib/errors.ts`](walkthrough/client/src/lib/errors.ts.md), [`lib/time.ts`](walkthrough/client/src/lib/time.ts.md) →
+       "Updated in M4" sections of `index.css`, `package.json`, `.env.example` →
+       tests: [`test/server.ts`](walkthrough/client/src/test/server.ts.md), [`test/setup.ts`](walkthrough/client/src/test/setup.ts.md),
+       [`test/render.tsx`](walkthrough/client/src/test/render.tsx.md), [`api/baseQuery.test.ts`](walkthrough/client/src/api/baseQuery.test.ts.md),
+       [`App.test.tsx`](walkthrough/client/src/App.test.tsx.md)
+   13. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 

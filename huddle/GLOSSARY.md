@@ -105,3 +105,22 @@ Analogy first, then the technical meaning. Grows every milestone. (M0–M3 terms
 | **Sweeper** | the warden's rounds removing expired notices | periodic background job that cleans up expired data |
 | **Tiebreak key** | adding room number when two names match | a unique field added to a sort so the order is total |
 
+
+## M4: web app
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **Accessible name** | the name tag a blind visitor's guide reads out | text assistive tech announces for an element (label, `aria-label`, content) |
+| **`aria-pressed` / `role="alert"` / `role="status"`** | a switch that says on/off; a shout; a quiet note | ARIA attributes: toggle state; announce immediately; announce politely |
+| **Closure (stale)** | a photo of the board taken earlier: it won't show new notices | a function keeps the variables of the render it was created in |
+| **Infinite query** | a stack of notice pages, fetching the next only when asked | RTK Query endpoint that keeps all loaded pages and fetches the next by cursor |
+| **Layout route** | the hostel corridor every room opens onto | route with an element and `<Outlet />` but no path of its own |
+| **Listener middleware** | the warden's assistant who acts after each register entry | Redux middleware that runs side effects in response to actions |
+| **MSW (Mock Service Worker)** | a trained friend answering the real intercom with scripted replies | intercepts network requests in tests (or the browser) and returns fake responses |
+| **Object URL** | a temporary pass for a photo you're still holding | `blob:` URL pointing to an in-memory file; must be revoked to free memory |
+| **Optimistic update** | saying "court booked" while walking to the office, cancelling if refused | update the UI before the server confirms, roll back on failure |
+| **Provider (context)** | the hostel PA system: everyone inside can hear it | React context making a value (the store) available to all descendants |
+| **RTK Query tag** | a label on a notice ("mess menu"); changing the menu takes down every notice with that label | cache key group: queries provide, mutations invalidate, invalidated queries refetch |
+| **Single-flight / promise mutex** | one student goes to renew the ID cards, the others wait for them | share one in-flight promise so concurrent callers trigger one operation |
+| **StrictMode** | a fire drill: doing everything twice to check you clean up | dev-only React mode that double-invokes renders and effects |
+| **`useEffectEvent`** | a phone that always reaches whoever is on duty now | React hook for a function effects can call that always sees the latest state |
