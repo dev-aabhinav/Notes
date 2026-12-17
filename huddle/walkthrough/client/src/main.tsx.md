@@ -23,3 +23,8 @@ refresh mutex matters even on a single page load (see `App.tsx.md`).
 ## Updated in M5
 `const realtime = createRealtime(store)` creates the one socket for the tab (not connected yet)
 and passes it to `App`. Created at module level, like the store, so it exists exactly once.
+
+## Updated in M6
+
+`createCallManager(store, realtime.socket)`: one manager for the app's lifetime, sharing the
+realtime socket (signaling) and the store (call state), passed to `<App calls={calls}>`.

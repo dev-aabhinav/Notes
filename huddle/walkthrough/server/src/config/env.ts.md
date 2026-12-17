@@ -136,3 +136,15 @@ documenting M2; now tested.)
 - All three Cloudinary variables, or none. Two out of three is a configuration mistake: fail fast
   with "Set all three CLOUDINARY_* variables, or none of them".
 - In production, they are required (a live site without uploads is broken, not "optional").
+
+## Updated in M6: STUN and TURN settings
+
+- **`STUN_URLS`**: comma-separated, default Cloudflare's and Google's free STUN servers, turned
+  into an array by `splitUrls` (trims, drops empties).
+- **`TURN_URLS`**, **`TURN_SECRET`** (≥ 32 characters if set), **`TURN_TTL_SECONDS`** (60–86,400,
+  default 3,600).
+- `superRefine` rejects any URL that isn't `stun:`, `turn:` or `turns:` (a typo like `http://`
+  would otherwise only show up as calls that silently never relay), and requires both TURN
+  variables or neither: half a TURN setup is always a mistake, better caught at startup.
+- What would break if removed: a misconfigured TURN server would be discovered by users whose
+  calls fail on strict networks, not by the deploy failing.

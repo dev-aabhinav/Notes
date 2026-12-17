@@ -24,3 +24,8 @@ ESLint reads code (without running it) and reports likely bugs. CI fails on any 
   `_req`, `_next`), the convention for "intentionally unused".
 - **`prettier` last:** turns off ESLint's formatting rules so ESLint (bugs) and Prettier (layout)
   never fight over the same thing.
+
+## Updated in M6
+
+Node globals now also apply to `e2e/**/*.ts`, `bench/**/*.mts` and root `*.ts` files (the
+Playwright configs); `playwright-report/` and `test-results/` are ignored.

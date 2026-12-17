@@ -56,3 +56,8 @@ instantly and is deduped against the `message:new` broadcast that also arrives.
 - The typing idle timer: "typing…" would stay on after the person stopped (until the 6 s expiry).
 - Rendering the outbox: messages would vanish between pressing Send and the ack, and failed ones
   would be lost silently.
+
+## Updated in M6
+
+In a direct chat, the header shows `<CallButtons peer={peer} />` (📞 and 🎥). Group chats have
+no call buttons (calls are 1:1).

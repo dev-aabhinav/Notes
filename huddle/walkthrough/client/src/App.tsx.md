@@ -36,3 +36,9 @@ and protected pages show a spinner.
 `App` takes a `realtime` prop and wraps the router in `<RealtimeProvider realtime={realtime}>`,
 inside the Redux `Provider` (the provider reads `auth.status` from the store). Tests pass a realtime
 object built on a fake socket.
+
+## Updated in M6
+
+`App` takes a `calls` prop (the call manager) and provides it with `<CallContext value={calls}>`
+inside the realtime provider, so any component can start or answer a call. Passed in rather than
+created here so tests can inject one built with fakes.

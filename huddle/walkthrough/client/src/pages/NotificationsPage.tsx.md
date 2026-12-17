@@ -17,3 +17,7 @@ badge count to 0 directly instead of invalidating, so the list is NOT refetched:
 sees which ones were new. Next time the list loads, they show as read.
 
 What would break if removed: the bell badge would never go down.
+
+## Updated in M6
+
+`call_missed` reads "You missed a call from X" and links to `/calls`.

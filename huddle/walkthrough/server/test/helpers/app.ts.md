@@ -27,3 +27,7 @@ keeps tests honest: if sign-up breaks, every test that depends on it fails loudl
 `createTestApp` now uses `buildApp` and also returns `hub` and `chats`, so
 `startRealtimeServer` can attach Socket.IO to the very same services the REST routes use (one
 hub: a REST image upload broadcasts to sockets connected in the same test).
+
+## Updated in M6
+
+`callRingMs` option passed through to `buildApp`, and `calls` returned with the app.

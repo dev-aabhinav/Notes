@@ -114,3 +114,40 @@ over REST. Without it the default is 1 MB, so a client could make the server par
 - The room check on typing: anyone could show "typing..." in any chat whose id they know.
 - Zod parsing: a payload like `{ seq: "1e9" }` or an object instead of a string reaches queries.
 - The limiter: one script could send thousands of messages a second.
+
+## Updated in M6: calls and `auth:refresh`
+
+### The expiry timer moved into the connection handler
+Before M6 the handshake middleware set the timer. Now the middleware only stores
+`socket.data.expiresAt`, and the connection handler owns a `scheduleExpiry()` function, because
+the timer must be **movable**: `auth:refresh` replaces the token and pushes the expiry later.
+The disconnect handler clears it.
+
+### `auth:refresh`
+The client sends a new access token on the open socket about a minute before the old one
+expires. The handler verifies it with the same function as the handshake
+(`verifyAccessTokenClaims`), refuses a token for a different user (`WRONG_USER`, 403: a token
+must never move a connection to another identity), stores the new expiry and re-schedules the
+timer. Why: reconnecting gets a **new socket id**, and a call is bound to socket ids, so a
+reconnect every 15 minutes would cut every call. The rule "a socket never outlives its token"
+still holds: if the client stops refreshing (logged out, session revoked), the timer fires.
+
+### A reusable window limiter
+`createMessageLimiter` became `createWindowLimiter(max, windowMs)` returning `{ allow, forget }`,
+used twice: messages per **user** (30 / 10 s) and call signals per **socket** (200 / 10 s, a call
+needs a few dozen). `forget(socket.id)` on disconnect keeps the map from growing with every socket
+that ever connected.
+
+### Call handlers
+`call:invite`, `call:accept`, `call:decline`, `call:hangup`, `call:signal` go through the same
+`on(event, schema, handler)` wrapper (validate, run, ack). They pass `socket.id` to the service
+because the call is tied to this exact tab. On disconnect, `calls.socketGone(socket.id)` ends any
+call this tab was in (errors are logged, never thrown, so presence cleanup still runs).
+
+### What would break if removed (M6 parts)
+- `auth:refresh`: every call drops when the caller's or callee's token expires (≤ 15 minutes).
+- The `WRONG_USER` check: someone could attach their token to another person's open socket
+  (only possible from that person's browser, but there is no reason to allow it).
+- The signal limiter: someone in a call could flood the other browser through our relay.
+- `socketGone` on disconnect: closing a tab mid-call would leave the other person in a call with
+  nobody until the liveness check ran.

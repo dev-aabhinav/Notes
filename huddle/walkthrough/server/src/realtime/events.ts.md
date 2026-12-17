@@ -43,3 +43,14 @@ like `chat-123` vs `chat:123` (which would silently send to an empty room).
 ## What would break if removed
 Nothing at runtime (types are erased), but every emit and handler would be untyped: renaming an
 event or a field would no longer show the places that need changing.
+
+## Updated in M6
+
+- Server → client: `call:incoming` (a `CallView`), `call:accepted { callId }`,
+  `call:ended { callId, status, reason }`, `call:signal { callId, data }`.
+- Client → server: `auth:refresh` (ack `{ expiresAt }`), `call:invite` (ack `{ call }`, required),
+  `call:accept`, `call:decline`, `call:hangup` (optional acks), `call:signal` (no ack: dozens are
+  sent per call and the sender can't do anything useful with a failure).
+- `SocketData.expiresAt`: the current token's expiry in ms, read by the expiry timer.
+- The client keeps its own copy (`client/src/realtime/events.ts`); the compiler checks both sides
+  use the same names and payloads.

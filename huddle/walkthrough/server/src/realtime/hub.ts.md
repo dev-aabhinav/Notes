@@ -59,3 +59,17 @@ function in `ServerToClientEvents`, so `toUsers(ids, 'presence', wrongShape)` do
   need a running socket server, and an import cycle would appear (socket → chats → socket).
 - Without `joinChat`, a new chat would reach its members only after they reconnect.
 - Without `disconnectUser`, a revoked session keeps receiving messages until its token expires.
+
+## Updated in M6: one-socket emits and liveness
+
+- **`toSocket(socketId, event, ...)`**: `io.to(socketId)`. Every socket is automatically in a
+  room named after its own id, so a single tab can be addressed like a room. Used for
+  `call:accepted` and `call:signal`.
+- **`toUserExcept(userId, socketId, ...)`**: `io.to(userRoom).except(socketId)`: all my tabs but
+  the one that answered (`answered_elsewhere`).
+- **`socketAlive(socketId)`** and **`userConnected(userId)`**: `io.in(room).fetchSockets()` and
+  check the length. `fetchSockets` returns the sockets in a room; with the Redis adapter (M7) it
+  asks every instance and waits for their answers, so the same code stays correct when scaled
+  out. It is a network round trip there, so it is used only at call setup, not per message.
+- What would break if removed: per-socket signaling (offers would go to every tab), the
+  busy/offline checks, and the crashed-server cleanup.

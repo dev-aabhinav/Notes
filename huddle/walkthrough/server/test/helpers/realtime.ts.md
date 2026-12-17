@@ -39,3 +39,8 @@ server), so test files don't leak open handles.
 
 ## What would break if removed
 Socket behaviour (auth, delivery, typing, presence) could only be tested by hand in a browser.
+
+## Updated in M6
+
+`startRealtimeServer` accepts `callRingMs` (so the timeout test takes 400 ms) and passes the calls
+service to the socket server; `close()` also calls `calls.close()` so no ring timer outlives a test file.

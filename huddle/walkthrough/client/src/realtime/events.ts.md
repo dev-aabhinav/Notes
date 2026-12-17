@@ -9,3 +9,9 @@ Why a copy and not a shared package: the client and server are separate builds w
 type files; a shared package would add build setup for about 60 lines. The cost: the two must be
 kept in sync by hand. `docs/SOCKET_EVENTS.md` is the contract both follow, and the tests on each
 side check the shapes they rely on. A shared `packages/types` workspace is an option if it grows.
+
+## Updated in M6
+
+Mirrors the server's new events: `call:incoming`, `call:accepted`, `call:ended`, `call:signal`
+(server → client) and `auth:refresh`, `call:invite`, `call:accept`, `call:decline`, `call:hangup`,
+`call:signal` (client → server). See the server walkthrough of `events.ts`.

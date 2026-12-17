@@ -39,3 +39,9 @@ failed before the fix).
 
 What would break if removed: deleted users' chats, messages, previews and "X liked your post"
 entries would remain.
+
+## Updated in M6
+
+Step 6: `deleteCallsOf(userId)` removes every call the deleted user took part in, on both sides,
+like their direct chats. The other person's history loses those rows; keeping them would mean
+showing calls with a user who no longer exists.

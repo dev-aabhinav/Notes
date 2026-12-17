@@ -37,3 +37,19 @@ docker compose up -d --wait mongo redis
 ```bash
 docker compose down
 ```
+
+## Updated in M6: a local TURN server (coturn)
+
+### The `turn` service
+- `image: coturn/coturn:4.7`, under `profiles: ['turn']`: a **profile** means it only starts when
+  asked (`docker compose --profile turn up -d turn`), so a normal `docker compose up` doesn't run it.
+- `network_mode: host`: the container uses the machine's network directly. TURN allocates a UDP
+  port per relayed call (here 49160–49200); publishing a range through Docker's port mapping is
+  slow and NAT inside Docker confuses the addresses TURN advertises. Host networking works on
+  Linux; Docker Desktop (Mac/Windows) would need the ports published instead (noted in the file).
+- Flags: `--use-auth-secret` + `--static-auth-secret=$${TURN_SECRET}` (the HMAC credentials
+  scheme; `$$` stops Compose from substituting it, so the variable reaches the container and coturn's
+  start script expands it there), `--realm`,
+  `--fingerprint`, `--no-cli`, no TLS/DTLS (local only), `--allow-loopback-peers` (lets a relay
+  reach 127.0.0.1, needed when both browsers are on this machine; **dev only**), logs to stdout.
+- Checked by experiment: with the right secret Chromium got a `relay` candidate, with a wrong one none.

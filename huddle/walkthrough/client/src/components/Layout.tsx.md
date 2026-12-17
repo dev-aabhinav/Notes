@@ -51,3 +51,7 @@ Classes without a prefix apply to phones; `sm:` applies from 640 px up (mobile-f
   "3 unread notifications" so screen readers hear the meaning, not just "3".
 - **Mobile**: under the `sm` breakpoint the nav shows emoji icons (🏠 💬 👥) instead of words to fit;
   each link has an `aria-label`, and the emoji are `aria-hidden`.
+
+## Updated in M6
+
+Renders `<CallOverlay />` after `<main>`, so an incoming call shows on every page.

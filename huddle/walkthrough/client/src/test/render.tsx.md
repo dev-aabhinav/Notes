@@ -12,3 +12,8 @@ Because it renders the real `App` and `routes`, tests cover guards, layouts and 
 ## Updated in M5
 `renderApp` also creates a `FakeSocket` and `createRealtime(store, () => socket.asSocket())`, passes
 the realtime object to `App`, and returns `socket` and `realtime` so tests can play the server.
+
+## Updated in M6
+
+`renderApp` builds a call manager with `fakeCallDeps()` and returns `calls` and `webrtc` (the
+fakes' peers and streams) so tests can play the network.

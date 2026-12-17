@@ -41,3 +41,7 @@ leak state into each other.
 
 ## Updated in M5
 Adds `chat: chatSlice.reducer` (connection, presence, typing, outbox).
+
+## Updated in M6
+
+Adds the `call` reducer (`features/call/callSlice.ts`).

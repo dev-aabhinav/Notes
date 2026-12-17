@@ -110,3 +110,25 @@ again and marks it read again, so it heals itself.
 - The `io server disconnect` branch: after 15 minutes the socket closes and never comes back.
 - `inFlight`: double sends on reconnect (harmless thanks to the server, but wasted).
 - The auth retry cap: a misconfigured server could trigger refresh requests forever.
+
+## Updated in M6: keeping the socket's token fresh
+
+### Why
+The server closes a socket when the token it was opened with expires (15 minutes). For chat,
+reconnecting is harmless. For a call it isn't: the call is bound to the socket id, and a
+reconnect gets a new one, so the call would drop.
+
+### How
+- **`tokenExpiry(token)`** decodes the JWT's middle part (base64url → JSON) and reads `exp`.
+  Reading a JWT needs no key; only **verifying** it does, and that is the server's job. A JWT is
+  signed, not encrypted: never put secrets in one.
+- **`scheduleRefresh()`** sets a timer for 60 seconds before expiry that calls `refreshSession`
+  (the same single-flight refresh REST uses after a 401).
+- **`store.subscribe(...)`**: whenever the access token in Redux changes (this timer, or a REST
+  refresh), and the socket is connected, emit `auth:refresh { token }` and re-schedule.
+  `lastToken` makes sure each new token is sent once.
+- On `connect`: the handshake just used the current token, so remember it and schedule.
+- `stop()` clears the timer (logout).
+
+### What would break if removed
+Every call would be cut when either person's token expired, at most 15 minutes in.

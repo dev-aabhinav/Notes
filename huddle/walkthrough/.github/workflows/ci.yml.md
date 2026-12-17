@@ -46,3 +46,10 @@ whatever registry served it. Tags like `8.0` can move; digests can't.
 
 Lesson for interviews: a red CI isn't always your code. Read the failing step first (here
 "Initialize containers", not "Test").
+
+## Updated in M6: the e2e job
+
+A second job, `e2e`, runs in parallel with `check`: MongoDB service, `npm ci`,
+`npx playwright install --with-deps chromium` (the browser build matching the installed
+`@playwright/test`, plus the Linux libraries it needs), `npm run e2e`, and on failure uploads the
+HTML report (`actions/upload-artifact`, kept 7 days) so a failure can be inspected.

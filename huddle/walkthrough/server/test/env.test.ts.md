@@ -28,3 +28,8 @@ with an error naming the bad variable.
 
 The `valid` object is the smallest correct config; each test changes one thing from it, so a
 failure points at exactly one rule.
+
+## Updated in M6
+
+Two tests: a `TURN_URLS` entry that is not `stun:`/`turn:`/`turns:` fails validation, and setting
+`TURN_URLS` without `TURN_SECRET` (or the reverse) fails. See `m6-tests.md`.

@@ -149,3 +149,10 @@ not start timers; tests call `sweepExpiredStories` directly instead.
   server too, and the callback runs when that is done; then MongoDB is disconnected and the process
   exits. Calling `server.close()` alone would wait forever: open WebSockets keep the HTTP server
   from finishing its close.
+
+## Updated in M6
+
+Passes `calls` to `attachSocketServer` and calls `calls.close()` during graceful shutdown (clears
+ring timers so they don't fire into a closing database connection). Calls in progress are not
+ended explicitly: their sockets disconnect, and the other side's disconnect handler or the
+liveness check finishes them (ADR 0030).

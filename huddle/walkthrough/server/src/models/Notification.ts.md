@@ -38,3 +38,8 @@ notification service ignores. Comments are not covered (two comments are two rea
 - The partial unique index: like/unlike spam floods the author's notifications.
 - The TTL index: the collection grows forever.
 - `{ actor }`: account deletion would scan the whole collection.
+
+## Updated in M6
+
+New type `call_missed` (actor = the caller, no post). Created for every unanswered call:
+cancelled, timed out, busy or offline. A declined call creates none: the callee chose not to answer.

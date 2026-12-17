@@ -25,3 +25,7 @@ Highlights the open chat on wide screens where list and chat are side by side.
 
 ## What would break if removed
 `peerIds` as a string: the effect would run on every render and spam `presence:get`.
+
+## Updated in M6
+
+A "Calls" link in the chat list header, to the call history.

@@ -33,3 +33,9 @@ meanings, two different types.
 ## Updated in M5
 New types mirroring the server's views: `ChatMember`, `Chat`, `Message`, `NotificationType`,
 `AppNotification` (named so it doesn't clash with the browser's built-in `Notification`).
+
+## Updated in M6
+
+`NotificationType` gains `call_missed`. New: `CallKind`, `CallStatus`, `CallEndReason`,
+`CallRecord` (the server's `CallView`), `SignalData` (its candidate typed as the browser's
+`RTCIceCandidateInit`) and `IceServersResponse`.

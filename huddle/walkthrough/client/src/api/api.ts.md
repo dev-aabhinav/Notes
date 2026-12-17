@@ -54,3 +54,8 @@ until a manual reload.
 ## Updated in M5
 New tag types: `Chats` (the list), `Chat` (one chat by id), `Messages` (reserved; histories are
 patched, not invalidated) and `Notifications` (list and unread count).
+
+## Updated in M6
+
+New tag type `Calls`, provided by the call history and invalidated by the call manager when a
+call ends.

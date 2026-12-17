@@ -215,3 +215,9 @@ upload routes can use the upload limiter.
   service to attach Socket.IO, which is why `buildApp` returns them.
 - Order matters: `notifications` is built before `friends` and `posts`, which depend on it.
 - New routers: `/api/chats` and `/api/notifications`, both behind `loggedIn`.
+
+## Updated in M6
+
+`buildApp` creates the calls service (`createCallService` with the hub, images, notifications and
+an optional `callRingMs` for tests), mounts `/api/calls` behind login, and returns `calls` so
+`server.ts` can hand it to the socket server and stop its timers on shutdown.
