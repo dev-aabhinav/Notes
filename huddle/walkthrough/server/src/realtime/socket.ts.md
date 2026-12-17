@@ -151,3 +151,39 @@ call this tab was in (errors are logged, never thrown, so presence cleanup still
 - The signal limiter: someone in a call could flood the other browser through our relay.
 - `socketGone` on disconnect: closing a tab mid-call would leave the other person in a call with
   nobody until the liveness check ran.
+
+## Updated in M7: Redis adapter, shared message limit, session:ready, Redis outages
+
+- **The adapter.** `io.adapter(createAdapter(pub, sub, { key: '<ns>:socket.io' }))` makes
+  `io.to(room).emit`, `fetchSockets`, `socketsJoin` and `disconnectSockets` work across instances.
+  Hostel analogy: the intercoms of both blocks are wired together.
+- **`WindowLimiter.allow` became async.** The message limit can now live in Redis:
+  - `SET key 0 PX window NX`, then `INCR`, in one MULTI. NX means "only if it doesn't exist", so
+    the window starts at the first message.
+  - It fails open, and logs through `throttledWarn` (once per 10 s with a skipped count, not 1,000
+    lines a second).
+  - The call-signal limit stays in memory: it is per socket, and a socket lives on one instance.
+- **`session:ready`.** It is emitted after the socket has joined its user and chat rooms, before
+  the presence broadcast. The client starts its catch-up on it. This fixed a real race from M5:
+  catch-up on `connect` could run before the joins, so a message stored in that gap was missed by
+  both catch-up and live delivery. Mutation check: emitting it earlier made the server test fail.
+- **Tracking disconnect work.** Each disconnect handler's promise goes into a `pending` set (in a
+  WeakMap keyed by the server). `socketHandlersIdle(io)` waits for all of them; shutdown and tests
+  call it before closing Redis.
+- **`withSafePublish` (after the outage drill).** The Redis adapter publishes every broadcast
+  fire-and-forget. When Redis is unreachable each publish rejects, nothing catches it, and Node
+  ends the process on an **unhandled promise rejection**. Both instances crashed in the drill. The
+  fix wraps the client in a **`Proxy`**, an object that intercepts property access:
+  - `publish` gets a `.catch` that logs (throttled) and returns 0;
+  - every other method is bound to the real client, because ioredis keeps its state on `this`.
+- **Recovery after an outage.** The client emits `close` when the connection drops and `ready` when
+  it is back. On `ready` after a `close`:
+  1. `presence.restore(all local sockets)`;
+  2. tell friends about users who are back online;
+  3. `io.local.emit('session:ready')`, so every open client runs its catch-up and fetches what
+     other instances could not deliver meanwhile.
+
+  `io.local` means "only this instance's sockets".
+
+What would break: without the safe publish, a Redis blip kills every instance. Without recovery,
+cross-instance messages from the outage stay unseen until a page reload.

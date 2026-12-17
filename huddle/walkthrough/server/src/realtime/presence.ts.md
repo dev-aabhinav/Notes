@@ -37,3 +37,35 @@ connections. (Redis in M7 adds expiry for the same reason.)
 ## What would break if removed
 - Counting per user: two tabs → closing one shows you offline to friends.
 - The interface: M7 would have to change every caller.
+
+## Updated in M7: a Redis version, heartbeats, and restore
+
+The memory version became wrong with two instances: each one counted only its own sockets. Now
+there are two implementations of `PresenceStore` (the interface paid off: callers did not change).
+
+**`createRedisPresence`** keeps:
+- `<ns>:presence:<userId>`: a **hash**, a small map stored under one key. Its fields are socket
+  ids, and each value is the instance that holds that socket.
+- `<ns>:instance:<instanceId>`: a **heartbeat** key with a 15 s expiry, rewritten every 5 s.
+
+New concepts:
+- **MULTI (a transaction).** `HSET` then `HLEN` run back to back, with nothing from another client
+  in between. If two instances add a user's first two sockets at the same moment, exactly one of
+  them sees count = 1 and announces "online". The contract test runs 10 at once.
+- **Heartbeats against crashes.** An instance that crashes never runs disconnect handlers, so its
+  entries would say "online" forever. Hostel analogy: each block's warden signs the register every
+  few minutes. A block whose signature is stale is assumed empty, and its names are wiped from the
+  board. `prune(userId)` deletes entries whose instance has no heartbeat, before counting.
+- **The alive cache (2 s).** It avoids asking Redis "is instance X alive?" for every user.
+- **`.unref()` on the heartbeat timer.** The timer alone does not keep Node running, so tests and
+  shutdown are not blocked by it.
+- **`close()`.** It stops the timer and deletes this instance's heartbeat at once ("this block is
+  closed now").
+- **`restore(entries)` (added after the Redis outage drill).** When Redis comes back (possibly
+  empty), it writes the heartbeat FIRST, then lists the open sockets again. Without the heartbeat
+  first, other instances would prune the restored entries straight away. It returns the users who
+  count as online again, so their friends can be told. The memory version returns `[]`, because
+  process memory cannot be lost while the process lives.
+
+What would break: without heartbeats, a crash leaves users online forever. Without MULTI, two
+simultaneous first tabs could both (or neither) announce "online".

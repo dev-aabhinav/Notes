@@ -25,3 +25,7 @@ Returns the fake typed as `HuddleSocket` (one cast in one place), so the rest of
 
 ## What would break if removed
 The chat UI tests would need a real API and socket server, making them slow and flaky.
+
+## Updated in M7
+`connect({ ready })` also fires `session:ready`, unless `ready: false`. A test can then check that
+nothing is fetched between `connect` and `session:ready`.

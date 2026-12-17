@@ -44,3 +44,14 @@ Socket behaviour (auth, delivery, typing, presence) could only be tested by hand
 
 `startRealtimeServer` accepts `callRingMs` (so the timeout test takes 400 ms) and passes the calls
 service to the socket server; `close()` also calls `calls.close()` so no ring timer outlives a test file.
+
+## Updated in M7
+- **`REDIS_URL_TEST`** (default `redis://localhost:6379`; CI sets it).
+- **New options.**
+  - `rateLimits` and `redisNamespace`.
+  - With a namespace, the helper makes its own Redis connections and Redis presence: one complete
+    "instance".
+- **`connect()` waits for `session:ready`**, not just `connect`. Otherwise a test could send before
+  the server joined the rooms, which is the same race the client had.
+- **`close()`** runs in shutdown order: sockets → calls → `io.close` → `socketHandlersIdle` →
+  presence → Redis.

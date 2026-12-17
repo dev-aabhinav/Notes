@@ -20,3 +20,8 @@
   timeout, which keeps the test fast without faking the clock for all of React.
 - **Asserting on what was sent**: `socket.sent('message:send')` lists every attempt; the test
   checks they share one `clientMessageId`.
+
+## Updated in M7
+New test: "starts the catch-up only when the server says the socket is in its rooms". It connects
+with `ready: false`, checks that no catch-up request was made, then sends `session:ready` and sees
+the `?after=` request. Mutation check: putting the catch-up back on `connect` fails it.

@@ -156,3 +156,22 @@ Passes `calls` to `attachSocketServer` and calls `calls.close()` during graceful
 ring timers so they don't fire into a closing database connection). Calls in progress are not
 ended explicitly: their sockets disconnect, and the other side's disconnect handler or the
 liveness check finishes them (ADR 0030).
+
+## Updated in M7: Redis at startup, a careful shutdown
+
+- **Startup.** If `REDIS_URL` is set: `connectRedis`, then `createRedisPresence`, and `redis` is
+  passed to both `buildApp` and `attachSocketServer`. Otherwise memory presence and no Redis. The
+  "listening" log says which mode it is in.
+- **Shutdown order** matters, because each step needs the next one still alive:
+  1. stop accepting connections;
+  2. `socketHandlersIdle(io)`: wait for disconnect handlers that are still writing presence and
+     `lastSeenAt`;
+  3. `presence.close()`;
+  4. `redis.close()`;
+  5. disconnect MongoDB.
+
+  This was found as "Connection is closed" errors in tests: Redis closed while disconnect
+  handlers were still publishing.
+- **Logger.** Pretty logs only in development AND at a terminal (`process.stdout.isTTY`).
+  Containers have no TTY, so they log JSON lines, which log collectors parse. pino-pretty is a dev
+  dependency that is not even installed in the production image.

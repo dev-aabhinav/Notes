@@ -55,3 +55,11 @@ healthRouter.get('/ready', async (_req, res) => {
 |---|---|
 | made liveness ping the DB | a DB outage triggers restart loops of healthy API instances |
 | returned 200 when the DB is down | the load balancer keeps sending users to an instance that can only fail |
+
+## Updated in M7: Redis in readiness
+
+`healthRouter` became `createHealthRouter({ redis })`, a factory: the router now needs a
+dependency. If the instance is configured with Redis, readiness also pings it and returns 503 if
+it is down, because without Redis presence and shared limits break. Without Redis configured, the
+`redis` check is simply absent. Liveness is unchanged: a Redis outage should not make the platform
+restart a healthy process, since restarting would not help.

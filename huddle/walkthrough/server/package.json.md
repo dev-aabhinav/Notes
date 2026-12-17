@@ -46,3 +46,9 @@ installed versions are pinned by the root `package-lock.json`.
 ## Updated in M5
 - Dependency `socket.io` (MIT): the real-time server.
 - Dev dependency `socket.io-client`: tests connect real client sockets to a real test server.
+
+## Updated in M7
+New dependencies (all MIT):
+- `ioredis`: the Redis client;
+- `@socket.io/redis-adapter`: Socket.IO across instances;
+- `rate-limit-redis`: a Redis store for express-rate-limit.

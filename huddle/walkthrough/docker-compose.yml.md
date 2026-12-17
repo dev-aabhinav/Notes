@@ -53,3 +53,7 @@ docker compose down
   `--fingerprint`, `--no-cli`, no TLS/DTLS (local only), `--allow-loopback-peers` (lets a relay
   reach 127.0.0.1, needed when both browsers are on this machine; **dev only**), logs to stdout.
 - Checked by experiment: with the right secret Chromium got a `relay` candidate, with a wrong one none.
+
+## Updated in M7
+MongoDB and Redis ports are published on `127.0.0.1` only. Neither has a password in development,
+so publishing on every interface would expose them to anyone on the same network.

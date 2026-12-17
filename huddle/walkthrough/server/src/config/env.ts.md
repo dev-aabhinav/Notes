@@ -148,3 +148,8 @@ documenting M2; now tested.)
   variables or neither: half a TURN setup is always a mistake, better caught at startup.
 - What would break if removed: a misconfigured TURN server would be discovered by users whose
   calls fail on strict networks, not by the deploy failing.
+
+## Updated in M7
+`REDIS_URL` is optional and must start with `redis://` or `rediss://` (the second one is TLS, which
+hosted Redis uses). Empty means single-instance mode. A misplaced comment about "one secret per
+purpose" was moved back above the check it describes.

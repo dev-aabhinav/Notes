@@ -53,3 +53,7 @@ A second job, `e2e`, runs in parallel with `check`: MongoDB service, `npm ci`,
 `npx playwright install --with-deps chromium` (the browser build matching the installed
 `@playwright/test`, plus the Linux libraries it needs), `npm run e2e`, and on failure uploads the
 HTML report (`actions/upload-artifact`, kept 7 days) so a failure can be inspected.
+
+## Updated in M7
+The check job sets `REDIS_URL_TEST: redis://localhost:6379`. The Redis service container was
+already there, and now the scaling tests use it.

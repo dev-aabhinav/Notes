@@ -60,3 +60,21 @@ there is no user yet.
 
 **Why limit uploads separately (20 / 15 min)?** Each upload costs Cloudinary credits and 5 MB of
 memory while it's processed; reading profiles costs almost nothing.
+
+## Updated in M7: counters in Redis, shared by all instances
+
+- **The problem.** With two instances behind a load balancer, in-memory counters double every
+  limit: 10 login attempts become 20.
+- **`storesFrom(redis)`.** It returns a function that makes a `RedisStore` (from `rate-limit-redis`)
+  per limiter. Each limiter has its own prefix `<ns>:rl:<name>:` (login, email, code, auth, api,
+  uploads), so the login and general limits for one IP never add to the same key. Without Redis it
+  returns `undefined`, which means express-rate-limit's default memory store.
+- **`sendCommand` through `client.call`.** rate-limit-redis works with any Redis library through
+  one "send this raw command" function.
+- **`passOnStoreError: true` = fail open.** If Redis is down, requests pass instead of every
+  request failing with 500. The trade-off: during an outage, logins are slowed only by argon2's
+  cost, and codes still have their attempt counter in MongoDB. The alternative, fail closed, would
+  lock every user out, including from logging in.
+
+Test: the scaling test logs in 4 times, alternating instances: `[401, 401, 401, 429]` with a limit
+of 3.

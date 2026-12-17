@@ -31,3 +31,7 @@ hub: a REST image upload broadcasts to sockets connected in the same test).
 ## Updated in M6
 
 `callRingMs` option passed through to `buildApp`, and `calls` returned with the app.
+
+## Updated in M7
+`createTestApp` accepts `redis`, passed to `buildApp`, so a test app can use shared rate-limit
+counters.

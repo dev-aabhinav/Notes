@@ -132,3 +132,12 @@ reconnect gets a new one, so the call would drop.
 
 ### What would break if removed
 Every call would be cut when either person's token expired, at most 15 minutes in.
+
+## Updated in M7: catch-up on `session:ready`
+- **The split.** `connect` now only flushes the outbox; the server queues those sends until setup
+  is done. The catch-up and the presence fetch moved to `session:ready`.
+- **Why.** On `connect` the server has not yet joined the socket to its chat rooms. A message
+  stored after the catch-up query but before the join was missed by both. Waiting for the server's
+  "ready" closes the gap, because anything stored later is delivered live.
+- **Bonus.** After a Redis outage the server sends `session:ready` again, and the same code fetches
+  what other instances could not deliver.

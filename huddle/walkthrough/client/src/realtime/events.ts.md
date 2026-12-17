@@ -15,3 +15,7 @@ side check the shapes they rely on. A shared `packages/types` workspace is an op
 Mirrors the server's new events: `call:incoming`, `call:accepted`, `call:ended`, `call:signal`
 (server → client) and `auth:refresh`, `call:invite`, `call:accept`, `call:decline`, `call:hangup`,
 `call:signal` (client → server). See the server walkthrough of `events.ts`.
+
+## Updated in M7
+The same `session:ready` entry as the server's copy. Both files must stay identical, or the
+compiler cannot catch a misspelled event.

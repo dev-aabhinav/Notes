@@ -104,3 +104,37 @@ to their user rooms, so the chat appears and works without anyone reconnecting.
   counts for future messages.
 - The `$elemMatch` "less than" filter: every repeated read event would broadcast a receipt.
 - The image cleanup in `catch`: failed sends leave orphan images in Cloudinary.
+
+## Updated in M7: `send()` from 9 database round trips to 6
+
+The load test showed both API processes at about 100% CPU and MongoDB at about 130%, with failures
+from 600 msg/s up. `send()` made 9 round trips per message:
+1. duplicate check;
+2. hydrated chat;
+3. friend check;
+4. `$inc` seq;
+5. insert;
+6. preview update;
+7. read-marker update;
+8. reading the new message back;
+9. populate the sender.
+
+Now there are 6:
+- **Lean chat read** with only `type` and `members.user`. "Lean" returns a plain object instead of
+  a Mongoose document, which skips the hydration cost.
+- **Friend check plus sender summary in one query:**
+  `User.findOne({ _id: me, friends: them }).select(SUMMARY_FIELDS)`. Null means not friends;
+  otherwise it is exactly the name and avatar the message view needs.
+- **No read-back.** The view is built from the saved document plus that sender.
+- **One update pipeline for the preview and my read marker.** An update pipeline (an array of
+  stages with `updatePipeline: true` in Mongoose 9) computes new values from the stored document
+  inside MongoDB, atomically:
+  - `lastMessage: $cond(stored seq < this seq, new preview, keep)`;
+  - `members: $map` over the members, `$max`-ing my two counters (never backwards).
+- **`$literal` around the preview.** In a pipeline, a string starting with `$` means a field path.
+  A user typing `$lastSeq` would have their text replaced by a number. `$literal` says "this is
+  data". It is covered by a test, and removing it fails the test.
+
+**Result.** Measured by running the old and new images alternately on the same stack:
+- the sustainable rate went from 500 to 1,000 messages/s;
+- at 800 and 1,000 msg/s the old code had 85–94% errors, the new code 0%.

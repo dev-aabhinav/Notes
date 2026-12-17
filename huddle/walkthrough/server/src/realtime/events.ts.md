@@ -54,3 +54,8 @@ event or a field would no longer show the places that need changing.
 - `SocketData.expiresAt`: the current token's expiry in ms, read by the expiry timer.
 - The client keeps its own copy (`client/src/realtime/events.ts`); the compiler checks both sides
   use the same names and payloads.
+
+## Updated in M7
+New server → client event `'session:ready': () => void`: "you are in your rooms now; anything
+missed can be fetched safely". It is sent after setup, and again after the server recovers from a
+Redis outage.
