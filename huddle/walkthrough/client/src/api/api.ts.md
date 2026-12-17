@@ -50,3 +50,7 @@ file.
 
 *Remove the tags and:* after posting, liking a friend request etc., lists on screen would stay stale
 until a manual reload.
+
+## Updated in M5
+New tag types: `Chats` (the list), `Chat` (one chat by id), `Messages` (reserved; histories are
+patched, not invalidated) and `Notifications` (list and unread count).

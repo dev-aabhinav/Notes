@@ -35,3 +35,8 @@ your floor.
 test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
 ```
 `jsdom` is a JavaScript implementation of the browser DOM, so components can render in Node tests.
+
+## Updated in M5
+`'/socket.io': { target: 'http://localhost:4000', ws: true }`: forwards Socket.IO requests to the
+API, **including the WebSocket upgrade** (`ws: true`). Without it the socket would fall back to
+long-polling or fail. The browser still sees one origin in development.

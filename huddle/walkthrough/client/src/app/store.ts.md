@@ -38,3 +38,6 @@ leak state into each other.
 - Types: `RootState`, `AppDispatch` derived from the store itself, so they never drift.
 
 *Remove `api.middleware` and:* queries fetch once but never refetch on invalidation and never expire.
+
+## Updated in M5
+Adds `chat: chatSlice.reducer` (connection, presence, typing, outbox).

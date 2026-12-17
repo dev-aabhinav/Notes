@@ -22,3 +22,8 @@ profile", and Posts/Friends tabs, all limited by the profile's privacy.
 ## Known small issue
 Going from one profile to another via a link reuses the same component, so the selected tab carries
 over (you stay on "Friends"). Harmless; fix would be `key={username}` on the page or resetting on change.
+
+## Updated in M5: Message button
+For friends, a **💬 Message** button next to the friend button. It calls `openDirectChat(username)`
+(creates the chat the first time, returns the existing one afterwards) and navigates to
+`/chats/<id>`. Shown only when `relationship === 'friends'`, matching the server's friends-only rule.

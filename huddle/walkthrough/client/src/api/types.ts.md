@@ -29,3 +29,7 @@ meanings, two different types.
   every case is handled.
 - `Story.image: string | null`: null when Cloudinary is not configured on the server (tests).
 - `ApiErrorBody`: every error is `{ error: { code, message, details? } }` (server `errors.ts`).
+
+## Updated in M5
+New types mirroring the server's views: `ChatMember`, `Chat`, `Message`, `NotificationType`,
+`AppNotification` (named so it doesn't clash with the browser's built-in `Notification`).

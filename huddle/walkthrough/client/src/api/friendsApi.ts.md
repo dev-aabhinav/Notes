@@ -19,3 +19,7 @@ it's always correct. Precise cache patching would save requests but every patch 
 the state wrong; we only do that for likes (frequent, and visible lag hurts).
 
 *Forget `'Feed'` in the tags and:* after accepting a friend, their posts appear only after reload.
+
+## Updated in M5
+`FRIENDSHIP_TAGS` is exported, so the realtime layer can invalidate exactly the friend-related
+caches when `friends:changed` arrives or after a reconnect.

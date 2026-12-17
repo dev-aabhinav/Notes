@@ -19,3 +19,7 @@ the browser router once, applies the theme, and mounts React into `<div id="root
 ### Concept: StrictMode
 Development only: renders and runs effects twice to expose effects without cleanup. It's why the
 refresh mutex matters even on a single page load (see `App.tsx.md`).
+
+## Updated in M5
+`const realtime = createRealtime(store)` creates the one socket for the tab (not connected yet)
+and passes it to `App`. Created at module level, like the store, so it exists exactly once.

@@ -31,3 +31,7 @@ computer shouldn't be bounced away.
 ## Why this file is separate from `App.tsx`
 The `react-refresh/only-export-components` lint rule: a file exporting components *and* data
 breaks Vite's hot reload for that file. `routes` is data.
+
+## Updated in M5
+New protected routes inside the logged-in layout: `/chats`, `/chats/:id` (both `ChatsPage`) and
+`/notifications`.

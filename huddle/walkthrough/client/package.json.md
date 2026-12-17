@@ -20,3 +20,6 @@ New runtime dependencies (all MIT):
 
 New dev dependencies (MIT): `msw` (fake API at the network level in tests) and
 `@testing-library/user-event` (realistic typing and clicking).
+
+## Updated in M5
+New dependency `socket.io-client` (MIT), the browser side of Socket.IO, same major version as the server.

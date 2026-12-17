@@ -40,3 +40,14 @@ Classes without a prefix apply to phones; `sm:` applies from 640 px up (mobile-f
 - Log out: `logout()` → the mutation clears the session and cache → `RequireAuth` redirects.
 
 *Remove `end` from the Feed link and:* Feed is highlighted on every page.
+
+## Updated in M5: live badges, Chats and Notifications
+- **Polling removed.** M4 refetched incoming friend requests every 60 s. Now `friends:changed`,
+  `notification:new` and `message:new` update or invalidate these caches the moment something
+  happens, so the badges are instant and idle tabs send no requests.
+- **New nav items**: Chats (badge = number of chats with unread messages among those loaded, i.e.
+  the 20 most recent) and a bell for Notifications (badge = unread count from the server).
+- **`Badge`** component: hidden at 0, "99+" above 99, and an `aria-label` like
+  "3 unread notifications" so screen readers hear the meaning, not just "3".
+- **Mobile**: under the `sm` breakpoint the nav shows emoji icons (🏠 💬 👥) instead of words to fit;
+  each link has an `aria-label`, and the emoji are `aria-hidden`.

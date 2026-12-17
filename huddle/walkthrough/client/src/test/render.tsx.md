@@ -8,3 +8,7 @@ renders `<App store router>`, and returns Testing Library's helpers plus `store`
 - Fresh store per test: no cache or session leaks between tests.
 
 Because it renders the real `App` and `routes`, tests cover guards, layouts and pages together.
+
+## Updated in M5
+`renderApp` also creates a `FakeSocket` and `createRealtime(store, () => socket.asSocket())`, passes
+the realtime object to `App`, and returns `socket` and `realtime` so tests can play the server.

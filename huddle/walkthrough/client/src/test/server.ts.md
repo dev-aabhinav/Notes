@@ -26,3 +26,8 @@ recently added handler wins, and `resetHandlers()` removes overrides after each 
 - Default handlers: refresh **401** (nobody logged in), a feed with one post, empty stories,
   requests, suggestions and friends; enough for the Layout and Feed page to render.
 - `loggedIn()`: makes the start-up refresh return the session.
+
+## Updated in M5
+Default MSW handlers for `GET */api/chats` (empty list) and `GET */api/notifications/unread-count`
+(`{ count: 0 }`), because the layout now loads both on every page. Without them every existing
+page test would fail on "unhandled request" (`onUnhandledFrame: 'error'`).

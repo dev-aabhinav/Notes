@@ -31,3 +31,8 @@ every page load would be wasteful.
 
 *Remove `SessionBootstrap` and:* every reload looks like a logout: status stays `checking` forever
 and protected pages show a spinner.
+
+## Updated in M5
+`App` takes a `realtime` prop and wraps the router in `<RealtimeProvider realtime={realtime}>`,
+inside the Redux `Provider` (the provider reads `auth.status` from the store). Tests pass a realtime
+object built on a fake socket.
