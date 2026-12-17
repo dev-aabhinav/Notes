@@ -124,3 +124,31 @@ Analogy first, then the technical meaning. Grows every milestone. (M0–M3 terms
 | **Single-flight / promise mutex** | one student goes to renew the ID cards, the others wait for them | share one in-flight promise so concurrent callers trigger one operation |
 | **StrictMode** | a fire drill: doing everything twice to check you clean up | dev-only React mode that double-invokes renders and effects |
 | **`useEffectEvent`** | a phone that always reaches whoever is on duty now | React hook for a function effects can call that always sees the latest state |
+
+## M5: chat and real-time
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **WebSocket** | an intercom line left open between your room and the office | a long-lived, two-way connection over one TCP connection, started from HTTP |
+| **Socket.IO** | the hostel's intercom system: lines, channels, "did you hear me?" | library on WebSockets adding events, acks, rooms, reconnection and heartbeats |
+| **Event** | an announcement on the intercom | a named message with data, sent in either direction |
+| **Acknowledgement (ack)** | "got it" from the other end | a callback the receiver calls to answer an event (request/response over a socket) |
+| **Room** | an intercom channel for a corridor or a club | a named group of sockets; emitting to it reaches all of them |
+| **Handshake auth** | showing your ID card before getting a line | verifying the token sent with the connection request, before accepting it |
+| **Heartbeat (ping/pong)** | the warden checking each line every few seconds | periodic messages that detect dead connections |
+| **Presence** | the in/out board at the gate | whether a user has at least one open connection, plus last seen |
+| **Idempotency key** | the number you write on your letter so the clerk spots a resubmission | a client-chosen id that makes repeating a request harmless |
+| **At-least-once delivery** | resending a letter until you get a receipt | retry until acknowledged; may deliver more than once, so receivers dedupe |
+| **Persist-then-deliver** | file the letter in the register before ringing the recipient | store a message before acking or broadcasting it |
+| **Sequence number (seq)** | the register number stamped on each letter | per-chat increasing counter that defines message order |
+| **High-water mark** | "collected everything up to letter 57" | one number marking progress through an ordered stream (read/delivered receipts) |
+| **Catch-up** | "what did I miss since letter 57?" after the line comes back | fetching messages with seq greater than the last one held, after reconnecting |
+| **Outbox** | the tray of letters you've written but the office hasn't stamped yet | client-side list of unsent/unconfirmed messages, retried until acked |
+| **Fan-out** | the office ringing every room in a club | sending one event to many recipients |
+| **Hub (in this project)** | the office's switchboard operator | small object services call to emit to users/chats without knowing Socket.IO |
+| **Race condition** | two wardens updating the in/out board from different gates at once | a bug that depends on the timing of concurrent operations |
+| **Flaky test** | a fire drill that sometimes "fails" because someone's watch is slow | a test that passes or fails without code changes; a question, not noise |
+| **Best effort** | slipping a note under the door; if it falls, the main job is still done | a side operation whose failure is logged but never fails the main action |
+| **`$max` / `$inc`** | "raise the mark only if higher" / "take the next number" | MongoDB atomic update operators |
+| **`dvh`** | the room's real height with the door open or shut | CSS dynamic viewport height unit that follows mobile browser bars |
+

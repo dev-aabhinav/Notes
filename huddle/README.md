@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md). Each has what/why, interview Q&As and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md), [`M5`](milestones/M5-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -100,7 +100,30 @@ If it hasn't been measured, say **"not measured yet"**.
        tests: [`test/server.ts`](walkthrough/client/src/test/server.ts.md), [`test/setup.ts`](walkthrough/client/src/test/setup.ts.md),
        [`test/render.tsx`](walkthrough/client/src/test/render.tsx.md), [`api/baseQuery.test.ts`](walkthrough/client/src/api/baseQuery.test.ts.md),
        [`App.test.tsx`](walkthrough/client/src/App.test.tsx.md)
-   13. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   13. **M5 chat and real-time**, following one message: [`schemas/chats.ts`](walkthrough/server/src/schemas/chats.ts.md) →
+       [`realtime/events.ts`](walkthrough/server/src/realtime/events.ts.md) →
+       [`realtime/socket.ts`](walkthrough/server/src/realtime/socket.ts.md) (most important) →
+       [`services/chats.ts`](walkthrough/server/src/services/chats.ts.md) (most important) →
+       [`realtime/hub.ts`](walkthrough/server/src/realtime/hub.ts.md), [`realtime/presence.ts`](walkthrough/server/src/realtime/presence.ts.md) →
+       models ([`Chat`](walkthrough/server/src/models/Chat.ts.md), [`Message`](walkthrough/server/src/models/Message.ts.md),
+       [`Notification`](walkthrough/server/src/models/Notification.ts.md), [`User` (M5 section)](walkthrough/server/src/models/User.ts.md)) →
+       [`routes/chats.ts`](walkthrough/server/src/routes/chats.ts.md), [`routes/notifications.ts`](walkthrough/server/src/routes/notifications.ts.md),
+       [`services/notifications.ts`](walkthrough/server/src/services/notifications.ts.md) →
+       "Updated in M5" sections of `tokens.ts`, `friends.ts`, `posts.ts`, `auth.ts`, `cleanup.ts`, `app.ts`, `server.ts`, `server/package.json` →
+       server tests: [`helpers/realtime.ts`](walkthrough/server/test/helpers/realtime.ts.md), [`helpers/chat.ts`](walkthrough/server/test/helpers/chat.ts.md),
+       [`m5-tests.md`](walkthrough/server/test/m5-tests.md) →
+       client: [`realtime/realtime.ts`](walkthrough/client/src/realtime/realtime.ts.md) (most important),
+       [`realtime/cache.ts`](walkthrough/client/src/realtime/cache.ts.md), [`realtime/events.ts`](walkthrough/client/src/realtime/events.ts.md),
+       [`RealtimeProvider`](walkthrough/client/src/realtime/RealtimeProvider.tsx.md),
+       [`features/chat/chatSlice.ts`](walkthrough/client/src/features/chat/chatSlice.ts.md),
+       [`api/chatsApi.ts`](walkthrough/client/src/api/chatsApi.ts.md) →
+       [`ChatsPage`](walkthrough/client/src/pages/ChatsPage.tsx.md), [`ChatList`](walkthrough/client/src/components/chat/ChatList.tsx.md),
+       [`Conversation`](walkthrough/client/src/components/chat/Conversation.tsx.md), [`NewGroupForm`](walkthrough/client/src/components/chat/NewGroupForm.tsx.md),
+       [`NotificationsPage`](walkthrough/client/src/pages/NotificationsPage.tsx.md), [`lib/chat.ts`](walkthrough/client/src/lib/chat.ts.md) →
+       "Updated in M5" sections of `Layout`, `ProfilePage`, `App`, `main`, `store`, `api`, `friendsApi`, `types`, `routes`, `vite.config`, `.env.example`, `package.json` →
+       client tests: [`test/fakeSocket.ts`](walkthrough/client/src/test/fakeSocket.ts.md),
+       [`cache.test.ts`](walkthrough/client/src/realtime/cache.test.ts.md), [`chat.test.tsx`](walkthrough/client/src/components/chat/chat.test.tsx.md)
+   14. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 

@@ -28,7 +28,15 @@ To be written in M8 (two browsers: chat with typing and read receipts, then a vi
 
 ## "Design WhatsApp" / "Design a chat system" using this project
 
-To be written in M7–M9.
+Outline so far (finished in M7–M9 with measured numbers):
+1. Requirements: 1:1 + groups, ordered, no loss/duplicates, offline catch-up, receipts, presence.
+2. Connection layer: WebSockets (Socket.IO) with JWT handshake; rooms per user and per chat.
+3. Write path: client UUID → persist (unique index) → seq from per-chat counter → ack → fan-out.
+4. Read path: history by `seq` index; catch-up `seq > N` on reconnect.
+5. Receipts: per-member high-water marks; unread = lastSeq − lastReadSeq.
+6. Presence: socket counts (memory → Redis), friends-only fan-out, last seen.
+7. Scale (M7): Redis adapter for cross-instance rooms; presence and rate limits in Redis; hot
+   group counters; queues for huge fan-out.
 
 ## Auth story (M1), 60 seconds
 
@@ -70,6 +78,17 @@ single-flight: parallel 401s share one promise and then retry. Server data is ca
 with tags, so a new post invalidates the feed; likes are optimistic across every cached copy of a
 post with rollback. Tests render the real app and fake only the network with MSW, and they found a
 real bug where remounting a form hid its success message."
+
+## Chat story (M5), 60 seconds
+
+"Chat runs over Socket.IO on the same port as the API, authenticated with the same 15-minute JWT
+in the handshake; the server closes the socket when that token expires or the user logs out
+everywhere. Each message carries a client-generated UUID. The server stores it first, with a
+unique index on sender plus that UUID, numbers it with an atomic per-chat counter, then acks the
+sender and broadcasts to the chat's room. Lost acks are retried with the same UUID, so nothing is
+duplicated; on reconnect the client fetches everything after the last sequence number it has.
+Receipts are per-member high-water marks, presence is a per-user socket count, and CI caught a
+real race in presence that I fixed and proved with a mutation check."
 
 ## Top questions
 
