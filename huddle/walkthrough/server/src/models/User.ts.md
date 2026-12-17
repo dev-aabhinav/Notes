@@ -106,3 +106,12 @@ Both are built field by field (an allow-list), so a field added later never leak
 
 ### `SUMMARY_FIELDS = 'name username avatarPublicId'`
 Used with `.select()` so list queries don't load the whole `friends` array of every user.
+
+## Updated in M5: `lastSeenAt`
+A `Date` (default `null`) set when the user's **last** open connection closes. Friends see it as
+"last seen 5 minutes ago" when the user is offline. It is written once per going-offline, not on
+every request, so it costs almost nothing. `null` means "never connected since M5". Live
+online/offline state is NOT stored here: it lives in the presence store (memory now, Redis in M7),
+because a crash would leave a stored "online: true" wrong forever.
+
+What would break if removed: offline friends would show no "last seen".

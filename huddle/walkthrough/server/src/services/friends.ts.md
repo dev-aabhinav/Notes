@@ -100,3 +100,17 @@ identical sends → one request; only recipient can accept/reject and only sende
 400; friend limit; pagination sorted by username; private list 403; unfriend both sides and
 idempotent; suggestions ranked 2-mutual then 1-mutual, excluding me, friends and pending; fill for
 a loner; account deletion cleanup.
+
+## Updated in M5: live updates and notifications
+- New dependencies: `hub` and `notifications` (injected, like everything else).
+- **`friendsChanged(...ids)`** sends `friends:changed` (no payload) to both people after every
+  change: send, accept (including the auto-accept when both asked each other), reject, cancel,
+  unfriend. The web app refetches friend lists and request badges when it hears it. This
+  replaced the 60-second polling from M4: updates are instant and idle tabs make no requests.
+  The event carries no data on purpose: the client already knows how to load the lists, and a
+  payload would duplicate that logic.
+- **Notifications**: `friend_request` to the receiver when a request is sent; `friend_accepted`
+  to the original sender when accepted. In the auto-accept case (they had asked me first), the
+  other person gets `friend_accepted`, because from their side their request was accepted.
+
+What would break if removed: friend lists and badges update only on reload; no notifications for requests.

@@ -123,3 +123,15 @@ than "unknown". TTL removes it after expiry anyway.
 | the family revoke | a stolen refresh token would work forever alongside the real user's |
 | the grace window | users opening two tabs would get logged out everywhere |
 | our own `expiresAt` check | tokens could work for up to ~60 s past expiry (TTL monitor delay) |
+
+## Updated in M5: `verifyAccessTokenClaims`
+The socket server needs to know **when** a token expires (to close the socket then), not just
+whose it is. `verifyAccessTokenClaims` does all the same checks (signature, `HS256` only, issuer,
+audience, expiry) and returns `{ userId, expiresAt }`. `verifyAccessToken` now just calls it and
+returns `userId`, so REST and sockets share one verification path.
+
+- `exp` in a JWT is **seconds** since 1970; JavaScript `Date` wants milliseconds, hence `* 1000`.
+- A token without `exp` is now rejected explicitly (ours always have one; a hand-made token
+  without it would otherwise never expire).
+
+What would break if removed: the socket server couldn't schedule the expiry disconnect.

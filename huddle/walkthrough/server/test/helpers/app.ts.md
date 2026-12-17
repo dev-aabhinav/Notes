@@ -22,3 +22,8 @@ keeps tests honest: if sign-up breaks, every test that depends on it fails loudl
 - Distinguishing "not passed" (`undefined`) from "explicitly null" is why the code checks
   `options.media === undefined` rather than `options.media ?? new FakeMediaStore()` (`??` would
   replace `null` too, and the 503 test could never happen).
+
+## Updated in M5
+`createTestApp` now uses `buildApp` and also returns `hub` and `chats`, so
+`startRealtimeServer` can attach Socket.IO to the very same services the REST routes use (one
+hub: a REST image upload broadcasts to sockets connected in the same test).

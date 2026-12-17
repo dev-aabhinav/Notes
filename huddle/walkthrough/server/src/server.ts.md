@@ -138,3 +138,14 @@ created; tests never reach this file.
 `const stopSweeper = startStorySweeper(media, logger)`, and `stopSweeper()` runs first on
 shutdown. The sweeper lives in `server.ts`, not `app.ts`, because tests build many apps and must
 not start timers; tests call `sweepExpiredStories` directly instead.
+
+## Updated in M5: Socket.IO and shutdown
+- `buildApp` gives the app, the hub and the chat service. Instead of `app.listen()`, the file now
+  calls `http.createServer(app)` itself, because Socket.IO must attach to that same server object
+  to share the port: `attachSocketServer(server, { env, logger, hub, chats, presence: createMemoryPresence() })`,
+  then `server.listen(PORT)`. (`app.listen` creates the server internally; you'd only get it back
+  as its return value, after listening started.)
+- **Shutdown** now calls `io.close(callback)`. It disconnects every socket and closes the HTTP
+  server too, and the callback runs when that is done; then MongoDB is disconnected and the process
+  exits. Calling `server.close()` alone would wait forever: open WebSockets keep the HTTP server
+  from finishing its close.

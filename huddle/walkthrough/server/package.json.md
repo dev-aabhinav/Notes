@@ -42,3 +42,7 @@ written in plain JS.
 
 `^5.3.0` means "5.3.0 or any later 5.x"; `~6.0.3` means "6.0.3 or later 6.0.x patches only". The exact
 installed versions are pinned by the root `package-lock.json`.
+
+## Updated in M5
+- Dependency `socket.io` (MIT): the real-time server.
+- Dev dependency `socket.io-client`: tests connect real client sockets to a real test server.

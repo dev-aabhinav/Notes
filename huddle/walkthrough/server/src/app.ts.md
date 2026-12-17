@@ -205,3 +205,13 @@ app.use('/api/friends', ...loggedIn, createFriendRouter({ friends }));
 Two more services (`posts` needs `users` for `findVisibleUser`; `stories` stands alone) and two
 more routers behind `loggedIn`: `/api/posts` and `/api/stories`. Both get `userLimits` so their
 upload routes can use the upload limiter.
+
+## Updated in M5: `buildApp` and the realtime wiring
+- **`buildApp(deps)`** creates everything and returns `{ app, hub, chats, notifications }`.
+  `createApp(deps)` still exists and returns just `buildApp(deps).app`, so older callers and
+  tests didn't change.
+- The **hub** is created here (or taken from `deps.hub`), then handed to the services that push
+  events: auth, friends, notifications, chats. `server.ts` needs the same hub and the chat
+  service to attach Socket.IO, which is why `buildApp` returns them.
+- Order matters: `notifications` is built before `friends` and `posts`, which depend on it.
+- New routers: `/api/chats` and `/api/notifications`, both behind `loggedIn`.

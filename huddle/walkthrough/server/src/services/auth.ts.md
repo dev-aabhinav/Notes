@@ -128,3 +128,15 @@ await User.deleteOne({ _id: user._id });
 `deleteAccount` calls `deleteUserContent(user._id, media, logger)` (see `services/cleanup.ts.md`)
 before the friend cleanup and before deleting the user, keeping the "dependents first, user last"
 order.
+
+## Updated in M5: closing sockets when sessions end
+- New dependency: `hub`.
+- **`endAllSessions(userId)`** = revoke every refresh token **and** `hub.disconnectUser(userId)`.
+  Used by log-out-everywhere, password reset and password change. Without the socket step, an
+  open tab elsewhere would keep receiving chat messages for up to 15 minutes (until its access
+  token expired), even though the user just said "log everyone out".
+- After a password change, this tab's socket closes too; the web app has a new access token from
+  the change-password response, so it reconnects straight away.
+- **`deleteAccount`** ends with `hub.disconnectUser`, after the cleanup.
+
+What would break if removed: "log out everywhere" would leave live sockets running.

@@ -75,3 +75,11 @@ get `403`: they can already see the comment, so 403 reveals nothing (contrast: h
 ## What would break if removed
 - The `deletedCount === 1` check: double-unlike would drive `likeCount` negative.
 - `loadVisiblePost` in `like`: anyone could like (and so detect) private posts by guessing ids.
+
+## Updated in M5: notifications
+- New dependency: `notifications`.
+- **Like**: `post_liked` to the author, only when the like is new (a duplicate like throws before
+  reaching this line). Liking your own post notifies nobody (checked inside `notify`). Like →
+  unlike → like again gives the author one notification (unique index, see `Notification.ts`).
+- **Comment**: `post_commented` to the author (each comment is a separate notification).
+- Both are awaited but can't fail the request: `notify` never throws.

@@ -23,3 +23,19 @@ account still exists, because the user document is deleted last in `deleteAccoun
 A user with one own post, a like and two comments on someone else's post deletes their account:
 own post gone, the other post shows `likeCount 0, commentCount 1` and only the other person's
 comment remains.
+
+## Updated in M5: chats, messages and notifications (step 5)
+- **5a. Direct chats** with the deleted user are deleted entirely (messages and images too, via
+  `deleteChats`). A one-to-one conversation with someone who no longer exists has no one to talk to.
+- **5b. Groups**: the user's own messages (and their images) are deleted; the user is `$pull`ed
+  from every group's members; a group whose **preview** (`lastMessage`) was their message gets it
+  cleared, so their words don't stay visible in the chat list; groups left with no members are
+  deleted. Other members' messages stay: they belong to those members.
+- **5c. Notifications** the user received **or caused** (`$or` on `user` and `actor`).
+
+The preview step was added after a review of this file for the walkthrough: the test now sends
+the deleted user's message last and checks the group's `lastMessage` is `null` afterwards (it
+failed before the fix).
+
+What would break if removed: deleted users' chats, messages, previews and "X liked your post"
+entries would remain.
