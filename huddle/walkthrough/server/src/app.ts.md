@@ -227,3 +227,13 @@ an optional `callRingMs` for tests), mounts `/api/calls` behind login, and retur
 `AppDeps` gained `redis?: RedisConnections | null`. `buildApp` passes it to both rate-limiter
 factories and to `createHealthRouter`. `null` or absent means everything stays in memory, which
 is what tests and a single instance use.
+
+## Updated in M8
+
+- `app.set('trust proxy', env.TRUST_PROXY_HOPS)` — was hard-coded to 1. Now configurable per
+  deployment because production has a different chain (Vercel → Render) than local Nginx. See
+  the env.ts walkthrough for what "hops" means. `req.ip` (used by every per-IP rate limit) is
+  the result.
+- Calls router now receives `iceServers: createIceServerProvider(env, logger)` instead of the env
+  values directly: the route asks a function for servers, and the decision "coturn or
+  Cloudflare" is made once here at startup.

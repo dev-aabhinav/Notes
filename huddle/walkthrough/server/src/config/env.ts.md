@@ -153,3 +153,22 @@ documenting M2; now tested.)
 `REDIS_URL` is optional and must start with `redis://` or `rediss://` (the second one is TLS, which
 hosted Redis uses). Empty means single-instance mode. A misplaced comment about "one secret per
 purpose" was moved back above the check it describes.
+
+## Updated in M8: hosting settings
+
+- `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` (optional). Two new `superRefine` rules:
+  - both or neither ("Set both … or neither") — half a pair is always a mistake;
+  - not together with `TURN_URLS` ("Choose one TURN setup") — two sources would be ambiguous.
+- `TRUST_PROXY_HOPS`: `z.coerce.number().int().min(0).max(5).default(1)`.
+  - **What it means:** how many proxies sit between the internet and our app, each adding the
+    caller's IP to the `X-Forwarded-For` header (`XFF: client, proxy1, proxy2`).
+  - Express reads XFF **from the right**, skipping this many trusted hops, to find the real client.
+  - Too low → every user looks like the proxy (one shared rate-limit budget).
+  - Too high → a client can write a fake IP at the left of XFF and Express believes it
+    (a fresh login-attempt budget per request).
+  - Max 5 is a sanity cap; nothing real has 5 proxies.
+- Hostel analogy: letters pass through gate guard(s), each writing "received from X" on the
+  envelope. Trust exactly as many notes as there are real guards; anything further left was
+  written by the sender and could be a lie.
+
+Tests (`env.test.ts`): Cloudflare pair and exclusivity; `TRUST_PROXY_HOPS` defaults to 1, accepts 2, rejects 9.

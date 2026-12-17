@@ -57,3 +57,38 @@ HTML report (`actions/upload-artifact`, kept 7 days) so a failure can be inspect
 ## Updated in M7
 The check job sets `REDIS_URL_TEST: redis://localhost:6379`. The Redis service container was
 already there, and now the scaling tests use it.
+
+## Updated in M8: continuous deployment
+
+### `concurrency.cancel-in-progress: ${{ github.event_name == 'pull_request' }}`
+Before: a new push cancelled the older run on the same branch. Fine for tests, but on `main`
+the old run might be in the middle of deploying. Now only pull-request runs are cancelled; runs on
+`main` queue.
+
+### New job `deploy-web`
+- `needs: [check, e2e]` — runs only if both test jobs passed. **This is the CI gate.**
+- `if: github.event_name == 'push' && github.ref == 'refs/heads/main'` — never on pull requests.
+- `environment: production` — GitHub shows a deployment history and can later require approval.
+- Secrets come in through `env:` from `secrets.VERCEL_*` (encrypted repository secrets; GitHub
+  masks them in logs). `PRODUCTION_URL` is a plain repository **variable** (not secret).
+- Step "Check deployment is configured": if any secret is empty, print a notice and write
+  `ready=false` to `$GITHUB_OUTPUT`. Later steps have `if: steps.configured.outputs.ready == 'true'`.
+  Why: before the accounts exist (and in forks, which never get secrets) the job should be green, not red.
+  Why not a job-level `if` on secrets: GitHub doesn't allow `secrets` in a job's `if`.
+- "Deploy to Vercel": Vercel's CLI **pinned** to `vercel@69.4.0`.
+  - `pull` downloads the project's settings and production env vars (`VITE_SOCKET_URL`);
+  - `build --prod` builds on the GitHub runner, from the exact commit that was tested;
+  - `deploy --prebuilt --prod` uploads that output. "Build once, deploy what you tested."
+- "Smoke test": `curl -fsS` the frontend's `/api/health/ready` (so it tests the rewrite too),
+  18 tries × 10 s, because the free API may be asleep.
+
+### Where is the API deploy?
+Not in this file. `render.yaml` sets `autoDeployTrigger: checksPass`: Render itself watches `main`
+and deploys only when this commit's GitHub checks are green. Same gate, one less secret.
+
+```mermaid
+flowchart LR
+  P[push to main] --> C[check] & E[e2e]
+  C & E --> D[deploy-web: Vercel]
+  C & E -. checks green .-> R[Render deploys API]
+```
