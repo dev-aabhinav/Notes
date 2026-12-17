@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md), [`M5`](milestones/M5-summary.md). Each has what/why, interview Q&As and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md), [`M5`](milestones/M5-summary.md), [`M6`](milestones/M6-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -123,7 +123,26 @@ If it hasn't been measured, say **"not measured yet"**.
        "Updated in M5" sections of `Layout`, `ProfilePage`, `App`, `main`, `store`, `api`, `friendsApi`, `types`, `routes`, `vite.config`, `.env.example`, `package.json` →
        client tests: [`test/fakeSocket.ts`](walkthrough/client/src/test/fakeSocket.ts.md),
        [`cache.test.ts`](walkthrough/client/src/realtime/cache.test.ts.md), [`chat.test.tsx`](walkthrough/client/src/components/chat/chat.test.tsx.md)
-   14. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   14. **M6 calls**, following one call: [`models/Call.ts`](walkthrough/server/src/models/Call.ts.md) →
+       [`schemas/calls.ts`](walkthrough/server/src/schemas/calls.ts.md) →
+       [`services/calls.ts`](walkthrough/server/src/services/calls.ts.md) (most important) →
+       [`services/iceServers.ts`](walkthrough/server/src/services/iceServers.ts.md), [`routes/calls.ts`](walkthrough/server/src/routes/calls.ts.md) →
+       "Updated in M6" sections of `realtime/socket.ts`, `realtime/hub.ts`, `realtime/events.ts`, `config/env.ts`, `.env.example`,
+       `app.ts`, `server.ts`, `cleanup.ts`, `Notification.ts`, `docker-compose.yml` →
+       server tests: [`m6-tests.md`](walkthrough/server/test/m6-tests.md) →
+       client: [`calls/callManager.ts`](walkthrough/client/src/calls/callManager.ts.md) (most important),
+       [`features/call/callSlice.ts`](walkthrough/client/src/features/call/callSlice.ts.md), [`calls/context.ts`](walkthrough/client/src/calls/context.ts.md),
+       [`api/callsApi.ts`](walkthrough/client/src/api/callsApi.ts.md) →
+       [`CallOverlay`](walkthrough/client/src/components/call/CallOverlay.tsx.md), [`CallButtons`](walkthrough/client/src/components/call/CallButtons.tsx.md),
+       [`CallsPage`](walkthrough/client/src/pages/CallsPage.tsx.md), [`lib/duration.ts`](walkthrough/client/src/lib/duration.ts.md) →
+       "Updated in M6" sections of `realtime/realtime.ts` (token refresh), `events`, `types`, `api`, `store`, `App`, `main`, `Layout`,
+       `ChatList`, `Conversation`, `NotificationsPage`, `routes`, `test/render.tsx` →
+       client tests: [`test/fakeWebRTC.ts`](walkthrough/client/src/test/fakeWebRTC.ts.md),
+       [`callManager.test.ts`](walkthrough/client/src/calls/callManager.test.ts.md), [`call.test.tsx`](walkthrough/client/src/components/call/call.test.tsx.md),
+       [`tokenRefresh.test.ts`](walkthrough/client/src/realtime/tokenRefresh.test.ts.md) →
+       real browsers: [`playwright.config.ts`](walkthrough/playwright.config.ts.md), [`e2e/`](walkthrough/e2e/calls.spec.ts.md),
+       [`bench/call-setup.bench.ts`](walkthrough/bench/call-setup.bench.ts.md)
+   15. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 

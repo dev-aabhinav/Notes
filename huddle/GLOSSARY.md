@@ -152,3 +152,33 @@ Analogy first, then the technical meaning. Grows every milestone. (M0–M3 terms
 | **`$max` / `$inc`** | "raise the mark only if higher" / "take the next number" | MongoDB atomic update operators |
 | **`dvh`** | the room's real height with the door open or shut | CSS dynamic viewport height unit that follows mobile browser bars |
 
+
+## M6: calls (WebRTC)
+
+| Term | Analogy | Technical meaning |
+|---|---|---|
+| **WebRTC** | talking through the windows, room to room | browser APIs for real-time audio, video and data directly between browsers |
+| **Signaling** | the notes the warden carries between two rooms so they can find each other's windows | exchanging setup messages (SDP, ICE candidates) through a server; not part of WebRTC itself, we use Socket.IO |
+| **`getUserMedia`** | asking permission to use the room's microphone and camera | browser API that returns a MediaStream from the camera/mic after the user allows it |
+| **MediaStream / track** | the bundle of what you send / one cable in it (sound or picture) | a stream holds tracks; each track is one audio or video source; `track.stop()` releases the device |
+| **RTCPeerConnection** | the open window between two rooms | the browser object that negotiates, connects and carries a call |
+| **SDP** | a note listing "I can speak Hindi or English, and show pictures at these sizes" | Session Description Protocol: text describing media, codecs and encryption fingerprints |
+| **Offer / answer** | "here's what I can do" / "here's what we'll use" | the caller's SDP and the callee's reply; both are set as local/remote descriptions |
+| **NAT** | the building's gate: outsiders only see the gate, not your room number | routers share one public IP among many devices and rewrite addresses |
+| **ICE** | trying every window, door and passage until one gets through | Interactive Connectivity Establishment: gather candidate addresses, exchange them, test pairs, pick one that works |
+| **ICE candidate** | one possible way to reach your room | an address/port/protocol (host, server-reflexive from STUN, or relay from TURN) |
+| **Trickle ICE** | shouting each route as soon as you find it instead of after checking them all | sending candidates as they are discovered, to connect sooner |
+| **STUN** | asking someone outside what your window looks like from the street | a server that tells a client its public address and port |
+| **TURN** | passing notes through the warden when the windows can't see each other | a relay server that forwards media when no direct path works; costs bandwidth |
+| **Symmetric NAT** | a gate that gives you a different outside door for every person you talk to | NAT that maps each destination to a new port, so STUN's answer doesn't work for the peer; needs TURN |
+| **DTLS-SRTP** | the two rooms agree a secret code before talking, so the warden can't listen | the encryption every WebRTC media stream uses: keys agreed with DTLS, media sent with SRTP |
+| **`iceTransportPolicy: 'relay'`** | only ever talk through the warden | tells the browser to use TURN candidates only (we use it to test the relay) |
+| **TURN REST credentials** | a day pass whose expiry date is signed by the office | username `expiry:user`, password HMAC(secret, username); the TURN server checks it with the same secret |
+| **HMAC** | a stamp only the office can make, unique to each pass | a hash of a message mixed with a secret key; can't be forged without the key |
+| **Compare-and-set (atomic transition)** | take the key from the hook only if it's still on the hook | update a document only if a field still has the expected value, in one atomic operation |
+| **Liveness check** | before saying a room is busy, check someone is really in it | verifying the sockets of an active call still exist, to clean up after crashes |
+| **`fetchSockets`** | asking every block's intercom desk who is on a given line | Socket.IO call returning the sockets in a room, across instances with the Redis adapter |
+| **`useSyncExternalStore`** | a window into a room React doesn't manage | React hook to read and subscribe to data kept outside React/Redux |
+| **E2E test (Playwright)** | a full fire drill with real people, not a tabletop exercise | a test driving real browsers against the real running system |
+| **Percentile (p50/p95)** | the time by which half / 95 of 100 calls had connected | the value below which that share of samples fall; p50 is the median |
+| **Loopback** | calling the room next door through the building's internal line | network traffic that never leaves the machine (127.0.0.1); no real network delay |

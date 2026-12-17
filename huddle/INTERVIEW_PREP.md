@@ -90,6 +90,18 @@ duplicated; on reconnect the client fetches everything after the last sequence n
 Receipts are per-member high-water marks, presence is a per-user socket count, and CI caught a
 real race in presence that I fixed and proved with a mutation check."
 
+## Calls story (M6), 60 seconds
+
+"Calls are 1:1 WebRTC: media goes browser to browser, my server only does signaling over the
+Socket.IO connection that's already authenticated. A call is a MongoDB document, and every state
+change is one atomic update that only matches from the expected status, so accept-versus-cancel
+races have exactly one winner, even across instances. The call records the two exact sockets in
+it: all your tabs ring, but the SDP and ICE candidates only travel between those two sockets.
+STUN finds public addresses; for strict networks the API hands out one-hour TURN credentials
+signed with HMAC, so no TURN password ships to the browser. I test it with two real Chromium
+browsers in Playwright, also forced through a local coturn relay, and measured setup at a 68 ms
+median from Accept to connected on one machine, 178 ms through TURN."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.
@@ -100,5 +112,6 @@ Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered 
 |---|---|---|
 | REST endpoints | not measured yet | router script (M7) |
 | Concurrent socket connections, p95 delivery latency | not measured yet | `bench/results/` (M7) |
-| Call setup time (median / p95) | not measured yet | Playwright runs (M6/M7) |
+| Call setup, Accept → both connected, two Chromium browsers on one machine (loopback), 50 calls per mode | direct: median 68 ms, p95 80 ms; TURN-only: median 178 ms, p95 192 ms | `bench/results/2026-12-17-call-setup.md` |
+| Call setup over a real network | not measured yet | (M8, deployed) |
 | Image payload reduction | not measured yet | image benchmark (M7) |
