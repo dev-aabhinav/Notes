@@ -182,3 +182,41 @@ Analogy first, then the technical meaning. Grows every milestone. (M0–M3 terms
 | **E2E test (Playwright)** | a full fire drill with real people, not a tabletop exercise | a test driving real browsers against the real running system |
 | **Percentile (p50/p95)** | the time by which half / 95 of 100 calls had connected | the value below which that share of samples fall; p50 is the median |
 | **Loopback** | calling the room next door through the building's internal line | network traffic that never leaves the machine (127.0.0.1); no real network delay |
+
+## M7: several instances and load tests
+
+| Term | Hostel analogy | Plain meaning |
+|---|---|---|
+| **Horizontal scaling** | opening a second hostel block instead of building a taller one | running more copies of a server behind a load balancer, instead of a bigger machine |
+| **Load balancer / reverse proxy (Nginx)** | the gatekeeper who sends each visitor to block A or B | a server that receives every request and forwards it to one of several backend servers |
+| **Sticky session** | a visitor who must keep seeing the same warden, because that warden holds their file | routing all requests of one client session to the same backend instance |
+| **Long-polling** | asking at the window again and again "anything for me?", each time a fresh trip | Socket.IO's fallback transport: repeated HTTP requests carrying a session id kept in one server's memory |
+| **Redis** | the shared corridor between blocks: notice board and wired intercoms | an in-memory key-value server with pub/sub; very fast because it keeps data in RAM |
+| **Pub/sub** | a warden announces on the shared line; every block's speaker plays it | publish a message to a channel; every subscriber receives it; nothing is stored |
+| **Redis adapter** | the intercoms of the blocks wired together | Socket.IO plugin that turns each room broadcast into a Redis PUBLISH so every instance delivers it |
+| **Redis hash** | one page of the board with a line per phone a student has checked in | a key holding a small map of field → value (`HSET`, `HDEL`, `HLEN`, `HGETALL`) |
+| **MULTI / transaction** | two entries written on the board in one go, nobody can write between them | Redis runs the queued commands back to back with no other client's command in between |
+| **Heartbeat** | the warden signs the register every few minutes; a stale signature means the block is empty | a key each instance rewrites periodically with a short expiry; missing = instance dead |
+| **TTL / expiry (`PX`)** | a notice that removes itself after a set time | Redis deletes the key automatically after that many milliseconds |
+| **Fail open / fail closed** | if the tally sheet is lost: let everyone in, or let nobody in | when a safety check's dependency fails, allow requests (open) or refuse them (closed) |
+| **Namespace (key prefix)** | each building's notices start with its name | a prefix on every key/channel so several apps or test files can share one Redis |
+| **`session:ready`** | the warden says "your intercom is now connected to all your groups" | Huddle's event sent after a socket joined its rooms; the client's catch-up starts on it |
+| **Race condition** | two people act on the same board at the same moment and the result depends on who was faster | a bug where the outcome depends on timing between concurrent operations |
+| **Unhandled promise rejection** | a failed errand nobody was waiting to hear about; the office closes in alarm | a rejected promise with no `.catch`; Node.js ends the process by default |
+| **Fire and forget** | posting a letter without asking for a receipt | starting an operation without waiting for or checking its result |
+| **`Proxy` (JavaScript)** | a secretary who passes everything to the boss but handles one kind of call herself | an object that wraps another and intercepts property access, e.g. to change one method |
+| **Docker image / container** | a packed suitcase / the suitcase opened in a room | image: read-only filesystem snapshot plus start command; container: a running instance of it |
+| **Multi-stage build** | build the furniture in a workshop, then move only the furniture into the room | a Dockerfile with several `FROM` stages; the final image copies only what it needs |
+| **Build secret** | a key lent for one job and taken back, never left in the room | a file mounted during one `RUN` step only, never stored in an image layer |
+| **Docker Compose** | the plan of which blocks, offices and corridors to open together | a YAML file describing several containers, their networks, ports and start order |
+| **Load generator** | volunteers sending each other notes all day while you time the deliveries | a program that creates artificial traffic to measure a system under load |
+| **Throughput (offered vs delivered)** | notes handed in per second vs notes that arrived per second | the rate of work attempted vs completed; delivered < offered means saturation |
+| **Saturation / bottleneck** | the one desk where the queue keeps growing | the resource at its limit (here: API CPU and MongoDB); queues grow until requests time out |
+| **Tail latency (p99)** | the slowest 1 in 100 deliveries | high percentiles that show what the unluckiest users experience |
+| **Round trip (to the database)** | one walk to the records room and back | one request/response between the API and MongoDB; each costs time and CPU on both sides |
+| **Update pipeline (MongoDB)** | the records clerk computes the new entry from the old one at the desk, in one go | an update given as aggregation stages, so new values are computed from the stored document atomically |
+| **`$literal`** | "copy this text exactly, don't treat it as an instruction" | MongoDB operator that stops a value starting with `$` being read as a field path |
+| **Lean query** | a photocopy of the record instead of the bound original | Mongoose `.lean()`: return a plain object, skip building a full document (faster) |
+| **Mutation check** | removing a lock to make sure the alarm actually rings | deliberately breaking the code to confirm a test fails, proving the test checks something |
+| **Chaos / outage drill** | a surprise fire drill: block the corridor and watch what happens | deliberately killing a dependency to see how the system behaves and recovers |
+

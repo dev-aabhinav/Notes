@@ -102,6 +102,27 @@ signed with HMAC, so no TURN password ships to the browser. I test it with two r
 browsers in Playwright, also forced through a local coturn relay, and measured setup at a 68 ms
 median from Accept to connected on one machine, 178 ms through TURN."
 
+## Scaling story (M7), 60 seconds
+
+"I ran Huddle as two API instances behind Nginx, with Redis connecting them:
+- the Socket.IO Redis adapter for broadcasts across instances;
+- presence as a Redis hash per user, plus a heartbeat per instance, so crashes clean themselves up;
+- rate limits as shared Redis counters that fail open.
+
+Running two instances exposed a real race: the client's 'what did I miss' query ran before the
+server had joined it to its rooms. A `session:ready` event fixed it.
+
+Then I wrote a Socket.IO load generator that measures delivery latency from one user's send to
+the other's receive. It found the API and MongoDB saturating at about 500 messages a second.
+Cutting the send path from 9 database round trips to 6 doubled that to 1,000 messages a second
+with 0 errors, on one 4 vCPU machine running everything. 2,000 concurrent WebSockets at that rate
+also had 0 errors.
+
+Finally I killed Redis under load. Both instances crashed, because the adapter's fire-and-forget
+publishes were unhandled rejections. Now a 16-second outage causes 0 restarts and every message
+is stored and acked; only cross-instance live delivery pauses, and clients catch up when Redis
+returns."
+
 ## Top questions
 
 Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered here in M9.
@@ -110,8 +131,11 @@ Collected per milestone in `milestones/MX-summary.md`; the best 50 are gathered 
 
 | Claim | Number | Source |
 |---|---|---|
-| REST endpoints | not measured yet | router script (M7) |
-| Concurrent socket connections, p95 delivery latency | not measured yet | `bench/results/` (M7) |
+| REST endpoints, generated from the router | 57 | `bench/results/2026-12-17-endpoint-count.md` |
+| Socket.IO chat throughput, 2 API instances behind Nginx + Redis, all on one 4 vCPU machine, synthetic traffic | 1,000 messages/s at 0% errors; delivery p50 40 ms, p95 484.2 ms, p99 819.7 ms (second run: p95 315.9, p99 575.5) | `bench/results/2026-12-17-socket-load.md` |
+| Concurrent WebSockets at 1,000 messages/s (same setup) | 2,000 at 0% errors, p99 848.5 ms | `bench/results/2026-12-17-socket-load.md` |
+| Send path optimisation, 9 → 6 database round trips | sustainable rate 500 → 1,000 messages/s (0% errors, p99 < 1 s); old image 85–94% errors at 800–1,000 msg/s in back-to-back runs | `bench/results/2026-12-17-socket-load.md` |
+| Redis outage, 16 s under load | 0 restarts, 800 / 800 messages acked, ack p99 14.1 ms (before the fix: both instances crashed) | `bench/results/2026-12-17-redis-outage.md` |
 | Call setup, Accept → both connected, two Chromium browsers on one machine (loopback), 50 calls per mode | direct: median 68 ms, p95 80 ms; TURN-only: median 178 ms, p95 192 ms | `bench/results/2026-12-17-call-setup.md` |
 | Call setup over a real network | not measured yet | (M8, deployed) |
-| Image payload reduction | not measured yet | image benchmark (M7) |
+| Image payload reduction | not measured yet | image benchmark (needs a Cloudinary account, M8) |

@@ -24,7 +24,7 @@ If it hasn't been measured, say **"not measured yet"**.
 
 ## Reading order
 
-1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md), [`M5`](milestones/M5-summary.md), [`M6`](milestones/M6-summary.md). Each has what/why, interview Q&As and teach-back questions.
+1. Milestone summaries, in order: [`M0`](milestones/M0-summary.md), [`M1`](milestones/M1-summary.md), [`M2`](milestones/M2-summary.md), [`M3`](milestones/M3-summary.md), [`M4`](milestones/M4-summary.md), [`M5`](milestones/M5-summary.md), [`M6`](milestones/M6-summary.md), [`M7`](milestones/M7-summary.md). Each has what/why, interview Q&As and teach-back questions.
 2. Code repo `docs/adr/`: read the ADRs; each ends with "how I would explain this in an interview".
 3. Code repo `docs/ARCHITECTURE.md`: the big picture with diagrams.
 4. Walkthroughs, in request order:
@@ -142,7 +142,16 @@ If it hasn't been measured, say **"not measured yet"**.
        [`tokenRefresh.test.ts`](walkthrough/client/src/realtime/tokenRefresh.test.ts.md) →
        real browsers: [`playwright.config.ts`](walkthrough/playwright.config.ts.md), [`e2e/`](walkthrough/e2e/calls.spec.ts.md),
        [`bench/call-setup.bench.ts`](walkthrough/bench/call-setup.bench.ts.md)
-   15. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
+   15. **M7 several instances**: [`db/redis.ts`](walkthrough/server/src/db/redis.ts.md) →
+       "Updated in M7" sections of `realtime/presence.ts` (most important), `realtime/socket.ts`, `middleware/rateLimits.ts`,
+       `routes/health.ts`, `app.ts`, `server.ts`, `config/env.ts`, `.env.example`, `events` (both), `services/chats.ts` (9 → 6 round trips) →
+       server tests: [`m7-tests.md`](walkthrough/server/test/m7-tests.md), "Updated in M7" of `test/helpers/realtime.ts`, `test/helpers/app.ts` →
+       client: "Updated in M7" of `realtime/realtime.ts`, `test/fakeSocket.ts`, `chat.test.tsx` →
+       containers: [`.dockerignore`](walkthrough/dockerignore.md), [`server/Dockerfile`](walkthrough/server/Dockerfile.md),
+       [`deploy/web.Dockerfile`](walkthrough/deploy/web.Dockerfile.md), [`deploy/nginx.conf`](walkthrough/deploy/nginx.conf.md),
+       [`deploy/docker-compose.scale.yml`](walkthrough/deploy/docker-compose.scale.yml.md) →
+       measuring: [`bench/socket-load.mts`](walkthrough/bench/socket-load.mts.md), [`bench/endpoint-count.mts`](walkthrough/bench/endpoint-count.mts.md)
+   16. Tooling: [`package.json`](walkthrough/package.json.md), [`docker-compose.yml`](walkthrough/docker-compose.yml.md), [`ci.yml`](walkthrough/.github/workflows/ci.yml.md), [`eslint.config.js`](walkthrough/eslint.config.js.md), [small config files](walkthrough/gitignore-and-editor-config.md)
 5. [`GLOSSARY.md`](GLOSSARY.md): look up any term.
 6. [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md): grows each milestone; finished in M9.
 
