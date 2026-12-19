@@ -35,6 +35,10 @@ flowchart LR
 ```
 
 ## Things found while setting up (good interview stories)
+0. **The build environment can't create repositories**, so you created
+   `dev-aabhinav/auth-events-pipeline` (public) with a title-only README. The
+   local M0 history was **merged** with GitHub's initial commit (not rebased), so
+   no commit's date changed; the project README replaced the title-only one.
 1. **Airflow 2 is end of life.** The brief said "Airflow 2.x"; Airflow's own
    support table says 2.x reached EOL on 2026-04-22 (last release 2.11.2), current
    is 3.4.1. ADR 0003 picks 3.4.1. You can overrule this before M5.
@@ -59,7 +63,7 @@ flowchart LR
 | `pytest` | 10 passed |
 | Mermaid diagrams (README + ARCHITECTURE) | 9/9 render |
 | Authorship check (`git log --format='%an <%ae>%n%b'`) | only Abhinav Tiwari, no trailers |
-| GitHub Actions | not run yet: the repo must exist on GitHub first |
+| GitHub Actions on `021c517` (run 50542852180) | success |
 
 No performance numbers exist yet.
 
