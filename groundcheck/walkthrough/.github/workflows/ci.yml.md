@@ -24,3 +24,29 @@ CI must be deterministic and free: no API keys in CI, no flaky external services
 ## What would break if removed…
 - `--locked`: CI could pass with different dependency versions than the lock file, so "works in CI" would not mean "works in the Docker image".
 - The docker job: a Dockerfile break would only be discovered at deploy time.
+
+
+## M9 changes: CI/CD
+
+```mermaid
+flowchart LR
+    P["python"] --> G{"all green?"}
+    S["services"] --> G
+    W["web"] --> G
+    E["eval-smoke"] --> G
+    D["docker: build + offline health"] --> G
+    G -->|"push to main"| DW["deploy-web"]
+    DW --> GATE{"VERCEL_TOKEN set?"}
+    GATE -->|no| SKIP["print skipped, pass"]
+    GATE -->|yes| V["vercel pull · build · deploy --prod"]
+    V --> LIVE["curl live pages, grep content"]
+```
+
+- **`eval-smoke`:** runs `eval/smoke_check.py` (see `walkthrough/eval/scripts.md`, M9).
+- **`docker`:** builds the image (models baked in), then runs it with `--network none`. Inside the container it polls `/health`, prints `/ready`, posts one `/check` and asserts the claim is `supported`. On failure it prints `docker logs`. This is the production image doing real work with no network at all.
+- **`deploy-web`:**
+  - `if:` main and push only, so pull requests never deploy.
+  - `needs:` all five jobs, so nothing deploys unless everything passed.
+  - **Secrets gate:** GitHub does not allow `secrets` in a job-level `if`, so the first step reads `VERCEL_TOKEN` from `env` and writes `enabled=true/false` to `$GITHUB_OUTPUT`. Every later step has `if: steps.gate.outputs.enabled == 'true'`. Without secrets the job passes and says why, instead of failing every push.
+  - **Vercel CLI `pull` / `build --prod` / `deploy --prebuilt --prod`:** the build happens in CI, on code that just passed the checks, and the exact output is uploaded.
+  - **Live check:** `curl -fsS` fails on any HTTP error. The `grep -q` lines check that the check page shows the no-API notice, the examples list has the satire example, and the dashboard has "Macro-F1".

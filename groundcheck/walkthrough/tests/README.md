@@ -137,3 +137,11 @@ Locally: Python 246 passed, 4 skipped; web 17 passed.
 - `tests/test_text.py`: `has_words` on sentences, JSON lines, punctuation and one-word text.
 - `tests/test_verifier_factory.py`: the opt-in hybrid thresholds match the dev selection run; `evidence.json` records no winner.
 - `tests/test_web_data.py` (unchanged) also covers the new dashboard row through `build_dashboard.py --check`.
+
+
+## M9 test files
+- `web/src/lib/api.test.ts`: `resolveApiUrl`, which returns the configured URL, local fallback outside production, and `null` (no API) in a production build.
+- `web/src/components/CheckForm.test.tsx`: in no-API mode there is a notice, a disabled submit, no "API:" footer and no `fetch`.
+- `eval/smoke_check.py` (run by CI, not pytest): today's code must reproduce the saved RAGTruth dev predictions on 40 claims.
+- CI's docker job: the built image, offline, answers `/health` and `/ready` and runs one real `/check`.
+- CI's deploy job: the live pages are fetched and their content is checked after each deployment.

@@ -219,3 +219,26 @@ flowchart LR
 
 ### `eval/compare_runs.py` (M8 change)
 It now also handles label metrics (`macro_f1`, `accuracy`, `flag_f1`, `flag_precision`, `flag_recall`) by recomputing them from the `gold` and `pred` columns on each resample. "A better on N examples" counts examples where A's label is right and B's is wrong.
+
+
+## M9 scripts
+
+### `eval/smoke_check.py`
+
+**Desk analogy.** The editor-in-chief hands the fact-checker a few old drafts whose verdicts are on file. If the answers differ, the published scorecard may no longer describe the desk.
+
+```mermaid
+flowchart LR
+    R["saved dev run<br/>run.json + predictions.jsonl"] --> V["make_verifier(run's verifier)"]
+    D["download only that dataset's core files<br/>(checksum-pinned)"] --> L["load_split(dev)[:40]"]
+    L --> P["predict()"]
+    V --> P
+    P --> C{"labels agree ≥ 95%<br/>median confidence gap < 0.01"}
+    C -->|yes| OK["exit 0"]
+    C -->|no| F["print disagreements, exit 1"]
+```
+
+- **Refuses test runs:** CI must never read the test split.
+- **Why tolerances and not exact equality:** ONNX Runtime can give slightly different floats on different CPUs (AVX2 vs AVX-512 kernels). A claim sitting exactly on a threshold could flip on GitHub's machines. A median gap of 0.01 still catches any real change, such as a different model, threshold, chunking or retrieval.
+- **Local result:** 40 of 40 labels agree, median gap 0.00000, in 12 s.
+- **In CI:** the `Eval smoke test` job, with the `models/` folder cached by the hash of `groundcheck/retrieval/models.py`, so a model change refreshes the cache.
