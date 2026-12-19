@@ -41,3 +41,13 @@ The same controlled-input pattern as React forms in MERN (`value` plus `onChange
 
 ## Tests (`CheckForm.test.tsx`)
 Validation messages; request shape; network error UI; 503 with Retry-After.
+
+
+## M9 change: no-API mode
+
+- `CheckForm({ apiUrl = API_URL })`: the prop exists so a test can render the no-API state without rebuilding the app. Pages call `<CheckForm />` and get the build's value.
+- `NoApiNotice` (`role="note"`, amber) sits at the top. It explains why the checker is off ("needs a paid server") and the two ways forward: the examples, or `docker compose up` locally. `NoApiAdvice` is shared with the error box and the share page.
+- Submit is disabled when `apiUrl === null`, and the "API: …" footer is hidden.
+- The example picker opens `/examples/<id>` (the saved report) instead of filling a form that cannot be submitted.
+- **Why keep the form visible:** visitors still see what GroundCheck takes as input. The notice comes first, so nobody fills it in by mistake.
+- **Test:** "without an API, says so up front and does not offer to submit". It checks the note text, the examples link, the disabled button, the missing footer, and that `fetch` is never called.

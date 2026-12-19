@@ -26,3 +26,15 @@ Like an `axios` wrapper in a React app, written with the built-in `fetch`. A gen
 
 ## Tests (`api.test.ts`)
 422 message formatting; Retry-After on 429 and 503; a non-JSON 502.
+
+
+## M9 change: `resolveApiUrl` and the `unavailable` error
+
+- `resolveApiUrl(value, nodeEnv)` is a pure function, so it can be tested without rebuilding:
+  - a configured URL wins (trailing slash removed);
+  - unset in `next dev` or tests → `http://localhost:8000`;
+  - unset in a **production build** → `null`, meaning this deployment has no API.
+- `NEXT_PUBLIC_*` and `NODE_ENV` are inlined at build time, so whether a deployment has an API is fixed per build. Vercel builds without the variable, which gives the $0 site.
+- `call()` throws `ApiError("unavailable")` before any `fetch` when `API_URL` is null, so no request is ever sent to `null/check`.
+- `REPO_URL` is the one place the repository link lives.
+- **Tests:** three `resolveApiUrl` cases in `api.test.ts`.

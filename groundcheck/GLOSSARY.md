@@ -221,3 +221,18 @@ Each entry: plain English (with the fact-checking-desk analogy where it helps), 
 - **Gate:** one condition of that rule (quality, no regression, latency) that a candidate must pass.
 - **Paired bootstrap of macro-F1:** resample groups, compute both systems' macro-F1 on the same resample, keep the difference. The 95% interval of that difference decides "real gain or tie".
 - **Negative result:** the rule picked nothing. It is reported as such; the rule is not changed afterwards.
+
+
+## Deployment (M9; see DEPLOYMENT.md and walkthrough/deploy/api.Dockerfile.md)
+- **Baked-in models:** model files downloaded during `docker build` and stored in the image, so containers never download at start.
+- **`HF_HUB_OFFLINE`:** makes the Hugging Face library use only its local cache.
+- **`$PORT`:** the port a hosting platform tells the app to listen on.
+- **Liveness vs readiness:** `/health` means the process is up; `/ready` means the models are loaded and shows which backends are in use.
+- **Container footprint:** image size, start time and memory, measured to choose a plan size.
+- **RssAnon:** a process's own (anonymous) resident memory, excluding file cache. Used to check that the 680 MiB is real.
+- **Smoke test:** a small, fast check that the main path still works and still reproduces saved results. It is not a full evaluation.
+- **CI/CD gate:** deployment `needs` every check to pass.
+- **Secrets gate:** the job skips itself, with a message, when the secret is missing.
+- **No-API mode:** a production build without `NEXT_PUBLIC_API_URL`. The site serves pre-computed results and says checking is off.
+- **Vercel Hobby:** Vercel's free plan for personal, non-commercial projects.
+- **Promote to Production:** Vercel's instant rollback to an earlier deployment.

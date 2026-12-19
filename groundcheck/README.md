@@ -86,6 +86,14 @@ Notes for https://github.com/dev-aabhinav/groundcheck. For me only: never copy t
    3. "M8 test files" in `walkthrough/tests/README.md`, "Error analysis and evidence reading (M8)" in `GLOSSARY.md`
    4. In the groundcheck repo: ADR 0034, `docs/EVALUATION.md` ("Error analysis and a targeted change (M8)"), `eval/results/2026-12-16_error_analysis_ragtruth_dev/summary.md`, `eval/results/2026-12-16_tuning_evidence_dev_rerun/summary.md`, `eval/results/2026-12-16_comparison_test_hybrid_vs_default/summary.md`
 
+13. `milestones/M9-summary.md`, then the M9 walkthroughs in this order:
+   1. "M9 changes" in `walkthrough/deploy/api.Dockerfile.md`, then `walkthrough/api/prefetch_models.py.md`
+   2. `walkthrough/bench/container_footprint.py.md`
+   3. "M9 scripts" in `walkthrough/eval/scripts.md` (`smoke_check.py`), then "M9 changes" in `walkthrough/.github/workflows/ci.yml.md`
+   4. "M9 change" in `walkthrough/web/src/lib/api.ts.md`, `components/CheckForm.tsx.md`, `components/SavedCheckView.tsx.md`, `app/examples/[id]/page.tsx.md`
+   5. "M9 test files" in `walkthrough/tests/README.md`, "Deployment (M9)" in `GLOSSARY.md`
+   6. In the groundcheck repo: ADR 0035, `DEPLOYMENT.md`, `docs/RUNBOOK.md` ("The public website"), `bench/results/2026-12-19_container_footprint/summary.md`
+
 ## Files
 - `milestones/MX-summary.md`: one per milestone, with interview questions and teach-back questions.
 - `walkthrough/`: block-by-block explanations of every source file.

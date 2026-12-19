@@ -44,3 +44,39 @@ Built and run locally with `docker compose up`: api, postgres and redis all repo
 - Dependency layer before code layer: every code edit would re-download every dependency (minutes instead of seconds).
 - `--host 0.0.0.0`: the container would run but nothing outside it could connect.
 - `USER app`: works, but runs as root (security finding in any review).
+
+
+## M9 changes: production-ready image
+
+**Desk analogy.** Before M9 the fact-checker fetched reference books from the library on their first morning at a new office. Now the books are packed into the moving box (the image), so the desk works the moment it is unpacked, even with no road to the library (no network).
+
+```mermaid
+flowchart LR
+    B["build stage<br/>uv sync"] --> P["python -m api.prefetch_models<br/>downloads 2 pinned models<br/>runs one tiny check"]
+    P --> R["runtime stage<br/>copies /app (venv + models)"]
+    R --> E["ENV HF_HUB_OFFLINE=1<br/>GROUNDCHECK_MODEL_DIR=/app/models"]
+    E --> C["CMD sh -c exec uvicorn … --port ${PORT:-8000}"]
+```
+
+**Block by block.**
+- `ENV GROUNDCHECK_MODEL_DIR=/app/models` then `RUN … api.prefetch_models` (build stage):
+  - the models land inside `/app`, which the runtime stage already copies;
+  - if a model file is corrupt or a revision vanished, the build fails instead of the first user request.
+- `HF_HUB_OFFLINE=1` (runtime): the Hugging Face library reads only its local cache. The container never reaches out at start. That is faster, works on hosts with no outbound network, and the model bytes cannot change after release.
+- `CMD ["sh", "-c", "exec uvicorn … --port \"${PORT:-8000}\""]`:
+  - Hosting platforms (Fly, Render, Cloud Run) tell the app its port in `$PORT`. JSON-form CMD does not expand variables, so a shell does.
+  - `exec` replaces the shell with uvicorn, so uvicorn is PID 1 and receives SIGTERM directly for a clean shutdown.
+- `HEALTHCHECK … --start-period=30s`: uses the same `$PORT`, and gives the process time to start before failures count.
+
+**Measured** (`bench/results/2026-12-19_container_footprint`):
+
+| Measure | Value |
+|---|---|
+| Image | 910 MB uncompressed (models 180 MB, venv 291 MB) |
+| `/health` | 1.1 s after `docker run` |
+| `/ready` | 2.2 s |
+| Memory | 665 MiB after start, 679 MiB peak over 30 real checks |
+
+**Why memory is 680 MiB and not lower.** The NLI model alone is about 510 MiB once ONNX Runtime optimises its graph. Turning optimisation off saved 240 MiB but changed the scores (0.9852 → 0.9832 on a probe), so the published evaluation would no longer describe production. I kept it.
+
+**Local builds in this sandbox** needed a proxy certificate. That was handled with a scratch copy of the Dockerfile and `--build-context`, never committed: the real Dockerfile has nothing environment-specific.
