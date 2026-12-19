@@ -1,0 +1,70 @@
+# `pyproject.toml`
+
+## What this file is for
+The single configuration file for the Python project: package metadata,
+dependencies, and settings for pytest, ruff and mypy. Python packaging tools
+(pip, setuptools) read it to install the project.
+
+**Analogy.** The hostel's admin binder: the hostel's name, which suppliers we
+use, and the rules every inspector follows when checking rooms.
+
+## Block by block
+
+### `[build-system]`
+```toml
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+```
+Tells pip which tool builds the package. `pip install -e .` uses setuptools to
+create an **editable install**: Python imports `pipeline` straight from the repo
+folder, so code changes take effect without reinstalling. That's how tests can
+`import pipeline.config`.
+
+### `[project]`
+- `name`, `version`, `description`, `license = "MIT"`, `authors`: metadata.
+- `requires-python = ">=3.11"`: pip refuses to install on older Python. 3.11 is
+  the brief's floor and pandas 3.x's minimum (ADR 0004).
+- `dependencies = []`: empty on purpose in M0. Each library is added in the
+  milestone that first uses it, so every dependency has a reason I can explain.
+  **Airflow is never listed here**: it's installed only in the Airflow image
+  with Airflow's official constraints file. Keeping it out makes `pipeline/`
+  installable and testable without Airflow (ADR 0001). *If we added it:* CI
+  would install hundreds of packages and the pipeline code could start depending
+  on Airflow internals.
+
+### `[project.optional-dependencies] dev`
+```toml
+dev = ["pytest==9.2.0", "ruff==0.17.8", "mypy==2.5.0"]
+```
+Installed with `pip install -e ".[dev]"`. **Exact pins** (`==`) mean my laptop
+and CI run the same versions, so a new ruff release with a new rule can't turn
+CI red overnight. Trade-off: I upgrade them deliberately.
+
+### `[tool.setuptools.packages.find]`
+`include = ["pipeline*", "simulator*"]`: only these folders become importable
+packages. Without it, setuptools auto-discovery may complain about several
+top-level folders (`dags`, `sql`, `deploy`...) or package things that aren't code.
+
+### `[tool.pytest.ini_options]`
+- `testpaths = ["tests"]`: where pytest looks.
+- `markers`: registers the `integration` marker. With `--strict-markers`, a
+  typo like `@pytest.mark.integraton` is an error instead of a silently
+  unmarked test.
+- `addopts = "-m 'not integration' ..."`: by default, skip tests that need the
+  Docker stack, so `pytest` alone is fast and works in CI. Run them with
+  `pytest -m integration`.
+
+### `[tool.ruff]`
+Ruff is a linter (finds bugs and style problems) and formatter (rewrites code
+layout consistently).
+- `line-length = 100`.
+- `target-version = "py311"`: only suggest syntax that works on 3.11.
+- `select`: rule families. `F` (pyflakes) catches real bugs like unused or
+  undefined names; `B` (bugbear) catches classic traps like mutable default
+  arguments; `UP` modernises syntax; `I` sorts imports; `SIM` simplifies.
+
+### `[tool.mypy]`
+mypy is a **static type checker**: it reads the type hints and reports
+mismatches without running the code. `strict = true` turns on every check
+(e.g. every function must be annotated). `packages` limits it to our code.
+Why strict from day one: adding it later means fixing hundreds of errors at once.
