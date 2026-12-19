@@ -21,4 +21,17 @@ me only: never copy them into the public project repo.
    4. `tests/unit/test_config.py.md` (pytest concepts)
    5. `.gitignore.md`, `.env.example.md` (secrets)
    6. `.github/workflows/ci.yml.md` (CI)
-5. `INTERVIEW_PREP.md`: grows each milestone.
+5. `milestones/M1-summary.md`, then the M1 walkthroughs in this order:
+   1. `docker-compose.yml.md` (Docker and Compose concepts)
+   2. `deploy/keycloak/demo-realm.json.md` (Keycloak concepts: realms, clients,
+      grants, roles, event settings)
+   3. `deploy/simulator/Dockerfile.md` (also covers `.dockerignore`)
+   4. `simulator/identity.py.md`, `simulator/scenarios.py.md` (planning)
+   5. `simulator/keycloak.py.md` (HTTP, tokens), `simulator/runner.py.md`
+      (threads, Protocol), `simulator/__main__.py.md` (CLI)
+   6. `tests/unit/test_simulator.py.md`
+   7. `tests/integration/test_keycloak_events_api.py.md` (with the project's
+      ADR 0015 open next to it)
+   8. `bench/keycloak_api_survey.py.md`
+   `.env.example.md` was updated for the simulator variables.
+6. `INTERVIEW_PREP.md`: grows each milestone.

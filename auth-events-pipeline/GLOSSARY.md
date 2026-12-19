@@ -30,6 +30,27 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Service account / least privilege**: give the clerk a key that opens only
   the logbook cabinet, not the warden's office. Roles `view-events`, `view-users`.
 
+## Keycloak details (M1)
+- **Public / confidential client**: an app that can't keep a secret (kiosk,
+  mobile) vs one that can (a server). The pipeline is confidential.
+- **Password grant (ROPC)**: app sends username + password to the token endpoint.
+  Discouraged for real apps; our simulator uses it to produce LOGIN events simply.
+- **Refresh token**: the longer-lived token used to get a new access token
+  without the password (REFRESH_TOKEN event).
+- **JWT**: the token format: base64 header.claims.signature. Claims include
+  `iss` (issuer), `aud` (audience: who the token is for), `sub` (subject).
+- **Client scope `kc-admin-api`**: since Keycloak's fix for CVE-2026-19688, the
+  Admin API only accepts tokens carrying this scope (it adds the Admin API
+  audience). Without it: 401 even with the right roles.
+- **Realm import / placeholders**: the realm JSON loaded at first start; `${VAR}`
+  inside it is replaced from Keycloak's environment, so secrets stay out of git.
+- **Event expiry**: Keycloak deletes stored events after 7 days in our realm, so
+  backfills can't reach further back.
+- **X-Forwarded-For**: header naming the original client IP behind a proxy;
+  trusted only when you control the proxy.
+- **RFC 5737 / RFC 2606**: IP ranges and the `.example` domain reserved for
+  documentation, never real, so our fake data can't point at real people.
+
 ## Extraction
 - **Incremental extract**: copy only new pages, not the whole logbook every time.
 - **Watermark**: the clerk's bookmark, "copied up to 10:45". Stored in
@@ -39,7 +60,14 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Late-arriving event**: a line written in the logbook with an earlier time
   than lines already copied.
 - **Pagination (`first`/`max`)**: the guard hands over 100 lines at a time;
-  `first` is where to start, `max` how many (verified in M1).
+  `first` is where to start (offset), `max` how many. Default 100 (verified M1).
+- **Offset vs keyset (seek) pagination**: offset = "skip the first 200 lines";
+  keyset = "lines after 10:41:07.123". Offset breaks when the order isn't stable
+  or rows are inserted mid-read; keyset doesn't. Keycloak sorts by time only, so
+  we page by time (ADR 0015).
+- **Tie**: two events in the same millisecond. Their order is undefined.
+- **Inclusive / half-open window**: Keycloak's `dateFrom`/`dateTo` include both
+  ends; our windows are `[start, end)`, so we send `dateTo = end - 1`.
 - **Raw landing**: photocopy the pages exactly as received before rewriting
   anything, so you can redo the rewrite later (replay) (M2).
 
@@ -97,6 +125,29 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Failure callback**: a function Airflow calls when a task fails (log,
   Slack, email).
 - **LocalExecutor**: tasks run as processes on the scheduler's machine.
+
+## Docker (M1)
+- **Image / container / volume**: template / running instance / storage that
+  survives the container.
+- **Compose**: one YAML file describing all services; `docker compose up -d`.
+- **Service name DNS**: containers reach each other by service name
+  (`http://keycloak:8080`).
+- **Healthcheck / depends_on service_healthy**: start a service only when the one
+  it needs is actually ready.
+- **Build context / .dockerignore**: files Docker may copy when building; the
+  ignore file keeps secrets out of images.
+
+## Simulation and testing (M1)
+- **Poisson process**: random independent arrivals at an average rate; gaps are
+  exponentially distributed.
+- **Seed**: the starting value of a random generator; same seed, same sequence.
+- **Plan / execute split**: decide what to do (pure, testable), then do it.
+- **Protocol (structural typing)**: "anything with these methods"; lets a fake
+  replace the real client in tests.
+- **Thread pool / Future**: a few worker threads running submitted jobs; a Future
+  holds a job's result (or exception) once it's done.
+- **Integration test**: tests real components together (needs the Docker
+  stack); marked `integration`.
 
 ## Tooling (M0)
 - **ADR (Architecture Decision Record)**: a short document of one decision: the

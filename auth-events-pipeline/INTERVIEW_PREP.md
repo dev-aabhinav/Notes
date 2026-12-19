@@ -51,5 +51,35 @@ To be written in M9.
    vars, `.env` ignored, secrets have no defaults (fail fast), excluded from
    `repr`, least-privilege service account, GCP key in an ignored folder.
 
+### M1: source and simulator
+7. **How did you generate realistic data without real users?** A simulator
+   drives Keycloak's real login, refresh, logout and admin endpoints, so
+   Keycloak produces every event itself. Identities are synthetic: the `.example`
+   email domain and documentation-only IP ranges (RFC 2606/5737). Traffic is
+   planned from a fixed seed, with Poisson arrivals.
+8. **How does Keycloak's events API page, and what's the trap?** `first`/`max`
+   offset paging, default 100 rows, ordered by time only. Events in the same
+   millisecond have no defined order, so offset paging can skip or repeat one at
+   a page boundary. I saw ties in practice, so I page by time: when a page is
+   full, fetch the whole last millisecond, then continue after it.
+9. **Are the time filters inclusive?** Both `dateFrom` and `dateTo` are
+   inclusive, in epoch milliseconds (or whole UTC days for date strings). My
+   windows are half-open `[start, end)`, so I send `dateTo = end - 1`.
+10. **Do events have IDs?** Yes: a random UUID assigned once when the event is
+    created and stored as the primary key; stable across reads. So I don't need
+    to hash fields into a key.
+11. **Why can events arrive late?** Keycloak stamps `time` during the request
+    but the row becomes visible only when the request's transaction commits.
+    An event can appear after later-stamped ones; the overlap window covers this.
+12. **Tell me about a problem you hit.** My service account had the right roles
+    and still got 401 from the Admin API. Keycloak's fix for CVE-2026-19688
+    requires tokens for the Admin API to carry the `kc-admin-api` scope (an
+    audience check, as RFC 9700 recommends). The built-in admin client had it,
+    which is why my simulator worked and made it confusing. Fix: add the scope to
+    my client and pin the hostname, because the audience is derived from it.
+13. **How do you know your assumptions about the API are right?** I read the
+    source for the exact version and wrote 11 integration tests that assert each
+    behaviour against the running server; I re-run them on upgrade.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).
