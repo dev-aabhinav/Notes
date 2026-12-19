@@ -1,0 +1,24 @@
+# auth-events-pipeline learning notes
+
+Notes for https://github.com/dev-aabhinav/auth-events-pipeline. These are for
+me only: never copy them into the public project repo.
+
+> Warning: as of 2026-12-19 this Notes repository is **public** on GitHub
+> (checked with the GitHub API). Make it private (Settings → General → Danger
+> Zone → Change visibility) if these notes should stay private.
+
+## Reading order
+1. `GLOSSARY.md`: read the analogy at the top, skim the rest; come back
+   whenever a word is unclear.
+2. `milestones/M0-summary.md`: setup and every stack decision.
+3. In the project repo: `docs/adr/README.md` and the 14 ADRs, then
+   `docs/ARCHITECTURE.md`.
+4. `walkthrough/` (mirrors the project repo's paths). M0 order:
+   1. `pyproject.toml.md` (packaging, pytest/ruff/mypy settings)
+   2. `pipeline/__init__.py.md` (packages; also covers `simulator/__init__.py`)
+   3. `pipeline/config.py.md` (first Python concepts: dataclasses, properties,
+      dependency injection, exceptions)
+   4. `tests/unit/test_config.py.md` (pytest concepts)
+   5. `.gitignore.md`, `.env.example.md` (secrets)
+   6. `.github/workflows/ci.yml.md` (CI)
+5. `INTERVIEW_PREP.md`: grows each milestone.
