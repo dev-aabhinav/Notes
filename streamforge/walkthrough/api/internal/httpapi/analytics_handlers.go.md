@@ -24,3 +24,9 @@ In `view_handlers_test.go` (`TestTrendingAndAnalytics`).
 
 ## What would break if removed
 The Trending tab and the dashboards would have no data.
+
+## M9 changes
+`handleTrending` now asks `s.trending.get(ctx, load)` instead of the store
+directly; `load` is a closure calling `store.TrendingVideos`. Most requests
+are answered from the 30 s copy (see `trending_cache.go`). The handler's
+comment says the list can be up to the TTL old.

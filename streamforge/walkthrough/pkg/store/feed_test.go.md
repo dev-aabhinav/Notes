@@ -33,3 +33,8 @@ and a production sheet that only the director can edit.
 ## What would break if removed
 Paging bugs are invisible with small demo data and appear only once a
 channel has more than 24 videos. This file is where they get caught.
+
+## M9 changes
+`TestChannelAndRelatedVideos` adds a limit-1 case: with the two-part
+query, the limit must apply to the whole list and the same-channel video
+must still come first (`["a2"]`).

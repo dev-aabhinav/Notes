@@ -152,3 +152,10 @@ editing room; the director gets a polite note written for them.
     became due.
 - **Replay clears `trace_context`** to `{}`: replaying a dead job days later
   starts a new trace instead of stretching an old one over days.
+
+## M9 changes
+No code change. The claim's `ORDER BY run_at, id` is now served exactly by
+the index `jobs_pending_run_at_id_idx (run_at, id) WHERE status = 'pending'`
+(migration 00008), so a claim reads one row even when many jobs share a
+`run_at`. Measured: 2.65 ms per claim with 10,000 tied jobs before, 0.075 ms
+after; queue overhead with 16 workers 1,390 to 3,574 jobs/s.

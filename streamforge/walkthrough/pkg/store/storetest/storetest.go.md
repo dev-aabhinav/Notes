@@ -35,3 +35,9 @@ would only replay what I believe Postgres does.
 Returns the test database's URL as well as the store. The kill -9 runner
 test starts a **second process** that must connect to the same throwaway
 database. `New` now just calls `NewWithURL` and drops the URL.
+
+## M9 changes
+`New`, `NewWithURL` and `randomHex` take `testing.TB` instead of
+`*testing.T`. `testing.TB` is the interface that both `*testing.T` and
+`*testing.B` satisfy (`Helper`, `Fatal`, `Cleanup`, ...), so benchmarks
+(`BenchmarkQueueThroughput`) get a fresh database the same way tests do.

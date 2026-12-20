@@ -58,3 +58,12 @@ e2e checks the span name in Jaeger.
 ## What would break if removed
 No API metrics, no request spans (the trace would start at the enqueue
 span), and no request log lines.
+
+## M9 changes
+- `observeRequests` now keeps the span (`trace.SpanFromContext`) and builds
+  the log fields as a slice. If the request carries `X-Load-Test`, the span
+  gets attribute `load_test.run` and the log line gets field `load_test`:
+  the front desk stamps "REHEARSAL" on the visitor's file. This is how
+  load-test traffic can be filtered out of logs and traces.
+- New `loadTestRun(r)`: the header value cut to 64 bytes (untrusted input,
+  bounded before logging). Tested in `observe_test.go`.

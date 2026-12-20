@@ -52,3 +52,12 @@ performance property; M9's load tests are where that gets measured.
 - The `queuedVideo` helper now calls `queuedVideoCtx(t, e, reqCtx, n)`, so
   `trace_test.go` can complete an upload inside a span. Old tests are
   unchanged (they pass `context.Background()`).
+
+## M9 changes
+New `TestClaimWithTiedBacklog`: 500 jobs inserted in one statement (same
+`run_at`). The claim must return the smallest id, and with seq scans
+switched off for one transaction (`SET LOCAL enable_seqscan = off`; on a
+tiny test table a full scan is genuinely cheaper) the claim's `EXPLAIN` must
+use `jobs_pending_run_at_id_idx` and contain no `Sort`. It failed before
+migration 00008 (the plan showed an Incremental Sort) and passes after. A
+**plan test** like this guards performance, which ordinary tests cannot see.

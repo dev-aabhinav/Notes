@@ -203,3 +203,25 @@ never copy them into the public project repo.
 - `INTERVIEW_PREP.md` (M12)
 - One `milestones/MX-summary.md` per milestone, each with 10 interview
   questions and 5 teach-back questions.
+13. `milestones/M9-summary.md`, then the M9 walkthroughs in this order:
+   1. `bench/loadtest.sh.md` (**the rehearsal theatre**), `bench/cmd/loadseed/main.go.md`
+      (and the seeder bug), `main_test.go.md`
+   2. `bench/k6/lib.js.md` (**the REHEARSAL badges**), `api-read.js.md`
+      (open model), `viewers.js.md`, `uploads.js.md`
+   3. `api/internal/httpapi/observe_test.go.md` and "M9 changes" in
+      `observe.go.md` (the `load_test` log field and span attribute)
+   4. `bench/endpoint-cost.sh.md` (**cost per request, how the bottleneck
+      was found**), `bench/sql/explain-read-queries.sql.md`
+   5. `api/internal/httpapi/trending_cache.go.md` (**the fix**),
+      `trending_cache_test.go.md`, "M9 changes" in `server.go.md`,
+      `analytics_handlers.go.md`, `view_handlers_test.go.md`
+   6. "M9 changes" in `pkg/store/feed.go.md` (related as two index scans),
+      `feed_test.go.md`
+   7. "M9 changes" in `pkg/store/storetest/storetest.go.md`,
+      `worker/internal/runner/runner_test.go.md`, then
+      `worker/internal/runner/throughput_test.go.md`
+   8. `bench/sql/explain-claim.sql.md`,
+      `pkg/store/migrations/00008_jobs_claim_index.sql.md`, "M9 changes" in
+      `00001_init.sql.md`, `pkg/queue/postgres.go.md`, `queue_test.go.md`
+   9. `bench/charts/api_read_p95.py.md`; then read `docs/BENCHMARKS.md` and
+      `bench/results/2026-12-19-m9-load-tests.md` in the streamforge repo
