@@ -32,3 +32,9 @@ would only show up in the browser.
 - After the existing flow, checks the view metrics:
   `streamforge_views_counted_total` is 2 and
   `streamforge_views_flushed_video_days_total` is 1.
+
+## M9 changes
+`TestTrendingAndAnalytics` builds its server with `TrendingCacheTTL = 0`:
+it reads Trending before and after recording views in the same second, and
+a cached empty list would hide the change. The cache itself is tested in
+`trending_cache_test.go`.

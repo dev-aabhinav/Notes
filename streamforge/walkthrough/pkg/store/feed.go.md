@@ -128,3 +128,32 @@ editing rules. See `feed_test.go.md`.
   rename anyone's video.
 - The LEFT JOINs (as plain JOINs): videos still uploading would vanish from
   the studio.
+
+## M9 changes
+`RelatedVideos` was rewritten after the load test measured it at 2.23 ms
+of database CPU per call (the feed costs 0.46 ms). The old query sorted
+every ready video by `(channel_id = $2) DESC`, a computed value no index
+holds, so it read all 4,999 other videos and sorted them to keep 12.
+
+Now: two small queries glued with `UNION ALL`, each stopping after `$3`
+rows in index order, then an outer sort of at most 24 rows:
+
+```mermaid
+flowchart LR
+  A["part 1: same channel, newest first<br/>videos_channel_ready_idx"] --> U[UNION ALL]
+  B["part 2: other channels, newest first<br/>videos_ready_published_idx"] --> U
+  U --> O["ORDER BY part, published_at DESC, id DESC<br/>LIMIT $3"]
+```
+
+- **Why a `part` column**: SQL does not promise `UNION ALL` returns its
+  halves in order, so the order is stated in `ORDER BY`.
+- **Why parentheses around each half**: each needs its own `ORDER BY` and
+  `LIMIT`.
+- The outer `SELECT` lists the seven card columns by name so `scanCards`
+  still sees seven columns (`part` is dropped).
+- Result: 25 rows read, 0.27 ms in `EXPLAIN ANALYZE`; 0.76 ms of database CPU
+  per request in the endpoint run (that includes the video lookup).
+
+`LatestVideos` did not change. An index on `(published_at, id)` was tried
+and dropped: it only helped on the broken seed where all videos had the
+same publish time (see the M9 summary).

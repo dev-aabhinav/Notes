@@ -611,3 +611,60 @@ Film-studio analogy in *italics* where it helps.
   its trace.
 - **System / status page**: a public page with the platform's live
   numbers. Ours: the lobby board.
+
+## Load testing (M9)
+- **Load test**: sending simulated traffic to see how a system behaves as
+  load grows. Ours: rehearsal screenings with cardboard customers.
+- **k6**: the load-testing tool; scripts in JavaScript, run by a Go binary.
+- **VU (virtual user)**: one k6 worker running the script's function.
+- **Iteration**: one run of the script's function by a VU.
+- **Open model** (`constant-arrival-rate`): new requests arrive at a fixed
+  rate whether or not earlier ones finished, like independent visitors.
+- **Closed model** (fixed VUs): each user waits for an answer before the
+  next request, so throughput drops when the server slows and overload is
+  hidden. Fine for viewers, who really do wait for each segment.
+- **Coordinated omission**: the measuring error a closed model makes: the
+  slow moments send fewer requests, so they are under-counted.
+- **Offered vs achieved rate**: what k6 tried to send vs what it managed.
+- **Dropped iterations**: requests k6 could not start on time because all
+  its VUs were busy waiting: the server has fallen behind.
+- **p50 / p95 / p99**: the latency that 50% / 95% / 99% of requests beat.
+  Tail percentiles show what the unluckiest users see.
+- **Throughput**: work done per second (requests/s, jobs/s).
+- **Saturation / knee**: the load where latency stops being flat and climbs
+  steeply because a resource is fully used and requests queue for it.
+- **Bottleneck**: the one resource that limits the whole system; fixing
+  anything else does not help.
+- **Little's law**: requests in the system = arrival rate x time in the
+  system. 1,000 requests/s at 2 ms means about 2 requests in flight; at 2 s,
+  2,000, which is why k6 runs out of VUs.
+- **Cost per request**: CPU time divided by requests; unlike latency, it
+  does not depend on how busy the machine is. Found M9's bottleneck.
+- **CPU time vs wall time**: time a process actually ran on a CPU vs time
+  on the clock (`/proc/<pid>/stat`, clock ticks).
+- **Connection pool**: a fixed set of open database connections shared by
+  requests; when all are busy, requests wait. pgxpool default: max(4, CPUs).
+- **EXPLAIN / EXPLAIN ANALYZE**: Postgres's plan for a query; with ANALYZE
+  it runs it and shows real rows and times per step. **BUFFERS**: 8 KiB
+  pages touched.
+- **Seq Scan**: reading a whole table. **Index Scan**: following an index.
+- **Sort / Incremental Sort / top-N heapsort**: sorting steps; a sort over
+  thousands of rows to return 12 is the smell.
+- **Index matches ORDER BY**: if the index has exactly the ORDER BY columns,
+  `ORDER BY ... LIMIT n` reads n rows and stops.
+- **Ties**: equal sort keys; rows inserted in one transaction share `now()`.
+- **Plan test**: a test that checks `EXPLAIN` output, guarding performance.
+- **UNION ALL**: concatenates query results, no de-duplication, no
+  promised order.
+- **TTL cache**: keep a value for a fixed time, then refresh.
+- **Cache hit rate**: share of requests answered from a cache
+  (`X-Cache-Status: HIT` at the edge).
+- **Fixture data**: fake rows made for tests. **Data shape**: how values
+  are spread; plans and benchmarks depend on it (the seeder bug).
+- **RFC 2544 / 198.18.0.0/15**: an IP range reserved for benchmarking; our
+  fake client addresses.
+- **Go benchmark**: `func BenchmarkX(b *testing.B)`, run with `go test
+  -bench`; `-benchtime 10000x` fixes the count; `testing.TB` is what tests
+  and benchmarks share.
+- **Warm-up**: the first seconds of a run (cold caches, new connections),
+  left out of measurements.

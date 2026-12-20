@@ -125,3 +125,10 @@ Note `GET /videos/{videoID}` (public, M5) and `PATCH /videos/{videoID}`
   (replaces `logRequests`: log line, metrics, span name), then `Recoverer`.
 - `Deps` and `Server` gain `Metrics` and `System`.
 - New public route `GET /api/system` (`handleSystem`).
+
+## M9 changes
+- `Options.TrendingCacheTTL` (default 30 s in `DefaultOptions`; 0 turns the
+  cache off) with a comment on why 30 s is invisible: Trending ranks by day
+  and its counts arrive every 10 s anyway.
+- `Server` has a `trending *trendingCache` field, built in `New` from the
+  option. One cache per `Server`, so one per API process.

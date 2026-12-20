@@ -56,3 +56,7 @@ hour so only progress saves and the final save can write, and
 ## M8 changes
 - The queued-video helper takes a context (`queuedVideoCtx(t, st, reqCtx)`)
   so `observe_test.go` can enqueue inside a request span.
+
+## M9 changes
+`newEnv(t testing.TB)`: same reason as `storetest` (the benchmark in
+`throughput_test.go` reuses the helpers).
