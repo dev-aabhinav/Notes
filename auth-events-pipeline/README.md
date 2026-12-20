@@ -34,4 +34,16 @@ me only: never copy them into the public project repo.
       ADR 0015 open next to it)
    8. `bench/keycloak_api_survey.py.md`
    `.env.example.md` was updated for the simulator variables.
-6. `INTERVIEW_PREP.md`: grows each milestone.
+6. `milestones/M2-summary.md`, then the M2 walkthroughs in this order:
+   1. `sql/001_state_and_raw_landing.sql.md` (SQL types, constraints, indexes)
+   2. `pipeline/db.py.md` (connections, transactions, migrations, advisory lock)
+   3. `pipeline/keycloak_client.py.md` (timeouts, retries, backoff, tokens)
+   4. `pipeline/window.py.md` (the window rule; read ADR 0018 alongside)
+   5. `pipeline/extract.py.md` (paging by time, tie requests; also covers
+      `streams.py` and `keys.py`)
+   6. `pipeline/state.py.md` (forward-only watermark, upsert)
+   7. `pipeline/raw_landing.py.md` (raw landing, idempotent rerun)
+   8. `pipeline/run_extract.py.md` (also covers `pipeline/__main__.py`)
+   9. `tests/unit/fakes.py.md` (fixtures, FakeKeycloak, the M2 unit tests)
+   10. `tests/integration/test_extract_pipeline.py.md`
+7. `INTERVIEW_PREP.md`: grows each milestone.

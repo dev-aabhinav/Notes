@@ -81,5 +81,29 @@ To be written in M9.
     source for the exact version and wrote 11 integration tests that assert each
     behaviour against the running server; I re-run them on upgrade.
 
+### M2: incremental extract
+14. **Walk me through one extract run.** Window from watermark/interval minus
+    a 10-min overlap; page by time with tie requests; every response landed raw
+    in its own transaction per stream; the watermark is moved later by the load,
+    together with the rows.
+15. **Why is the watermark forward-only?** So a backfill of old data can't
+    rewind it and make scheduled runs re-read days of events. `GREATEST` in the
+    upsert enforces it in the database.
+16. **What if a run fails halfway?** Raw pages for that run are either fully
+    landed or not (one transaction per stream); the watermark didn't move. A
+    retry with the same run id replaces the pages; the next window covers any gap.
+17. **How do retries work?** Client: timeouts, backoff with jitter for
+    transient errors, `Retry-After`, a single token renewal on 401, immediate
+    failure on other 4xx. Scheduler (M5): task-level retries for longer outages.
+18. **How did you prove the paging is correct?** Unit tests on 600 real
+    recorded events with tie order shuffled on every request, for page sizes
+    1 to 1000, plus a test that shows naive offset paging losing events. An
+    integration test compares paged vs one unpaged read of a closed window on the
+    real server: identical ids, no duplicates.
+19. **Why keep raw API responses?** Keycloak expires events after 7 days; raw
+    lets me replay a fixed transform, audit what the API sent and debug paging.
+20. **How are schema changes applied?** Numbered SQL migrations, recorded in a
+    table, applied under an advisory lock so concurrent workers can't race.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

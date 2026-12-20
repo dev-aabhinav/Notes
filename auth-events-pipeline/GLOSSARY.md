@@ -70,6 +70,16 @@ without ever duplicating an entry (idempotent load), one book per day
   ends; our windows are `[start, end)`, so we send `dateTo = end - 1`.
 - **Raw landing**: photocopy the pages exactly as received before rewriting
   anything, so you can redo the rewrite later (replay) (M2).
+- **Window (extract window)**: `[min(watermark, interval_start) - overlap,
+  interval_end)`. Self-heals after failures; backfills read only their own
+  interval (ADR 0018, M2).
+- **Tie request**: when a page comes back full, ask for *every* event in its
+  last millisecond (`max=-1`), then continue from the next millisecond (M2).
+- **Event key**: `user:<id>` / `admin:<id>`, or `<stream>:sha256:<hash>` of
+  canonical JSON when there's no id. How duplicates are recognised (ADR 0017).
+- **Canonical JSON**: JSON written with sorted keys and fixed separators, so the
+  same data always gives the same text (and hash).
+- **Replay**: rebuild events from `raw_events` instead of asking Keycloak again.
 
 ## Transform and quality
 - **Flattening**: turning nested JSON (`details: {username: ..}`) into columns.
@@ -125,6 +135,37 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Failure callback**: a function Airflow calls when a task fails (log,
   Slack, email).
 - **LocalExecutor**: tasks run as processes on the scheduler's machine.
+
+## Reliability and the warehouse (M2)
+- **Timeout**: the longest the client waits for Keycloak to answer; without
+  one, a stuck connection hangs the run forever.
+- **Transient error**: one that may succeed on retry (network error, timeout,
+  429, 5xx). **Permanent**: 400/403/404, retrying can't help.
+- **Exponential backoff**: wait 0.5 s, 1 s, 2 s... between retries, giving the
+  server room to recover.
+- **Jitter**: a random factor on each wait so many clients don't retry in
+  lockstep (the "thundering herd").
+- **Retry-After**: a response header in which the server says how long to wait.
+- **Client credentials grant**: an app logs in as itself with id + secret and
+  gets an access token; no user involved.
+- **Migration**: a numbered SQL file that changes the schema; applied once, in
+  order, recorded in `schema_migrations`.
+- **Advisory lock**: a PostgreSQL lock on a number your app chooses; we use it so
+  only one process migrates at a time.
+- **Savepoint**: a nested transaction that can be undone without ending the
+  outer one.
+- **Upsert (`ON CONFLICT ... DO UPDATE`)**: insert, or update if the key exists.
+- **`GREATEST`**: SQL "larger of"; makes the watermark forward-only.
+- **`jsonb`**: JSON stored parsed, queryable and indexable. psycopg's `Jsonb()`
+  sends a Python object as `jsonb`.
+- **`timestamptz`**: an absolute instant; displayed in the session's time zone,
+  so we convert back to UTC in code.
+- **Query parameter (`%s`)**: the value travels separately from the SQL text,
+  so it can never be run as SQL (no SQL injection).
+- **Recorded fixture**: a real API response saved to a file and replayed in unit
+  tests.
+- **Fake**: a working, simplified stand-in (our `FakeKeycloak`) as opposed to a
+  mock that only records calls.
 
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
