@@ -194,6 +194,34 @@ without ever duplicating an entry (idempotent load), one book per day
 - **GIN index**: PostgreSQL index over the elements of an array or JSON value;
   makes `rule_ids @> ARRAY['invalid_ip']` fast.
 
+## Loading and crash safety (M4)
+- **Idempotent load**: loading the same data again changes nothing (copying a
+  page twice never makes two entries).
+- **Upsert with `IS DISTINCT FROM`**: insert new keys; update existing ones only
+  if their content really changed; skip identical ones.
+- **`IS DISTINCT FROM`**: NULL-safe inequality (NULL vs NULL = not distinct).
+- **MVCC / dead tuple**: PostgreSQL writes a new row version on every UPDATE;
+  the old one is dead until VACUUM. Needless updates = bloat.
+- **Staging table**: a scratch table (here `TEMP … ON COMMIT DROP`) where a
+  batch is bulk-loaded before being merged into the real table.
+- **`COPY`**: PostgreSQL's bulk-load protocol; much faster than many INSERTs.
+- **Declarative partitioning / partition pruning**: a parent table whose rows
+  live in child tables by value (one per day); queries read only the matching
+  children.
+- **Default partition**: catches rows no other partition accepts.
+- **Atomic watermark**: the bookmark moves in the same transaction as the rows.
+- **Autocommit mode**: each statement commits by itself; explicit transaction
+  blocks group statements. Without it, psycopg opens an implicit transaction
+  and nested blocks become savepoints.
+- **Savepoint**: a point inside a transaction you can roll back to; it does not
+  commit anything.
+- **Fault injection**: causing failures on purpose (exceptions at named
+  checkpoints, killing the process) to prove recovery.
+- **Mutation check**: breaking the code on purpose to confirm a test fails.
+- **Run metrics (`pipeline_runs`)**: one row per run: status, attempt, counts,
+  watermarks, timings, error.
+
+## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
 - **Compose**: one YAML file describing all services; `docker compose up -d`.
