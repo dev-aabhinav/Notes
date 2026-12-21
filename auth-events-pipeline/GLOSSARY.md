@@ -167,7 +167,33 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Fake**: a working, simplified stand-in (our `FakeKeycloak`) as opposed to a
   mock that only records calls.
 
-## Docker (M1)
+## Transform, quality and privacy (M3)
+- **Staging (lenient)**: the rough copy: pull fields into columns; anything
+  unreadable becomes NA instead of raising.
+- **Validation rule**: a named check returning True for failing rows; failing
+  rows go to quarantine with every failed rule id.
+- **Quarantine**: the "check later" tray (`quarantine_events`): the event as
+  received + reasons; fixed and replayed, never silently dropped.
+- **Boolean mask**: a True/False column used to select rows in pandas.
+- **Nullable dtypes**: pandas `"string"` and `"Int64"` keep missing values as
+  `pd.NA` instead of turning columns into floats or mixing None/NaN.
+- **Allow-list vs deny-list**: keep only named fields vs drop named fields.
+  Allow-lists are safe by default when new fields appear.
+- **HMAC**: a hash mixed with a secret key; deterministic for the key holder,
+  irreversible by brute force for everyone else.
+- **Pseudonymisation**: replacing an identifier with a stable code that can only
+  be linked back with extra information (the key); still personal data.
+- **Canonical form (IP)**: one standard spelling of an address, so it always
+  hashes the same.
+- **Domain separation**: a purpose label mixed into a hash so two uses of the
+  same text never produce the same output.
+- **User lookup**: Keycloak user id → username, refreshed each run; service
+  accounts and deleted users are missing from it.
+- **Docs-as-tests**: a test that parses documentation and compares it to code.
+- **Meta-test**: a test about the tests (every rule has a bad-event case).
+- **GIN index**: PostgreSQL index over the elements of an array or JSON value;
+  makes `rule_ids @> ARRAY['invalid_ip']` fast.
+
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
 - **Compose**: one YAML file describing all services; `docker compose up -d`.

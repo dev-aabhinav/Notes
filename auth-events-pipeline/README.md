@@ -46,4 +46,13 @@ me only: never copy them into the public project repo.
    8. `pipeline/run_extract.py.md` (also covers `pipeline/__main__.py`)
    9. `tests/unit/fakes.py.md` (fixtures, FakeKeycloak, the M2 unit tests)
    10. `tests/integration/test_extract_pipeline.py.md`
-7. `INTERVIEW_PREP.md`: grows each milestone.
+7. `milestones/M3-summary.md`, then the M3 walkthroughs in this order:
+   1. `pipeline/privacy.py.md` (hashing, HMAC, pseudonymisation)
+   2. `pipeline/transform.py.md` (pandas concepts: DataFrame, dtypes, NA, map)
+   3. `pipeline/validate.py.md` (boolean masks, rule table; open the project's
+      `docs/DATA_QUALITY.md` alongside)
+   4. `pipeline/run_transform.py.md` (also covers `quarantine.py`,
+      `sql/002_quarantine.sql`, the `transform` CLI and the integration tests)
+   5. `tests/unit/test_validate.py.md` (the M3 unit-test techniques)
+   Then the project's ADRs 0020 and 0021.
+8. `INTERVIEW_PREP.md`: grows each milestone.

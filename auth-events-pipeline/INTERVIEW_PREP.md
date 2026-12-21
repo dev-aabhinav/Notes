@@ -105,5 +105,22 @@ To be written in M9.
 20. **How are schema changes applied?** Numbered SQL migrations, recorded in a
     table, applied under an advisory lock so concurrent workers can't race.
 
-## Resume bullets
+### M3: transform, validation, privacy
+21. **How do you validate rows before loading?** Rule table; boolean masks;
+    failing rows quarantined with every rule id and the original JSON.
+22. **Why not drop bad rows or fail the run?** Dropping loses evidence;
+    failing blocks the good rows. Quarantine + replay from raw.
+23. **How did you pick required fields?** Measured null patterns per event type
+    on 1,482 real events; a naive rule would have quarantined all failed logins.
+24. **How do you protect IPs?** HMAC-SHA256 with a secret key on the canonical
+    address; plain SHA-256 of IPv4 is reversible by brute force.
+25. **What's the risk with typed usernames?** Passwords typed into the username
+    box. Store only a keyed hash, only for attempts that matched no account.
+26. **How do you check the realm without extra permissions?** All events of a
+    run must carry the majority realm id; the endpoint is realm-scoped, so a
+    mismatch means corruption. Least privilege over an exact check.
+27. **How do you keep docs, rules and tests consistent?** A test parses the
+    data-quality doc against the rule table; a meta-test requires a bad-event
+    case per rule; all recorded real events must pass.
+
 Not written yet: they will be built only from measured numbers (M8/M9).
