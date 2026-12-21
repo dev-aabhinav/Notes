@@ -123,4 +123,23 @@ To be written in M9.
     data-quality doc against the rule table; a meta-test requires a bad-event
     case per rule; all recorded real events must pass.
 
+### M4: idempotent load and crash safety
+28. **How is the load idempotent?** Stable event key; staging + upsert on
+    `(event_date, event_key)`; reloading a run gives 0 inserted, all unchanged.
+29. **`DO NOTHING` vs `DO UPDATE`?** `DO UPDATE … WHERE content IS DISTINCT
+    FROM`: replays can fix rows; identical re-reads write nothing (no bloat).
+30. **How can the watermark never get ahead of the data?** Rows and watermark
+    in one transaction; a crash before COMMIT discards both.
+31. **How did you prove it?** Exceptions at 4 checkpoints, a process killed with
+    `os._exit` mid-load, and a mutation check showing the tests fail when the
+    transaction is split.
+32. **A bug you found?** psycopg non-autocommit made my "committed" blocks
+    savepoints; found with a probe, fixed with autocommit + explicit blocks,
+    regression test from a second session.
+33. **Why include the date in the primary key?** Partitioned tables enforce
+    uniqueness per partition; the date comes from the immutable event time.
+34. **How do you count inserts vs updates?** Existing keys counted before the
+    upsert + RETURNING; `xmax = 0` is rejected on partitioned tables.
+
+## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

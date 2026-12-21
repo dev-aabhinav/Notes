@@ -55,4 +55,15 @@ me only: never copy them into the public project repo.
       `sql/002_quarantine.sql`, the `transform` CLI and the integration tests)
    5. `tests/unit/test_validate.py.md` (the M3 unit-test techniques)
    Then the project's ADRs 0020 and 0021.
-8. `INTERVIEW_PREP.md`: grows each milestone.
+8. `milestones/M4-summary.md`, then the M4 walkthroughs:
+   1. `pipeline/db.py.md`, **M4 section** (the autocommit bug: read this first)
+   2. `pipeline/load.py.md` (partitioning, staging, COPY, upsert, MVCC; also
+      covers `partitions.py` and `sql/003_fact_and_runs.sql`)
+   3. `pipeline/run_pipeline.py.md` (run tracking, the `run`/`load` CLI, the
+      real runs)
+   4. `tests/integration/test_load.py.md` (crash tests, killed process,
+      mutation check)
+   Then the project's ADRs 0022 and 0023 and `docs/IDEMPOTENCY_AND_LATE_DATA.md`.
+   Corrections were added to `pipeline/run_extract.py.md` and
+   `pipeline/state.py.md`.
+9. `INTERVIEW_PREP.md`: grows each milestone.
