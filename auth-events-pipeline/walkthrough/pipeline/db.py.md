@@ -58,3 +58,26 @@ assembling so two people never build the same cabinet twice.
 - **The savepoint per file**: fine today with one file; with many, a failure
   would still roll back everything because of the outer transaction, so the
   savepoint mainly makes the intent explicit.
+
+## M4 change: autocommit (ADR 0023)
+**What I found.** I tested the assumption "a `with conn.transaction():` block
+commits when it ends" with a probe: run a SELECT, then create a table inside a
+transaction block, then raise. After reconnecting, the table was **gone**.
+
+**Why.** A psycopg connection is non-autocommit by default: the first
+statement opens a transaction implicitly ("implicit transaction"). A later
+`conn.transaction()` sees a transaction already in progress and creates a
+**savepoint** inside it instead of a real transaction. The savepoint is
+"released" at the end of the block, but nothing reaches the database for good
+until the *outer* transaction commits, which happened only when the
+`with connect(...)` block exited successfully.
+
+**Fix.** `connect()` now passes `autocommit=True`. Each statement outside a
+block commits by itself, and every `with conn.transaction():` is a real
+`BEGIN … COMMIT` (nested blocks still become savepoints, which is what
+`migrate` wants per file). The options go through a `dict[str, Any]`, which
+also removed the old `type: ignore`.
+
+**Lesson worth telling in an interview:** a crash-safety property you haven't
+tested is a guess. One five-line probe disproved a claim that had been in the
+docs for a milestone.

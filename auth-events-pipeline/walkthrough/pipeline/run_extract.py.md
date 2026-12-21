@@ -24,6 +24,16 @@ flowchart LR
     an extract just re-reads the same window: safe by design.
   - `time.monotonic()` for durations: unaffected by wall-clock changes.
 
+> **Correction (M4, 2026-12-21).** The "committed per stream" claim above was
+> false until M4. psycopg connections were not in autocommit mode, so
+> `get_watermark`'s SELECT silently opened a transaction and each
+> `with conn.transaction():` became only a *savepoint* inside it. Nothing was
+> committed until the connection closed; an admin-stream failure would have
+> discarded the user pages too. Fixed by opening connections with
+> `autocommit=True` (ADR 0023); regression test
+> `test_raw_pages_of_a_finished_stream_survive_a_later_failure`. See
+> `pipeline/db.py.md` (M4 section).
+
 ## `__main__.py`: the CLI
 `python -m pipeline migrate` and `python -m pipeline extract [--start --end]
 [--run-id] [--backfill]`.

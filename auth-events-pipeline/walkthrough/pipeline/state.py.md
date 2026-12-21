@@ -57,3 +57,10 @@ If they drop everything halfway, the bookmark stays where it was.
   rows' transaction later fails: the exact data-loss scenario the design avoids.
 - **`.astimezone(UTC)`**: with a non-UTC session time zone, `compute_window`
   raises ValueError on every run.
+
+## M4 update
+With autocommit connections (ADR 0023), "never commits" means "never opens or
+commits a transaction itself": `advance_watermark` must be called inside the
+caller's `with conn.transaction():` block, which is exactly what
+`load.commit_load` does (rows + watermark, one transaction). Called outside a
+block, the single statement would commit on its own.
