@@ -19,4 +19,13 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    3. `pyproject.toml.md`
    4. `.env.example.md`
    5. `packages.md`
-5. `INTERVIEW_PREP.md`: grows every milestone.
+5. `milestones/M1-summary.md`, then the M1 walkthroughs:
+   1. `docker-compose.yml.md` (the whole building on one page)
+   2. `simulator/people.py.md`, `keycloak.py.md`, **`traffic.py.md`** (async tasks), `__main__.py.md`
+   3. **`deploy/prometheus/rules/alerts.yml.md`** (PromQL: the most important), then `tests/alerts_test.yml.md` and `prometheus.yml.md`
+   4. `deploy/alloy/config.alloy.md`, `deploy/loki/loki.yml.md` (LogQL), `deploy/alertmanager/alertmanager.yml.md`
+   5. `deploy/keycloak/demo-realm.json.md`, `deploy/postgres/create-metrics-user.sh.md`, `deploy/toxiproxy/Dockerfile.md`
+   6. `scripts/`, `eval/baseline.py.md`, then the three test pages
+
+   Then ADRs 0019 to 0022 and `docs/RUNBOOK.md` in the project repo.
+6. `INTERVIEW_PREP.md`: grows every milestone.

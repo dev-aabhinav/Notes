@@ -58,6 +58,35 @@
 - **p95 latency:** 95% of requests were faster than this.
 - **Runbook:** written instructions for handling a known problem.
 
+- **Scrape:** one visit by Prometheus to a target to read its numbers.
+- **Exporter:** a small program that turns another system's statistics into Prometheus metrics.
+- **Counter:** a number that only goes up. **Gauge:** a number that goes up and down.
+- **`rate()`:** how fast a counter grows per second.
+- **Histogram:** counts in buckets ("up to 0.5 s", "up to 1 s"), from which percentiles are estimated.
+- **PromQL / LogQL:** the query languages of Prometheus and Loki.
+- **Label:** a key=value tag on a metric or log stream. **Cardinality:** how many different combinations exist.
+- **Symptom / cause:** "logins fail" is a symptom, "the database is down" is a cause. Fever and infection.
+- **cAdvisor:** measures containers from outside.
+
+## Login system
+- **Keycloak:** an identity server. Applications let it handle logins.
+- **Realm:** a separate space in Keycloak with its own users and settings.
+- **Client:** an application that uses Keycloak for logins.
+- **User event / admin event:** a record of a login, and a record of a changed setting.
+- **Access token / refresh token:** a short-lived ticket, and the voucher for getting a new one.
+- **Password grant:** logging in with one request instead of a login page. For tests only.
+- **Brute force:** many passwords against one account. **Credential stuffing:** stolen passwords against many accounts.
+- **Connection pool:** open database connections kept ready for reuse.
+
+## Containers and async
+- **Docker Compose:** starts several containers from one file.
+- **Health check:** a command that tells Docker whether a container is ready, not only started.
+- **Volume:** storage that outlives a container.
+- **Docker socket:** the file through which programs control Docker. Access to it means control of the machine.
+- **`async` / `await`:** a way for one process to wait for many things at once.
+- **Coordinated omission:** a load test that slows down together with the server and so hides the problem.
+- **Toxiproxy:** a network proxy that can add delay or cut connections on request.
+
 ## Project habits
 - **ADR (architecture decision record):** a short file on one decision, with what was rejected and why.
 - **CI (continuous integration):** checks that run automatically on every push.
