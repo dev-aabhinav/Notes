@@ -117,3 +117,109 @@ docker compose down        # stop (keeps data);  down -v  also deletes data
   address: IP-based analysis (brute force from one IP) becomes impossible.
 - **`:?` on secrets**: Compose would start Postgres with an empty password,
   which the image refuses (and you'd debug a confusing error).
+
+
+## M5: Airflow services (added 2026-12-23)
+
+**Analogy.** A new wing of the hostel: the alarm clock room (scheduler), the
+notice board where everyone sees the schedule (api-server and UI), the
+secretary who reads the instruction cards (DAG processor), and Airflow's own
+filing cabinet (metadata DB). Two caretakers come in once at opening time and
+leave: one sets up Airflow's cabinet (`airflow-init`), one sets up the
+warehouse tables (`pipeline-migrate`).
+
+```mermaid
+flowchart TD
+    ADB[(airflow-db)] --> INIT["airflow-init (one-shot)<br/>db migrate + admin user"]
+    WDB[(warehouse-db)] --> MIG["pipeline-migrate (one-shot)<br/>python -m pipeline migrate"]
+    INIT --> API["airflow-apiserver :8081<br/>UI + REST + Task Execution API"]
+    INIT --> DP[airflow-dag-processor]
+    API --> SCH["airflow-scheduler<br/>LocalExecutor runs the tasks"]
+    MIG --> SCH
+    KC[keycloak healthy] --> SCH
+```
+
+### New concepts
+- **YAML anchor and merge (`x-airflow-common: &airflow-common`, `<<:
+  *airflow-common`).** Define a block once and reuse it in each Airflow
+  service. Keys starting with `x-` are ignored by Compose itself, so they are
+  a safe place for shared blocks. `environment: &airflow-env` is a second
+  anchor, so `airflow-init` can add its own variables on top
+  (`<<: *airflow-env`).
+- **`depends_on: condition: service_completed_successfully`.** Wait until a
+  one-shot container has *exited with code 0*. If init fails, nothing that
+  depends on it starts.
+- **`AIRFLOW__SECTION__KEY` environment variables.** These set any Airflow
+  config option (`[core] executor` → `AIRFLOW__CORE__EXECUTOR`).
+- **`AIRFLOW_CONN_<ID>` / `AIRFLOW_VAR_<KEY>`.** These define a Connection or
+  Variable from an env var. The value can be JSON. Compose fills the
+  `${...}` placeholders from `.env`.
+
+### Block by block
+- **Shared settings.**
+  - `LocalExecutor`.
+  - The FAB auth manager (a real login from `.env`).
+  - `SQL_ALCHEMY_CONN` to `airflow-db`. The password is inside a URL, hence
+    "URL-safe characters only" in `.env.example`.
+  - `FERNET_KEY`: encrypts anything stored in the metadata DB.
+  - `LOAD_EXAMPLES=false`.
+  - `DAGS_ARE_PAUSED_AT_CREATION=false`, so `docker compose up` starts the
+    schedule.
+  - `EXECUTION_API_SERVER_URL` and `JWT_SECRET`. In Airflow 3, tasks report
+    to the api-server with short-lived signed tokens, not straight to the
+    database.
+  - `API__SECRET_KEY` (UI sessions) and `API__BASE_URL` (used for the log
+    links in alerts).
+- **The pipeline's Connections and Variables.**
+  - `AIRFLOW_CONN_KEYCLOAK_PIPELINE`: http, host `keycloak`, port 8080, login
+    = client id, password = client secret, extra realm.
+  - `AIRFLOW_CONN_WAREHOUSE`: postgres, schema = database name.
+  - `AIRFLOW_VAR_IP_HASH_KEY`.
+  - `AIRFLOW_VAR_ALERT_WEBHOOK_URL`, which defaults to empty.
+  - The `>-` YAML block folds the multi-line JSON into one line.
+- **Tunables.** `EXTRACT_OVERLAP_MINUTES` and the like, passed as plain env
+  vars, which `pipeline.config` reads as on the host.
+- **Volumes.** `./dags` read-only (edit a DAG and it is re-parsed), and the
+  named volume `airflow-logs`. The scheduler writes task logs to it, and the
+  api-server reads them for the UI.
+- **`pipeline-migrate`.** Same image; entrypoint `python -m pipeline migrate`;
+  `restart: "no"`. It has to pass `PIPELINE_CLIENT_SECRET` and `IP_HASH_KEY`
+  too, because `load_settings` checks all required secrets, even for migrate.
+- **`airflow-db`.** PostgreSQL 18 (supported by Airflow 3.4.1, which I
+  checked in its docs). It is separate from the warehouse, so orchestration
+  state and pipeline data never mix (ADR 0007).
+- **`airflow-init`.** It runs as root (`user: "0:0"`) only to
+  `chown -R 50000:0 /opt/airflow/logs` (a new named volume is owned by root),
+  then `exec /entrypoint airflow version`. The image's entrypoint script reads
+  `_AIRFLOW_DB_MIGRATE=true` and `_AIRFLOW_WWW_USER_CREATE=true` and does the
+  migration and admin-user creation before running the command.
+- **`airflow-apiserver`.** It maps `8081:8080`, because Keycloak already has
+  8080 on the host. Its healthcheck is `curl /api/v2/monitor/health`.
+- **`airflow-scheduler`.**
+  - It waits for init, migrate, a healthy api-server, and a healthy Keycloak.
+  - With LocalExecutor it runs the tasks, so it must reach Keycloak and the
+    warehouse over the Compose network.
+  - Its healthcheck is `airflow jobs check --job-type SchedulerJob`.
+- **`airflow-dag-processor`.** It parses `dags/` and stores the serialized
+  DAGs. In Airflow 3 this is its own process.
+- **No triggerer.** Only deferrable tasks (tasks that wait asynchronously)
+  need one, and there are none.
+- **New volumes:** `airflow-db-data`, `airflow-logs`.
+
+### What would break if removed
+- **`DAGS_ARE_PAUSED_AT_CREATION=false`:** the DAGs would sit paused until
+  someone clicks in the UI, so `docker compose up` would not start the
+  schedule.
+- **The chown in init:** the scheduler (uid 50000) could not write task logs
+  to the root-owned volume, and tasks would fail.
+- **`service_completed_successfully` on `pipeline-migrate`:** the first task
+  could run before `fact_auth_events` exists.
+- **`EXECUTION_API_SERVER_URL`:** tasks could not report their state, and
+  every task would fail at start.
+
+### Verified (2026-12-23)
+`docker compose up -d --build`:
+- All long-running services became healthy.
+- `airflow-init` and `pipeline-migrate` exited 0. Init logged
+  `User "admin" created with role "Admin"` and `3.4.1`.
+- `airflow dags list` showed both DAGs unpaused, with no import errors.
