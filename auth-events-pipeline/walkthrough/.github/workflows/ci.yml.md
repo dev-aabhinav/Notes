@@ -36,8 +36,32 @@ before anyone copies from it.
      change files)
   4. `mypy`: strict type check
   5. `pytest -v`: unit tests (integration tests are excluded by `addopts`)
-- A comment marks where the **DAG import test** job arrives in M5.
+- (M0) A comment marked where the **DAG import test** job would arrive; it arrived in M5, see below.
 
 *What would break if we removed `permissions`:* the default token permissions
 depend on repo settings and may include write access; nothing visible breaks,
 but the blast radius of a compromised step grows.
+
+
+## M5: the `dags` job (added 2026-12-23)
+A second job runs in parallel with `python`:
+1. `docker build -f deploy/airflow/Dockerfile -t auth-events-pipeline-airflow:ci .`
+   builds the same image Compose runs.
+2. `docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONPATH=/repo/dags ...
+   bash -c "pip install -q pytest==9.2.0 && python -m pytest -p no:cacheprovider -v tests/dags"`
+   - The repo is mounted read-only. `-p no:cacheprovider` stops pytest from
+     trying to write `.pytest_cache` into it.
+   - `PYTHONPATH=/repo/dags` does what Airflow does (it puts the DAGs folder
+     on `sys.path`), so `import _shared` works.
+   - pytest is installed only in this throwaway container, never in the
+     image.
+
+**Why inside the image and not `pip install apache-airflow` in the runner?**
+The test then checks the exact combination that runs in production: Airflow
+3.4.1, its pinned libraries, and our package installed with `--no-deps`. A
+different install could pass in CI and fail in the real image.
+
+*What would break if we removed this job:* a DAG import error (a typo, a
+missing import, a secret read at parse time) or a wrong timetable would only
+show up when the scheduler parses the file. The DAG would just vanish from
+the UI.

@@ -67,3 +67,20 @@ flowchart TD
 The `m4-check-4` line is the overlap doing its job in real data: its window
 started 10 minutes before its interval, re-read all 337 events of the previous
 run, and the upsert recognised every one of them.
+
+
+## M5 additions (2026-12-23)
+- **`runs.resume_run(conn, run_id)`.** `UPDATE pipeline_runs SET status =
+  'running', finished_at = NULL, error = NULL WHERE run_id = %s`, raising
+  `LookupError` if no row matched (`cur.rowcount != 1`).
+  - It is used by the Airflow `load` task. When Airflow retries only `load`,
+    the row goes from `failed` back to `running`, and `attempt` (which counts
+    extractions) does not change.
+  - *Why not reuse `start_run`?* It would add an attempt and also reset
+    `backfill` to the caller's value.
+- **`LoadResult.metrics(events_extracted, extract_seconds)`.** The dict for
+  `pipeline_runs` is now built in one place. `PipelineResult.metrics()` (CLI
+  and reconciliation) and `orchestration.load_step` (Airflow) both use it, so
+  the CLI and Airflow can't drift apart in what they record.
+- **`keycloak_client.client_from_settings(settings)`.** The CLI's private
+  `_client` moved into the client module, so the DAGs use the same factory.
