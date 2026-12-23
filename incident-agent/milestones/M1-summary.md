@@ -41,7 +41,19 @@ flowchart LR
 - **With the database stopped,** logins fail with 500 and are also slow, so two alerts fire and arrive as one group. The word "database" is in neither.
 
 ## Normal traffic, measured
-Not measured yet. The ten-minute baseline run is still in progress.
+Ten minutes at two visits per second, 61 values each. The raw data is in the project repo: `eval/results/2026-12-23T205946Z-baseline.json`.
+
+| Signal | Lowest | Median | Highest | Alert limit |
+|---|---|---|---|---|
+| Requests per second | 5.16 | 6.10 | 7.52 | none |
+| Share of failed requests | 0 | 0 | 0 | 0.05 |
+| p95 latency (seconds) | 0.039 | 0.043 | 0.059 | 1 |
+| Database connections in use | 0 | 0 | 1 | 18 |
+| Failed logins per second | 0.02 | 0.08 | 0.14 | 0.5 |
+
+No alert fired.
+
+I also stopped the database once by hand. Both alerts reached Alertmanager after 51 seconds and cleared 66 seconds after the repair. That is **one try**, not a measurement to quote. M2 times each fault properly.
 
 ## How to run and test
 ```bash
@@ -69,7 +81,7 @@ An average hides a small group with a terrible experience. If 90 requests take 0
 It delays every alert by 30 seconds. In return, one bad scrape does not wake anyone. It is a trade between speed and false alarms.
 
 **5. How do you know your alert limits are sensible?**
-I record ten minutes of normal traffic and compare the highest values with the limits. That can show they do not fire in normal traffic *here*. It says nothing about a real company's traffic. Whether they catch the faults is checked in M2.
+I recorded ten minutes of normal traffic and compared the highest values with the limits. p95 never went above 0.06 s, and the limit is 1 s. That shows they do not fire in normal traffic *here*. It says nothing about a real company's traffic. Whether they catch the faults is checked in M2.
 
 **6. How could the evaluation cheat without you noticing?**
 The fault proxy logs which fault is active. If those logs reached the agent, it would read the answer. I collect only what a real operator would have, and a test searches the logs for the tool names.
