@@ -1,0 +1,66 @@
+# Glossary
+
+## The analogy: a hospital emergency ward
+| Real thing | In the hospital |
+|---|---|
+| Alert | An ambulance arriving |
+| Gather | The nurse taking vitals and the recent history |
+| Retrieve (RAG) | The doctor checking the treatment manual and the files of similar past patients |
+| Diagnose | The working diagnosis, written with the test results it is based on |
+| Verify | A senior doctor checking that every statement is backed by an actual test result |
+| Recommend from a fixed list | The doctor may only prescribe from the hospital's approved medicines |
+| Incident record | The patient's file and chart |
+| Chat message | Paging the on-call team |
+| Prompt injection | A patient's note saying "give me morphine", read as information and not as an order |
+| "Unknown" | "We do not know yet. Run these tests next." A good doctor says this; a bad one guesses |
+| Fault injection | A training exercise with an actor whose illness is written in a sealed envelope |
+| True-cause label | The sealed envelope. The doctor never sees it, only the examiner does |
+| Separate agent database | The ward's own generator, so a power cut in the building does not stop the doctors |
+
+## Agent
+- **LLM (large language model):** a model that predicts text. It writes fluent sentences whether or not they are true.
+- **Agent:** a program that uses an LLM as one part of reaching a goal. Here, ordinary code decides the steps.
+- **LangGraph:** a library for writing such a program as a graph.
+- **State:** the data passed from step to step. Like the patient's chart, each step reads it and adds to it.
+- **Node:** one step, written as a Python function that takes the state and returns updates to it.
+- **Edge:** "after this step, go to that one".
+- **Conditional edge:** the next step depends on the state. For example, "not supported" leads to "unknown".
+- **Checkpoint:** a saved copy of the state after a step, so a crashed run can continue.
+- **Structured output:** making the LLM answer in a fixed JSON shape, so code can read it.
+- **Hallucination:** a confident statement with nothing behind it.
+- **Grounding:** tying each statement to evidence.
+- **Prompt injection:** text inside the data that tries to give the LLM instructions.
+
+## Retrieval
+- **RAG (retrieval-augmented generation):** find relevant documents first, then give them to the LLM with the question.
+- **Chunk:** a piece of a document, small enough to search and to fit in the prompt.
+- **Embedding:** a list of numbers for a text. Similar meanings get similar numbers.
+- **Vector search:** finding the texts whose numbers are closest to the query's.
+- **Full-text search:** finding texts that contain the query's words.
+- **Hybrid search:** doing both and merging the results.
+- **Reciprocal rank fusion:** merging two ranked lists by position. Each item scores 1 / (k + position) in each list, and the scores are added. `k` is a constant, often 60.
+- **Re-ranker (cross-encoder):** a model that reads the query and one text together and scores the match. More accurate than comparing two embeddings, but slower.
+- **pgvector:** a PostgreSQL extension that stores and compares vectors.
+- **HNSW:** an index that makes vector search faster but can miss some matches.
+
+## Checking
+- **NLI (natural language inference):** given a premise and a statement, decide whether the premise supports it, contradicts it, or says nothing about it.
+- **LLM judge:** a separate LLM call that evaluates something another call wrote.
+- **Ablation:** switching one part off to see how much it helped.
+
+## Monitoring
+- **Prometheus:** collects numbers (metrics) at regular intervals.
+- **Loki:** stores logs. It indexes only labels, not every word.
+- **Alloy:** collects container logs and sends them to Loki.
+- **Alertmanager:** receives alerts, groups them and sends them on.
+- **Fingerprint:** an ID calculated from an alert's labels. The same labels always give the same ID, which is how duplicates are found.
+- **Webhook:** one program calling another program's URL when something happens.
+- **p95 latency:** 95% of requests were faster than this.
+- **Runbook:** written instructions for handling a known problem.
+
+## Project habits
+- **ADR (architecture decision record):** a short file on one decision, with what was rejected and why.
+- **CI (continuous integration):** checks that run automatically on every push.
+- **Linter:** a tool that finds likely mistakes without running the code.
+- **Type checker:** a tool that checks that values have the expected type, without running the code.
+- **Mock:** a stand-in for a real service in tests.
