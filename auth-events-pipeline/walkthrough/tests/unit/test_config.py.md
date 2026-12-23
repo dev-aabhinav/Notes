@@ -79,3 +79,9 @@ is cleaned up. Proves `load_settings()` with no argument reads `os.environ`.
 pytest tests/unit/test_config.py -v
 ```
 Result in M0: 10 tests pass (8 functions, one of them parametrized ×3).
+
+## M7 (added 2026-12-23)
+`test_dashboard_password_is_optional_and_hidden` checks three things:
+- with only the required secrets, `dashboard_db_password == ""`;
+- with `DASHBOARD_DB_PASSWORD` set, it is read;
+- the value is not in `repr(settings)`.

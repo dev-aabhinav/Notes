@@ -242,3 +242,66 @@ flowchart TD
 - **Permissions.** The containers run as uid 50000, so on Linux the key must
   be readable by that user (RUNBOOK step 4). That is a trade-off on shared
   machines.
+
+## M7: Grafana, the CLI service, and the dashboard password (added 2026-12-23)
+
+### New concepts
+- **Compose profiles.** A service with `profiles: ["cli"]` is not started by
+  `docker compose up`. It runs only when named:
+  `docker compose run --rm pipeline ...`.
+- **`condition: service_completed_successfully`.** Wait until a one-shot
+  service has *exited with code 0*, not merely started.
+
+### `pipeline-migrate`
+It gains `DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD:?...}`. Compose
+refuses to start without it, because Grafana could not log in.
+
+### `pipeline` (profile `cli`)
+- The pipeline image with `entrypoint: ["python", "-m", "pipeline"]` and
+  every setting the CLI reads, as plain environment variables:
+  - Keycloak at `http://keycloak:8080` inside the network;
+  - the warehouse at `warehouse-db:5432`;
+  - the secrets and the BigQuery settings;
+  - the key file mounted read-only.
+- **Why it exists:** the Airflow containers have their secrets as Airflow
+  Connections (`AIRFLOW_CONN_...`), which only `dags/_shared.py` reads. Running
+  the CLI there fails with `missing required settings`.
+- Any command: `docker compose run --rm pipeline summaries --days 5`,
+  `... bigquery-sync`, `... run --backfill ...`.
+
+### `grafana`
+- `image: grafana/grafana:13.4.1`, pinned.
+- **Environment:**
+  - The admin user and password come from `.env`.
+  - Sign-up and anonymous access are off.
+  - Usage reporting, update checks, plugin update checks and the news feed
+    are all off. A local demo shouldn't call home.
+  - `GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH` makes the dashboard the home
+    page.
+  - `WAREHOUSE_DB` and `DASHBOARD_DB_PASSWORD` are passed in only so the
+    data-source file can expand `${...}`.
+- `ports: "3000:3000"` serves http://localhost:3000.
+- **Volumes:**
+  - provisioning and dashboards from the repo, **read-only**;
+  - a named volume `grafana-data` for Grafana's own database (sessions,
+    preferences).
+- **`depends_on`:**
+  - `warehouse-db` healthy;
+  - `pipeline-migrate` **completed successfully**, so the role and its
+    password exist before Grafana's first query.
+- **Healthcheck:** `wget` on `/api/health` (the image has wget and curl).
+
+### What would break if removed
+- **The `pipeline-migrate` dependency.** On a fresh start, Grafana could
+  query before the role has a password, and panels would show
+  authentication errors until a restart.
+- **The `:ro` mounts.** Grafana (or someone in the container) could change
+  the dashboard files in the repo.
+- **The analytics settings.** Grafana would contact grafana.com from a demo
+  machine.
+
+### Verified (2026-12-23)
+- `docker compose up -d`: migration 005 applied at 09:56:31Z with the
+  password set, and Grafana healthy (`/api/health`: database ok, version
+  13.4.1).
+- Every panel rendered in Chromium (`bench/results/2026-12-23-m7-summaries/`).

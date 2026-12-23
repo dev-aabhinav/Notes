@@ -202,3 +202,19 @@ default. Notes on specific lines:
 - Why the 10 MiB minimum: BigQuery bills at least 10 MB per query, so a lower
   cap would refuse every query.
 - Tests: `tests/unit/test_bigquery_sync.py::test_bigquery_settings_defaults_and_validation`.
+
+## M7: `dashboard_db_password` (added 2026-12-23)
+```python
+dashboard_db_password: str = field(default="", repr=False)
+...
+dashboard_db_password=env.get("DASHBOARD_DB_PASSWORD", ""),
+```
+- **Optional**, unlike the three required secrets. Only `migrate` uses it,
+  and the pipeline runs without a dashboard. Without it, the read-only role
+  exists but can't log in.
+- `repr=False`, like every secret, so it never appears in a log line that
+  prints the settings.
+
+| Case | Test |
+|---|---|
+| Default empty; read from the environment; not in `repr` | `tests/unit/test_config.py::test_dashboard_password_is_optional_and_hidden` |

@@ -27,3 +27,12 @@ has an "Edge cases and tests" table). This page covers the techniques.
   call-order assertions are reliable.
 - **`@pytest.mark.parametrize("mode", MODES)`**: reuses the CLI's own list, so a
   new mode is tested automatically.
+
+## M7 (added 2026-12-23)
+`test_spray_tries_one_wrong_password_on_many_accounts_from_one_ip`, with
+seed 5, 15 accounts and 120 s, checks:
+- 15 visits;
+- 15 distinct usernames (every account once);
+- one IP, which is one of the `ATTACKER_IPS`;
+- every visit fails with exactly one wrong password;
+- all of them start inside the duration.

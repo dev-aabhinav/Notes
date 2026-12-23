@@ -81,3 +81,37 @@ also removed the old `type: ignore`.
 **Lesson worth telling in an interview:** a crash-safety property you haven't
 tested is a guess. One five-line probe disproved a claim that had been in the
 docs for a milestone.
+
+## M7: `set_dashboard_password` (added 2026-12-23)
+```python
+DASHBOARD_ROLE = "dashboard_reader"  # created by migration 005
+
+def set_dashboard_password(conn, password, role=DASHBOARD_ROLE) -> None:
+    if not password:
+        raise ValueError("empty password")
+    conn.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
+```
+**Plain English.** Migration 005 builds the notice-board reader a door with
+no key. This function cuts the key, from `.env`, every time `migrate` runs.
+
+- **Why not in the migration:** migrations are in git, and the password must
+  not be. The migration creates the role without a password (it can't log
+  in), and this sets it from `DASHBOARD_DB_PASSWORD`.
+- **Why `sql.Literal` and not a `%s` parameter:** `ALTER ROLE` is a utility
+  command, and PostgreSQL doesn't accept bind parameters in it. Building the
+  string by hand (`f"... PASSWORD '{password}'"`) would be SQL injection: a
+  password containing `'` would break out of the string.
+  - `sql.Literal` makes psycopg quote the value correctly for the server.
+  - `sql.Identifier` quotes the role name.
+- **Idempotent:** setting the same password again changes nothing visible,
+  so `migrate` can do it on every start. Changing it in `.env` takes effect
+  on the next `docker compose up -d`.
+- PostgreSQL stores it as a **SCRAM-SHA-256** hash (the default
+  `password_encryption`), never as given.
+- An empty password is refused. `ALTER ROLE ... PASSWORD ''` would leave the
+  role unable to log in, which is easy to miss.
+
+| Case | Test |
+|---|---|
+| A password with `'`, `;` and `--` is stored (as a SCRAM hash) and nothing else happens | `tests/integration/test_summaries.py::test_set_dashboard_password_quotes_safely` |
+| Empty password refused | same test |
