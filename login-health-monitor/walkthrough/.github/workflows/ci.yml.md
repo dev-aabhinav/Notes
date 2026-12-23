@@ -20,7 +20,7 @@ On every push to `main` and every pull request, GitHub starts a fresh machine an
 It runs beside `checks`, on its own machine.
 - **`cp .env.example .env`**: placeholder passwords. The stack lives for minutes on a private machine, so no real secret is needed.
 - **`docker compose up -d --build --wait`**: `--wait` returns only when every service is running or healthy, and fails otherwise.
-- **`SIM_PEAK_LOGINS_PER_MINUTE: "3000"`**: a normal environment variable wins over `.env`. CI may run at 3 a.m. simulator time, when traffic is only 2% of the peak.
+- **A simulated 10 a.m. and a peak of 600:** the traffic is the same whenever CI runs. A normal environment variable wins over `.env`. *Before M5* only the peak was raised (3000). That worked until a push arrived at 3 a.m. simulator time: 2% of the peak was too little, one panel stayed empty and the job failed. A test must not depend on the time of day.
 - **`if: failure()`**: print logs only when something broke. The machine is deleted afterwards, so this is the only evidence.
 
 ## Added in M3: the `alert-path` job
