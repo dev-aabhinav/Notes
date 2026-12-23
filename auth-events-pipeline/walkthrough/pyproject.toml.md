@@ -82,3 +82,16 @@ Why strict from day one: adding it later means fixing hundreds of errors at once
 - **Typed.** The package ships `py.typed`, so mypy checks our calls into it.
   The one google-auth call without hints has a narrow
   `# type: ignore[no-untyped-call]`.
+
+## M8: mypy also checks `bench.m8`
+`packages = ["pipeline", "simulator", "bench.m8"]`.
+- The measurement scripts produce the numbers the README quotes, so they get
+  the same strict type checks as the pipeline. CI's `mypy` step now covers
+  them.
+- **`bench.m8`, not `bench`.** Checking the whole `bench` package also
+  picked up an evidence script inside `bench/results/` (M6's
+  `fake_sync.py`), which failed strict mode. Evidence files must stay
+  exactly as they ran, so they are not "fixed" afterwards. Checking only the
+  tooling package is the honest boundary.
+- `bench/__init__.py` and `bench/m8/__init__.py` (empty) make them packages,
+  so `python -m bench.m8.reconcile` and mypy both find them.
