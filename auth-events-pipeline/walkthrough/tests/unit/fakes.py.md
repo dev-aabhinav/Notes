@@ -45,3 +45,27 @@ Each test reads like a story of what the network did.
 Unit: 92 total (`test_extract.py`, `test_keycloak_client.py`, `test_window.py`,
 `test_keys.py`, `test_pipeline_cli.py` added). Integration: 19 total (8 new in
 `test_extract_pipeline.py`). All passed on 2026-12-20.
+
+## M6: `FakeBigQuery`, `FakeLoadJob`, `FakeQueryJob` (added 2026-12-23)
+An in-memory stand-in for `google.cloud.bigquery.Client`, implementing only
+the four methods `BigQueryLike` declares.
+
+- **`load_table_from_file`.**
+  - It really parses the NDJSON bytes it receives, so tests see exactly what
+    BigQuery would.
+  - It stores the rows under the destination (`table$YYYYMMDD`), *replacing*
+    what was there, which is the WRITE_TRUNCATE behaviour that matters.
+  - It returns a job with `job_id` and `output_rows`.
+- **Failure knobs.**
+  - `fail_days = {"20261222"}`: that day's job raises from `.result()`, the
+    way a real failed job does.
+  - `wrong_count = True`: the job reports one row fewer than sent.
+- **`on_load` hook.** Called before the job "runs". The lock test uses it to
+  look at `pg_locks` from another connection at exactly that moment.
+- **`query`.** Records the SQL and job config, and returns `query_rows`.
+- **Where its honesty ends.** It doesn't check the disposition or the
+  schema. The unit tests check those on the real config objects
+  (`to_api_repr()`), and the WRITE_APPEND mutation was caught there, not
+  here.
+- **Also used by** `bench/results/2026-12-23-m6-bigquery/fake_sync.py`, the
+  functional run over the live warehouse.

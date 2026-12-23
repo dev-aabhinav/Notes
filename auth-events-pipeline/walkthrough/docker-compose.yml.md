@@ -223,3 +223,22 @@ flowchart TD
 - `airflow-init` and `pipeline-migrate` exited 0. Init logged
   `User "admin" created with role "Admin"` and `3.4.1`.
 - `airflow dags list` showed both DAGs unpaused, with no import errors.
+
+## M6: BigQuery settings and the key file (added 2026-12-23)
+- **Five `BIGQUERY_*` variables** were added to the Airflow environment
+  anchor, with defaults, so `.env` only needs `BIGQUERY_PROJECT`.
+- **`GOOGLE_APPLICATION_CREDENTIALS: ${BIGQUERY_PROJECT:+/opt/airflow/secrets/gcp-key.json}`.**
+  This is Compose's `${VAR:+value}` form: `value` if `VAR` is set and
+  non-empty, otherwise empty.
+  - With no project, the containers get an empty key path, so BigQuery is
+    off.
+  - With a project, they get the in-container path of the mounted key.
+  - The host-side path in `.env` (`./secrets/gcp-key.json`, used by the CLI)
+    never leaks into the containers.
+  - Checked with `docker compose config` both ways in M6.
+- **`./secrets:/opt/airflow/secrets:ro`.** The git-ignored folder, mounted
+  read-only. If the folder doesn't exist, Docker creates it empty, and
+  everything still works with BigQuery off.
+- **Permissions.** The containers run as uid 50000, so on Linux the key must
+  be readable by that user (RUNBOOK step 4). That is a trade-off on shared
+  machines.

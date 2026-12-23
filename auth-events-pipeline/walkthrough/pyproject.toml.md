@@ -68,3 +68,17 @@ mypy is a **static type checker**: it reads the type hints and reports
 mismatches without running the code. `strict = true` turns on every check
 (e.g. every function must be annotated). `packages` limits it to our code.
 Why strict from day one: adding it later means fixing hundreds of errors at once.
+
+## M6: `google-cloud-bigquery>=3.30,<4` (added 2026-12-23)
+- **A runtime dependency, not an extra.** It is small and already in the
+  Airflow image (3.47.1 under Airflow 3.4.1's constraints). Keeping it in
+  `dependencies` means one install command, and the unit tests can build
+  real config objects.
+- **A range, not a pin**, like the others: the image installs the pipeline
+  `--no-deps`, then `pip check` fails the build if 3.47.1 didn't satisfy
+  `>=3.30,<4`. It passed (`bench/results/2026-12-23-m6-bigquery/output.txt`).
+- **It is not loaded at import time for most commands.** The Airflow task and
+  the CLI import `pipeline.bigquery_sync` only when BigQuery is configured.
+- **Typed.** The package ships `py.typed`, so mypy checks our calls into it.
+  The one google-auth call without hints has a narrow
+  `# type: ignore[no-untyped-call]`.
