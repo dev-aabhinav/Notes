@@ -217,5 +217,64 @@ To be written in M9.
     60 days. BigQuery is a derived copy that can always be rebuilt from
     PostgreSQL.
 
+### M7: summaries, suspicious activity, dashboard
+52. **Why rebuild summaries instead of updating them incrementally?**
+    Incremental counters break three ways:
+    - a retried run counts twice;
+    - distinct counts can't be added;
+    - late events and backfills need their own corrections.
+    I delete and re-insert the last 3 days from the fact table in one
+    transaction. It's idempotent and catches late data automatically, and it
+    takes about 0.04 s at this volume.
+53. **Why one REPEATABLE READ transaction?** Loads commit every 15 minutes.
+    With one snapshot, all four summary tables are computed from the same
+    facts and agree with each other. Readers see the old days or the new
+    days, never half a rebuild. A failure rolls everything back (tested).
+54. **Why take the advisory lock before the transaction?** If a second
+    rebuild waited for the lock inside its own REPEATABLE READ transaction,
+    its snapshot would predate the first rebuild's commit. It would then fail
+    with a serialization error when deleting rows it can't see. Locking first
+    means its snapshot starts after the other one has finished.
+55. **How do you detect brute force and password spray?**
+    - Brute force: one account fails 10+ times within any 10 minutes. This is
+      a window function, `count(*) OVER (... RANGE '10 minutes' PRECEDING)`.
+    - Spray: one IP fails on 5+ distinct accounts within any hour. This is a
+      self-join, because `COUNT(DISTINCT)` isn't allowed in a window.
+    - Both are sliding windows. Fixed buckets let an attack hide across a
+      boundary, and a test does exactly that.
+56. **Tell me about a false positive you found.** On live data the first
+    rule flagged a user with 42 failures, peaking at exactly 10 in 10
+    minutes, and all of them were `user_disabled`. It was a resident still
+    using an account an admin had disabled. A disabled account fails whatever
+    the password, so it isn't guessing. I excluded `user_disabled` from the
+    rules, kept those attempts visible in the per-user table, and added a
+    regression test that fails without the fix.
+57. **How did you choose the thresholds, and are they right?** They sit
+    above normal behaviour: in the simulator, a person gives up after at most
+    3 wrong passwords. Tests check just below and just above each threshold.
+    Over 5 days of synthetic data, normal traffic flagged nothing and all 3
+    findings were deliberate attacks. On real traffic I'd tune them against a
+    labelled baseline, and I say they are judgment, not measurement.
+58. **How does Grafana access the database, and why that way?** It connects
+    as `dashboard_reader`. That role has SELECT only, granted table by table,
+    and only the non-personal columns of the quarantine table. It has nothing
+    on `raw_events` (raw IPs). Its password comes from `.env`, set by the
+    migrate step. A leaked dashboard credential can't write anything or read
+    raw data.
+59. **How do you know the dashboard works?**
+    - A test runs every panel's SQL as the read-only role, with Grafana's
+      macros expanded. That catches typos, missing columns and missing
+      grants.
+    - Static tests check the JSON: partition filters, layout, the
+      "synthetic data" notice.
+    - The live dashboard is screenshotted in a headless browser.
+60. **What are the limits of your detection?**
+    - Windows don't cross midnight, so an attack split across 00:00 is
+      judged as two halves.
+    - Detection lags up to about an hour behind events (load every 15
+      minutes, rebuild hourly).
+    - Days older than 3 need a manual rebuild.
+    - There is no alerting on findings yet; that is a natural next step.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

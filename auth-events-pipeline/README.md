@@ -94,4 +94,24 @@ me only: never copy them into the public project repo.
     `docker-compose.yml.md`, `.env.example.md`, `tests/unit/fakes.py.md`,
     `tests/dags/test_dag_integrity.py.md`, `pyproject.toml.md`.
     Then the project's ADR 0026 and the RUNBOOK's "BigQuery" section.
-11. `INTERVIEW_PREP.md`: grows each milestone.
+11. `milestones/M7-summary.md`, then the M7 walkthroughs:
+    - `walkthrough/sql/005_summaries.sql.md` (tables, the read-only role)
+    - `walkthrough/sql/summaries/summary_logins_hourly.sql.md` (shared SQL concepts first)
+    - `walkthrough/sql/summaries/summary_user_failures_daily.sql.md`
+    - `walkthrough/sql/summaries/summary_admin_actions_daily.sql.md`
+    - `walkthrough/sql/summaries/suspicious_activity.sql.md` (the two rules)
+    - `walkthrough/pipeline/summaries.py.md` (the rebuild)
+    - `walkthrough/dags/auth_events_daily_summary.py.md`
+    - `walkthrough/deploy/grafana/provisioning/datasources/warehouse.yaml.md`
+    - `walkthrough/deploy/grafana/provisioning/dashboards/dashboards.yaml.md`
+    - `walkthrough/deploy/grafana/dashboards/auth-events.json.md`
+    - `walkthrough/tests/integration/test_summaries.py.md`
+    - `walkthrough/tests/integration/test_dashboard_queries.py.md`
+    - `walkthrough/tests/unit/test_summaries.py.md`
+    - `walkthrough/tests/unit/test_dashboard_json.py.md`
+    - M7 sections in: `simulator/scenarios.py.md` (spray), `simulator/__main__.py.md`,
+      `pipeline/db.py.md`, `pipeline/config.py.md`, `pipeline/__main__.py.md`,
+      `docker-compose.yml.md`, `.env.example.md`, `tests/unit/test_simulator.py.md`,
+      `tests/unit/test_config.py.md`, `tests/dags/test_dag_integrity.py.md`
+    Then the project's ADR 0027 and the RUNBOOK's "Summaries and the dashboard" section.
+12. `INTERVIEW_PREP.md`: grows each milestone.
