@@ -51,3 +51,6 @@ It ignores everything (`*`), then allows two folders. An allow-list is safer: a 
 - **`alertmanager`** has a volume, so silences and "already sent" survive a restart. *If removed:* a restart sends old alerts again.
 - **`receiver`** writes to the `alert-log` volume.
 - **`--web.external-url`**: the address used for links inside alerts. Without it, links point to a container name that your browser cannot open.
+
+## Added in M4
+- **`anomaly`** starts after the collector, which creates the tables it reads. `service_started` does not mean the tables exist yet, so the job also waits by itself.

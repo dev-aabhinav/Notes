@@ -12,3 +12,6 @@ Runs every query of every dashboard and fails if one returns nothing. **Why:** a
 - **`up == 0`**: also fails if any target is down.
 
 On its first run it reported that the collector could not be read. The dashboards would have shown that only to someone who was looking.
+
+## Added in M4
+**`--anomalies`** checks only the Anomalies dashboard. It needs history and a real finding, which only `anomaly_test.sh` prepares. A normal run says that it left this dashboard out.
