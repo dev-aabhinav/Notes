@@ -26,3 +26,6 @@ One command that runs every check. CI runs the same script, so there is no "work
 **Order:** lint, Python tests, config check, rule tests. Quick checks come first, so mistakes show up sooner.
 
 **The `for` loop** picks up new `*_test.yml` files automatically.
+
+## Added in M1
+The script now starts a temporary PostgreSQL for the collector's database tests and checks the Compose file. See `reconcile-and-smoke.md`, last section.
