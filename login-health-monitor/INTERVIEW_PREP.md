@@ -30,7 +30,7 @@ Add these points:
 
 **The test that proved less than it said (M3).** My live test killed Keycloak and saw exactly one alert. I first took that as proof that inhibition works. In fact the outage was too short for other alerts to fire. I corrected the comment, stopped the database for four minutes, and saw four alerts fire and one arrive.
 
-**The false alarms after the repair (M3).** The same test looked perfect until I read the receiver's log to the end. When the database came back, two more alerts arrived. The symptoms look back over five minutes, so they outlived the cause that was silencing them. I added a helper alert that stays on for eight minutes after an outage and tells nobody (unit-tested; live repeat still running). Lesson: test the recovery, not only the failure.
+**The false alarms after the repair (M3).** The same test looked perfect until I read the receiver's log to the end. When the database came back, two more alerts arrived. The symptoms look back over five minutes, so they outlived the cause that was silencing them. I added a helper alert that stays on for eight minutes after an outage and tells nobody and repeated the outage: this time only the database alert arrived. Lesson: test the recovery, not only the failure.
 
 ## Resume bullets
 None yet. They will be built only from measured results (M6 and M7).
