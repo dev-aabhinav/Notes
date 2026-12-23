@@ -22,3 +22,6 @@ It runs beside `checks`, on its own machine.
 - **`docker compose up -d --build --wait`**: `--wait` returns only when every service is running or healthy, and fails otherwise.
 - **`SIM_PEAK_LOGINS_PER_MINUTE: "3000"`**: a normal environment variable wins over `.env`. CI may run at 3 a.m. simulator time, when traffic is only 2% of the peak.
 - **`if: failure()`**: print logs only when something broke. The machine is deleted afterwards, so this is the only evidence.
+
+## Added in M3: the `alert-path` job
+Runs `alert_test.sh` on its own machine with normal traffic, beside the other two jobs.

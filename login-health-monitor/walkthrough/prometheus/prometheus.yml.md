@@ -35,3 +35,6 @@ In M0 the only target is Prometheus itself. Real targets arrive in M2.
 - **`labeldrop: id|image|name`**: a recreated container gets a new ID. If the ID stayed a label, every restart would start new series. This is **churn**, a common cause of memory trouble.
 
 *Do not confuse it with `relabel_configs`*, which runs *before* reading and decides which targets to read.
+
+## Added in M3
+**`alerting:`** tells Prometheus where Alertmanager is. *If removed:* alerts still fire and show on the Prometheus page, but nobody is told. Alertmanager and the receiver are also scraped, so `TargetDown` covers them.

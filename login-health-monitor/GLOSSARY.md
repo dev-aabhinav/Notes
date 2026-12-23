@@ -94,3 +94,15 @@ Counts: 2, 3, 3, 4, **100**.
 - **Garbage collection (GC):** Java pausing to clean up memory.
 - **Provisioning:** configuring a tool from files at startup.
 - **Snapshot (gauge sampling):** a gauge shows only the moment it was read. What happens between two reads is invisible.
+
+## Alerting (M3)
+- **Pending / firing / resolved:** the condition is true but not yet for long enough / long enough / over.
+- **Cause / symptom:** the database is down / logins fail.
+- **Grouping:** several alerts in one message.
+- **Inhibition:** holding back an alert because its cause is already firing.
+- **Silence:** a person mutes alerts for a while, for example during planned work.
+- **Webhook:** a program tells another one about an event by calling its web address.
+- **Runbook:** written steps for handling an alert.
+- **`absent()`:** true when a metric does not exist at all.
+- **Dead man's switch:** an alert that always fires; its *absence* means the monitoring is dead.
+- **Negative control:** breaking something on purpose to see that the test notices.
