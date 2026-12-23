@@ -26,6 +26,12 @@ Add these points:
 
 **The reassuring "no data" (M2).** A broken panel showed "no data" in green. I made missing data grey, and wrote a check that runs every dashboard query in CI and fails on an empty result.
 
+**The alert that could never fire (M3).** My slow-login alert had correct syntax, and Prometheus's config check accepted it. But it joined two series with different labels, so it could never match. A unit test with made-up slow logins showed it. Lesson: a silent alert is either good news or a broken alert, and only a test can tell you which.
+
+**The test that proved less than it said (M3).** My live test killed Keycloak and saw exactly one alert. I first took that as proof that inhibition works. In fact the outage was too short for other alerts to fire. I corrected the comment, stopped the database for four minutes, and saw four alerts fire and one arrive.
+
+**The false alarms after the repair (M3).** The same test looked perfect until I read the receiver's log to the end. When the database came back, two more alerts arrived. The symptoms look back over five minutes, so they outlived the cause that was silencing them. I added a helper alert that stays on for eight minutes after an outage and tells nobody and repeated the outage: this time only the database alert arrived. Lesson: test the recovery, not only the failure.
+
 ## Resume bullets
 None yet. They will be built only from measured results (M6 and M7).
 

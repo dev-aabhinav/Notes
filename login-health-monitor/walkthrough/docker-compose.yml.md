@@ -46,3 +46,8 @@ It ignores everything (`*`), then allows two folders. An allow-list is safer: a 
 - **`node-exporter`** uses `pid: host` and mounts `/` read-only, to see the machine and not its own container.
 - **`cadvisor`** needs containerd's socket. Without it, it ran, reported "healthy" and listed no containers.
 - **Ports 9090 and 3000** are open to this machine only. Prometheus has no login at all.
+
+## Added in M3
+- **`alertmanager`** has a volume, so silences and "already sent" survive a restart. *If removed:* a restart sends old alerts again.
+- **`receiver`** writes to the `alert-log` volume.
+- **`--web.external-url`**: the address used for links inside alerts. Without it, links point to a container name that your browser cannot open.

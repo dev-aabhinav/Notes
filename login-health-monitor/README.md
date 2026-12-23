@@ -26,4 +26,10 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    3. `grafana/build.py.md`, `scripts/check_dashboards.py.md`
    4. `keycloak-db-and-events-db-users.md`, and the M2 sections of `docker-compose.yml.md` and `collector/__main__.py.md`
    Then ADRs 0016 to 0018 and `docs/MONITORING.md` in the project repo.
-7. `INTERVIEW_PREP.md`: grows every milestone.
+7. `milestones/M3-summary.md`, then the M3 walkthroughs:
+   1. `prometheus/rules/availability.yml.md` again (rewritten in M3), then **`login_alerts.yml.md`**
+   2. **`alertmanager/alertmanager.yml.md`** (grouping and inhibition)
+   3. `prometheus/tests/availability_test.yml.md`, `scripts/alert-tests.md`
+   4. `receiver/__main__.py.md`
+   Then ADRs 0019 and 0020 and `docs/ALERTING.md` in the project repo.
+8. `INTERVIEW_PREP.md`: grows every milestone.

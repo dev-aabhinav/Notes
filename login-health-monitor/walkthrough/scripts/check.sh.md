@@ -29,3 +29,6 @@ One command that runs every check. CI runs the same script, so there is no "work
 
 ## Added in M1
 The script now starts a temporary PostgreSQL for the collector's database tests and checks the Compose file. See `reconcile-and-smoke.md`, last section.
+
+## Added in M3
+`amtool check-config` for Alertmanager, and `inhibition_test.sh`. See `alert-tests.md`.

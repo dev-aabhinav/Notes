@@ -26,3 +26,7 @@ Makes the project's promises automatic: every alert has a runbook entry, every A
 **`test_no_env_file_is_tracked`**: asks git which files it tracks. `<=` on sets means "is a subset of".
 - *If removed:* `.gitignore` is the only protection, and `git add -f` walks past it.
 - *Limit:* it looks at file names, not contents. A password pasted into another file is not caught.
+
+## Added in M3
+- **`test_alertmanager_names_only_alerts_that_exist`**: a misspelled name in an inhibition rule is not an error, it just never matches.
+- **`test_pool_alert_matches_the_compose_file`**: the alert says 16 because the pool has 20 connections. If someone changes one number, the test asks for the other.
