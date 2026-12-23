@@ -64,3 +64,55 @@ commits a transaction itself": `advance_watermark` must be called inside the
 caller's `with conn.transaction():` block, which is exactly what
 `load.commit_load` does (rows + watermark, one transaction). Called outside a
 block, the single statement would commit on its own.
+
+
+## M5 change: the watermark never moves across a gap (2026-12-23, ADR 0025)
+**What happened.** On the first `docker compose up` with Airflow, the daily
+maintenance DAG reconciled Dec 22 as a backfill, window
+`[Dec 21 23:50, Dec 23 00:00)`, while the watermark was still at Dec 21 09:46.
+`GREATEST(Dec 21 09:46, Dec 23 00:00)` moved the bookmark to Dec 23 00:00. The
+14 hours in between were never loaded, and the next scheduled run would have
+started after them. A backfill later found 866 events in that hole.
+
+**Analogy.** The clerk copied *Friday's* pages and moved the bookmark to the
+end of Friday, although Thursday afternoon was never copied. Now the rule is:
+you may only move the bookmark if the pages you copied start at or before
+where it sits.
+
+**New signature.** `advance_watermark(conn, stream, window, run_id)` takes the
+whole `ExtractWindow`, because it needs the window's start, not only its end.
+
+**The SQL.**
+```sql
+INSERT INTO pipeline_state AS s (stream, watermark, updated_by_run)
+VALUES (%(stream)s, %(end)s, %(run_id)s)
+ON CONFLICT (stream) DO UPDATE
+    SET watermark = EXCLUDED.watermark, updated_at = now(),
+        updated_by_run = EXCLUDED.updated_by_run
+  WHERE EXCLUDED.watermark > s.watermark   -- rule 1: forward only
+    AND %(start)s <= s.watermark           -- rule 2: no gap
+RETURNING watermark
+```
+- **`ON CONFLICT ... DO UPDATE ... WHERE`** (first time here). The update
+  happens only if the condition holds. If it doesn't, nothing changes and
+  `RETURNING` gives **no row**. The function then reads the current value
+  with `get_watermark` and returns it.
+- `GREATEST` is gone: rule 1 (`>`) does its job, and also means
+  `updated_by_run` only changes when the value really moves. Before, a
+  backfill that kept the value still overwrote `updated_by_run`, which was
+  misleading.
+- **Why scheduled runs always pass rule 2:** their window starts at
+  `min(watermark, interval_start) - overlap`, which is ≤ the watermark.
+- **No row yet** (very first load): the `INSERT` path sets it.
+
+**Tests.**
+- `test_watermark_only_moves_forward` (updated: windows, and checks
+  `updated_by_run`).
+- `test_watermark_never_jumps_over_a_gap` (new). **Mutation-tested:** with the
+  rule-2 line removed, it fails.
+- `test_backfill_step_does_not_jump_the_watermark_over_a_gap` (through the
+  task bodies).
+
+**What would break if rule 2 were removed:** any backfill or reconciliation
+of a range after the watermark would silently erase the record of everything
+unloaded before it.
