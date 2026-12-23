@@ -66,4 +66,19 @@ me only: never copy them into the public project repo.
    Then the project's ADRs 0022 and 0023 and `docs/IDEMPOTENCY_AND_LATE_DATA.md`.
    Corrections were added to `pipeline/run_extract.py.md` and
    `pipeline/state.py.md`.
-9. `INTERVIEW_PREP.md`: grows each milestone.
+9. `milestones/M5-summary.md`, then the M5 walkthroughs:
+   1. `pipeline/state.py.md`, **M5 section** (the watermark gap bug: read first)
+   2. `pipeline/orchestration.py.md` (data intervals, timetables, pendulum,
+      XCom: the Airflow task bodies without Airflow)
+   3. `dags/auth_events_incremental.py.md` (DAG, TaskFlow, retries, catchup;
+      also covers `dags/_shared.py` and `.airflowignore`)
+   4. `pipeline/alerts.py.md` (callbacks, webhooks)
+   5. `pipeline/maintenance.py.md`, then `dags/auth_events_maintenance.py.md`
+   6. `deploy/airflow/Dockerfile.md` (constraints, `--no-deps`, `pip check`)
+   7. `docker-compose.yml.md`, **M5 section** (the Airflow services)
+   8. `tests/integration/test_orchestration_steps.py.md`,
+      `tests/dags/test_dag_integrity.py.md`
+   Also updated: `pipeline/run_pipeline.py.md` (resume_run),
+   `.github/workflows/ci.yml.md` (the `dags` job), `.env.example.md`.
+   Then the project's ADRs 0024 and 0025 and `docs/RUNBOOK.md`.
+10. `INTERVIEW_PREP.md`: grows each milestone.

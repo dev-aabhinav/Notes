@@ -141,5 +141,53 @@ To be written in M9.
 34. **How do you count inserts vs updates?** Existing keys counted before the
     upsert + RETURNING; `xmax = 0` is rejected on partitioned tables.
 
+### M5: Airflow scheduling, backfills, alerting
+35. **How does a run know which data to read?** It owns Airflow's data
+    interval `[start, end)`; the extract window is `[min(watermark, start) -
+    overlap, end)`. In Airflow 3 that needs `CronDataIntervalTimetable`
+    explicitly; a plain cron string gives zero-length intervals, and my code
+    fails such a run loudly.
+36. **Why are your DAGs so small?** All logic is plain Python with the
+    connection and API client passed in, unit- and integration-tested without
+    Airflow; the DAG only maps Airflow's context to those functions.
+37. **Why two tasks, extract and load?** A load retry replays the raw pages
+    without calling Keycloak's events API again, and the UI shows which step
+    failed. Splitting further would need large XComs or more staging tables.
+38. **How do secrets reach tasks?** Airflow Connections and a Variable defined
+    as `AIRFLOW_CONN_*`/`AIRFLOW_VAR_*` env vars from an untracked `.env`,
+    read inside tasks (never at parse time), masked in logs; a secrets backend
+    would be the production swap.
+39. **What happens when Keycloak is down?** Each task retries 3 times with
+    exponential backoff; the final failure alerts (log + webhook) and records
+    a failed run; the watermark doesn't move, so the next successful run's
+    window covers the missed interval automatically.
+40. **How do you backfill?** `airflow backfill create` with a date range; the
+    task sees run type `backfill`, ignores the watermark, and the idempotent
+    load reports already-loaded rows as unchanged (1,768 in my test, 0
+    inserted).
+41. **What bug did Airflow reveal?** Two. Airflow passes pendulum datetimes,
+    whose subtraction broke my `timedelta` maths (fixed at the boundary). And
+    a backfill of a later day pushed the watermark over 14 unloaded hours:
+    `GREATEST` stops backwards moves, not forward jumps. Now the watermark
+    only moves from a contiguous window; the gap held 866 events, recovered
+    by a backfill.
+42. **Why `catchup=False`?** The watermark already makes the next run read the
+    whole gap after a pause; catchup would create one run per missed 15
+    minutes. Deliberate history loads use backfill.
+43. **How do you catch events later than the overlap?** A daily maintenance
+    DAG reconciles the previous UTC day as a backfill; the idempotent load
+    inserts only what's missing.
+44. **How would you notice a silent failure (paused DAG, dead scheduler)?**
+    The daily health check alerts if a watermark is more than an hour behind.
+    For a dead scheduler you'd add an external heartbeat check, since the
+    health check itself runs on that scheduler.
+45. **How did you install your package into the Airflow image?** `--no-deps`
+    so Airflow's constraint-pinned libraries are untouched, then `pip check`
+    to fail the build if my version ranges aren't met; the image already had
+    pandas, psycopg and requests at compatible versions.
+46. **How do you test DAGs in CI?** Build the real image, run pytest inside
+    it: no import errors, timetable type and a computed interval, retries,
+    timeouts and alert callback on every task. Mutation-checked.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

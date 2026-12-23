@@ -221,6 +221,56 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Run metrics (`pipeline_runs`)**: one row per run: status, attempt, counts,
   watermarks, timings, error.
 
+## Scheduling and operations (M5)
+- **Data interval**: the time range an Airflow run owns, `[start, end)`; the
+  run for 10:30–10:45 is created at 10:45. *Logical date* = the start.
+- **Timetable**: decides when runs happen and their intervals.
+  `CronDataIntervalTimetable` = intervals between cron ticks (used for the
+  15-minute DAG); `CronTriggerTimetable` = a point in time, start == end
+  (Airflow 3's default for a cron string; used for the daily maintenance DAG).
+- **TaskFlow (`@dag`, `@task`)**: write tasks as Python functions; calling one
+  inside the DAG declares a dependency and passes its return value via XCom.
+- **XCom**: a small value passed between tasks, stored in Airflow's database.
+  Counts, not data.
+- **DAG parsing**: the DAG processor imports each DAG file often to learn its
+  structure; top-level code must be cheap and must not read secrets.
+- **Run type**: `scheduled`, `manual`, `backfill`, ...; backfill runs ignore
+  the watermark here.
+- **`airflow backfill create`**: Airflow 3's way to run a DAG over a past
+  range; the scheduler creates and runs one run per interval.
+- **catchup**: whether Airflow creates runs for every missed interval since
+  `start_date` (off here: the watermark refills gaps).
+- **`max_active_runs`**: how many runs of one DAG may run at once (1 here).
+- **Exponential backoff**: each retry waits longer (1 → 2 → 4 minutes).
+- **`on_failure_callback`**: a function Airflow calls after the final failed
+  try; here it sends the alert.
+- **Incoming webhook**: a secret URL that posts a JSON message into a chat
+  channel (`{"text": ...}`).
+- **Airflow Connection / Variable**: Airflow's stores for credentials and
+  settings; `AIRFLOW_CONN_<ID>` / `AIRFLOW_VAR_<KEY>` env vars define them
+  without the database.
+- **Fernet key**: symmetric key Airflow uses to encrypt secrets stored in its
+  database.
+- **LocalExecutor**: the scheduler runs task processes on its own machine.
+- **Task Execution API (Airflow 3)**: tasks report to the api-server over
+  HTTP with short-lived JWTs instead of writing to the metadata DB.
+- **pendulum**: the datetime library Airflow uses; its `DateTime` is a
+  `datetime` subclass whose arithmetic differs (the M5 bug).
+- **Constraints file**: the exact library versions an Airflow release was
+  tested with; install extra packages with `--no-deps` so they stay intact.
+- **`.airflowignore`**: regex list of files in the DAGs folder Airflow must
+  not parse.
+- **DAG integrity (import) test**: parse all DAGs in CI and assert no import
+  errors plus key settings.
+- **Reconciliation**: periodically re-processing a wider range (yesterday) to
+  catch what the fast path missed; safe because the load is idempotent.
+- **Freshness / data lag**: how far behind "now" the newest loaded data is;
+  the health check alerts above 1 hour.
+- **Retention**: how long data is kept; raw and quarantine 30 days.
+- **Contiguous watermark rule**: a window may move the watermark only if it
+  starts at or before it (never across a gap, ADR 0025).
+- **Runbook**: the operator's manual: symptoms → actions.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
