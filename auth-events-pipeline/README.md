@@ -81,4 +81,17 @@ me only: never copy them into the public project repo.
    Also updated: `pipeline/run_pipeline.py.md` (resume_run),
    `.github/workflows/ci.yml.md` (the `dags` job), `.env.example.md`.
    Then the project's ADRs 0024 and 0025 and `docs/RUNBOOK.md`.
-10. `INTERVIEW_PREP.md`: grows each milestone.
+10. `milestones/M6-summary.md`, then the M6 walkthroughs:
+    1. `pipeline/bigquery_sync.py.md` (BigQuery, partitions, WRITE_TRUNCATE,
+       fingerprints, snapshots: the core of M6)
+    2. `sql/004_bigquery_sync_state.sql.md`, `sql/bigquery/daily_counts.sql.md`
+    3. `dags/auth_events_incremental.py.md`, **M6 section** (the skipped task)
+    4. `pipeline/__main__.py.md` (the whole CLI, including `bigquery-sync`
+       and `bigquery-check`)
+    5. `tests/unit/test_bigquery_sync.py.md`,
+       `tests/integration/test_bigquery_sync.py.md`
+    Also updated, in M6 sections: `pipeline/config.py.md`,
+    `docker-compose.yml.md`, `.env.example.md`, `tests/unit/fakes.py.md`,
+    `tests/dags/test_dag_integrity.py.md`, `pyproject.toml.md`.
+    Then the project's ADR 0026 and the RUNBOOK's "BigQuery" section.
+11. `INTERVIEW_PREP.md`: grows each milestone.

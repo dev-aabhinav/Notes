@@ -189,5 +189,33 @@ To be written in M9.
     it: no import errors, timetable type and a computed interval, retries,
     timeouts and alert callback on every task. Mutation-checked.
 
+### M6: BigQuery copy
+47. **How do you load BigQuery idempotently without MERGE?** The free sandbox
+    has no DML, so I replace whole day partitions. A load job writes the
+    day's rows to `table$YYYYMMDD` with `WRITE_TRUNCATE`, which replaces that
+    partition atomically. Loading the same day twice leaves one copy.
+48. **How do you know which days to copy?** A fingerprint per day: md5 over
+    every event key and the time it last really changed, in key order. A day
+    is copied when its fingerprint differs from the one stored in
+    `bigquery_sync_state` after the last successful copy. Late events,
+    backfills and failed copies all show up the same way.
+49. **What if the BigQuery load fails halfway through a sync?** The
+    fingerprint is stored only after the job succeeds and its row count
+    matches. Days already done stay done; the failed day and the ones after
+    it are copied by the next sync, 15 minutes later. PostgreSQL is already
+    loaded, so nothing is lost.
+50. **How do you keep BigQuery costs under control?** In the sandbox nothing
+    can be charged. Beyond that:
+    - load jobs aren't billed as queries;
+    - the table is partitioned by day and clustered by realm and event type;
+    - it rejects queries without a date filter;
+    - my one query has a `maximum_bytes_billed` cap.
+    Bytes scanned on real BigQuery: not measured yet.
+51. **Why is PostgreSQL the source of truth and not BigQuery?** The upsert,
+    the watermark and the quarantine need transactions and row-level
+    updates, which the sandbox can't do. Also, sandbox data expires after
+    60 days. BigQuery is a derived copy that can always be rebuilt from
+    PostgreSQL.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

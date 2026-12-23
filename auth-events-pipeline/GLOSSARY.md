@@ -271,6 +271,49 @@ without ever duplicating an entry (idempotent load), one book per day
   starts at or before it (never across a gap, ADR 0025).
 - **Runbook**: the operator's manual: symptoms → actions.
 
+## Cloud warehouse (M6)
+- **BigQuery**: Google's serverless, columnar warehouse. Outside the sandbox
+  you pay for storage and for bytes scanned by queries.
+- **BigQuery sandbox**: BigQuery without a billing account. It is free and
+  nothing can be charged, but it has no DML (no INSERT/UPDATE/DELETE/MERGE)
+  and no streaming, tables and partitions expire after 60 days, and storage
+  has a lifetime limit of 10 GiB.
+- **DML** (data manipulation language): statements that change rows:
+  `INSERT`, `UPDATE`, `DELETE`, `MERGE`. DDL (`CREATE TABLE`) changes
+  structure.
+- **MERGE**: one statement that inserts new keys and updates existing ones
+  from a source table. The warehouse version of `INSERT ... ON CONFLICT`.
+- **Load job**: a BigQuery job that ingests a file. Batch loads are not
+  billed as queries and work in the sandbox.
+- **Write disposition**: what a load does to existing data. `WRITE_APPEND`
+  adds rows; `WRITE_TRUNCATE` replaces the destination.
+- **Partition decorator**: `table$YYYYMMDD`, one day's partition named as
+  the destination of a job, so `WRITE_TRUNCATE` replaces only that day.
+- **Partition pruning**: the engine skips partitions a filter excludes, so a
+  one-day query reads (and bills) one day.
+- **`require_partition_filter`**: a table option that rejects queries
+  without a filter on the partition column.
+- **Clustering**: rows inside each partition sorted by chosen columns
+  (`realm, event_type`), so filters on them read fewer blocks.
+- **`maximum_bytes_billed`**: a per-query cap. BigQuery refuses the job
+  instead of billing more.
+- **NDJSON**: newline-delimited JSON, one object per line. A common load
+  format.
+- **Service account / key file**: a non-human Google identity, and a JSON
+  file holding its private key. It is a secret: keep it in the git-ignored
+  `secrets/` folder.
+- **Fingerprint (of a day)**: a hash over every key and its last-change time.
+  It changes exactly when the day's content changes; used to decide which
+  days to copy.
+- **Change data capture (CDC)**: detecting what changed in a source so only
+  that is propagated. The per-day fingerprint is a very small form of it.
+- **REPEATABLE READ**: an isolation level where all queries in a transaction
+  see one snapshot.
+- **Session-level advisory lock**: `pg_advisory_lock` held until unlock or
+  disconnect, across transactions (unlike the `_xact_` kind).
+- **`AirflowSkipException`**: ends a task as *skipped*, which doesn't fail the
+  run.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
