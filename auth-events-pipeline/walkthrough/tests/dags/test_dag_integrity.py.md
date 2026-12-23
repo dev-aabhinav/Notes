@@ -77,3 +77,15 @@ the scheduler) or with a schedule that gives empty intervals.
     "not configured".
 - 8 tests pass inside the rebuilt image
   (`bench/results/2026-12-23-m6-bigquery/output.txt`).
+
+## M7 (added 2026-12-23)
+- `test_expected_dags_and_no_helper_parsed_as_a_dag` now expects three DAG
+  ids, including `auth_events_daily_summary`.
+- `test_summary_rebuilds_hourly_one_run_at_a_time` checks:
+  - the timetable is a `CronTriggerTimetable` with summary `7 * * * *`;
+  - `catchup` is False and `max_active_runs` is 1;
+  - the only task is `rebuild`.
+- The retry/backoff/timeout and alert tests loop over every task of every
+  DAG, so they cover the new task without changes.
+- 9 DAG tests in the Airflow image, all pass
+  (`bench/results/2026-12-23-m7-summaries/checks.txt`).

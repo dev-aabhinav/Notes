@@ -151,8 +151,10 @@ not performance measurements.
 #   2. save it as secrets/gcp-key.json; chmod 755 secrets; chmod 644 secrets/gcp-key.json
 #   3. set BIGQUERY_PROJECT in .env
 docker compose up -d
-docker compose exec airflow-scheduler python -m pipeline bigquery-sync
-docker compose exec airflow-scheduler python -m pipeline bigquery-check \
+# (Corrected in M7: `docker compose exec airflow-scheduler python -m pipeline ...`
+#  fails there, because Airflow holds the settings as Connections.)
+docker compose run --rm pipeline bigquery-sync
+docker compose run --rm pipeline bigquery-check \
   --start-date 2026-12-19 --end-date 2026-12-23
 pytest && pytest -m integration
 ```

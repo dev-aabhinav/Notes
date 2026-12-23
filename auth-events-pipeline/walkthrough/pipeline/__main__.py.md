@@ -56,3 +56,31 @@ for the alarm clock.
 Airflow would still run, but there would be no way to repair a gap (the
 M5 repair used `run --backfill`), to re-copy BigQuery days, or to run
 anything without a scheduler.
+
+## M7: `summaries`, and `migrate` sets the dashboard password (added 2026-12-23)
+- **`migrate`** now also calls `set_dashboard_password` when
+  `DASHBOARD_DB_PASSWORD` is set, and prints
+  `{"applied": [...], "dashboard_password_set": true}`.
+  - The live run applied `005_summaries.sql`. A re-run prints
+    `"applied": []`: migrations are idempotent and the password is just set
+    again.
+- **`summaries [--day D] [--days N]`** rebuilds N days (default 3) ending
+  with D (default today, UTC) and prints the `RebuildResult` as JSON:
+
+  ```bash
+  docker compose run --rm pipeline summaries --day 2026-12-23 --days 5
+  {"first_day": "2026-12-19", "last_day": "2026-12-23", "rows": {...}, "seconds": 0.043}
+  ```
+
+  - `type=date.fromisoformat` makes argparse reject a malformed date with a
+    usage error.
+  - The import of `pipeline.summaries` is inside the branch, like the
+    BigQuery commands: commands you don't run don't load their modules.
+- **Where to run it.** The Airflow containers hold the settings as
+  Connections, not plain environment variables. So
+  `docker compose exec airflow-scheduler python -m pipeline ...` fails with
+  `missing required settings`.
+  - This was found in M7; the M6 RUNBOOK had that mistake for
+    `bigquery-sync`.
+  - The fix is the one-shot Compose service `pipeline` (profile `cli`):
+    `docker compose run --rm pipeline <command>`. See `docker-compose.yml.md`.

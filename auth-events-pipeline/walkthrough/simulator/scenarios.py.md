@@ -67,3 +67,41 @@ milliseconds. The messy part (HTTP, timing, threads) is isolated in the runner.
 | Brute force ending in success | `test_brute_force_can_end_with_a_success` |
 | Admin plan never re-creates existing users; role kinds have roles | `test_admin_plan_creates_only_new_usernames_and_sets_roles` |
 | Every CLI mode builds a non-empty plan | `test_every_cli_mode_builds_a_plan` |
+
+## M7: `plan_spray` (added 2026-12-23)
+```python
+def plan_spray(rng, residents, duration_s=120.0, accounts=15) -> list[Action]:
+    targets = rng.sample(list(residents), min(accounts, len(residents)))
+    ip = rng.choice(ATTACKER_IPS)
+    step = duration_s / len(targets)
+    return [Visit(round(i * step, 3), person.username, "hostel-portal", ip, 1, False, 0, False)
+            for i, person in enumerate(targets)]
+```
+**Plain English.** One stranger walks down the corridor trying one key in
+each of 15 doors, one door every 8 seconds, and never gets in.
+
+- **Password spraying** is the opposite of brute force:
+  - The attacker tries one common password on many accounts.
+  - Each account sees a single failure, which looks like a typo, and
+    lockout rules never trigger.
+  - It only shows when failures are grouped **by IP**. That is the
+    `password_spray_ip` rule in `sql/summaries/suspicious_activity.sql`.
+- `rng.sample` picks **distinct** accounts. `rng.choice` in a loop could pick
+  the same person twice.
+- `min(accounts, len(residents))`: with fewer residents than requested,
+  `sample` would raise.
+- `Visit(..., wrong_passwords=1, succeeds=False, refreshes=0, logs_out=False)`
+  means one wrong password, then give up.
+- Evenly spaced (`i * step`), no jitter. The timing doesn't matter for
+  detection, only that everything falls inside the hour.
+- **Live result:** 15 accounts sprayed in 112 s. The rule reported 13,
+  because 2 of the 15 accounts were disabled, and their `user_disabled`
+  failures are not counted (ADR 0027).
+
+| Case | Test |
+|---|---|
+| 15 accounts, each once, one attacker IP, all fail with exactly one wrong password, within the duration | `tests/unit/test_simulator.py::test_spray_tries_one_wrong_password_on_many_accounts_from_one_ip` |
+| The CLI mode builds a plan | `test_every_cli_mode_builds_a_plan` (loops over `MODES`, which now includes `spray`) |
+
+**What would break if removed:** the dashboard and the spray rule would have
+nothing to detect, and the rule would be tested only with hand-made rows.

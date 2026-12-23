@@ -46,3 +46,12 @@ python -m simulator run --mode brute-force --minutes 1 --success
 # or inside Docker
 docker compose run --rm simulator run --mode admin --seed 7
 ```
+
+## M7: the `spray` mode (added 2026-12-23)
+- `MODES` gains `"spray"`, and `build_plan` maps it to
+  `plan_spray(rng, residents, duration_s)`. `--minutes` sets the duration,
+  and the 15 accounts are spread across it.
+- Run: `docker compose run --rm simulator run --mode spray --minutes 2`. The
+  output is `{"login_failed": 15, "run": "spray", "seconds": 112.4}` (live,
+  2026-12-23 09:58Z).
+- The imports were re-sorted by ruff (`I001`) when `plan_spray` was added.

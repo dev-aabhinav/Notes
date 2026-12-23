@@ -314,6 +314,51 @@ without ever duplicating an entry (idempotent load), one book per day
 - **`AirflowSkipException`**: ends a task as *skipped*, which doesn't fail the
   run.
 
+## Summaries, detection and dashboards (M7)
+- **Summary / aggregate table**: small precomputed totals that a dashboard
+  reads instead of scanning the fact table on every refresh.
+- **Grain**: what one row represents (one UTC hour; one user on one day).
+- **Lookback rebuild**: delete and recompute the last N days from the facts
+  on every run; idempotent, and it picks up late data automatically.
+- **REPEATABLE READ**: isolation level where the whole transaction sees one
+  snapshot; four summary tables computed in it agree with each other.
+- **Serialization failure**: the error REPEATABLE READ raises when you change
+  a row someone changed after your snapshot.
+- **Window function**: a calculation over related rows that keeps each row
+  (`count(*) OVER (PARTITION BY ... ORDER BY ...)`).
+- **Window frame (`RANGE ... PRECEDING`)**: which related rows count, by
+  value (time) rather than by row position (`ROWS`).
+- **Sliding window vs fixed bucket**: "any 10 minutes" vs "10:00-10:10";
+  attacks can hide across bucket edges.
+- **Self-join**: a table joined to itself, used here for distinct counts in a
+  sliding window, which window functions can't do.
+- **CTE (`WITH`)**: a named step inside one SQL statement.
+- **`count(*) FILTER (WHERE ...)`**: a conditional count inside GROUP BY.
+- **`IS DISTINCT FROM`**: a NULL-safe "not equal".
+- **Brute force**: many passwords against one account.
+- **Password spray**: one password against many accounts, from one source;
+  invisible per account, visible per IP.
+- **False positive**: an alert on harmless behaviour (here, a disabled
+  account still being used).
+- **Threshold**: the count at which a rule fires; tested just below and just
+  above.
+- **Role / GRANT / column privilege**: PostgreSQL's users, the permissions
+  given to them, and permissions limited to listed columns. Deny by default.
+- **Least privilege**: give each component only the access it needs
+  (Grafana: SELECT on chosen tables).
+- **SCRAM-SHA-256**: how PostgreSQL stores passwords (a salted hash, never
+  the password).
+- **Grafana provisioning**: data sources and dashboards created from files at
+  startup: configuration as code.
+- **Stat / time series / table panel**: Grafana's big-number, chart and
+  table visualisations.
+- **Grafana macro (`$__timeFilter`)**: placeholder Grafana replaces with the
+  time picker's range.
+- **Compose profile**: a service that `docker compose up` skips; run it by
+  name.
+- **Mutation testing (by hand)**: break the code on purpose and check a test
+  fails; proves the tests can catch that bug.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
