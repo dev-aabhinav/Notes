@@ -61,3 +61,19 @@ every clerk have the warden's number?
 ## What would break if removed
 CI would pass with a DAG that fails to import (it silently disappears from
 the scheduler) or with a schedule that gives empty intervals.
+
+## M6: `sync_bigquery` (added 2026-12-23)
+- The wiring assertion now expects `load → sync_bigquery`, and nothing after
+  it.
+- **`test_sync_bigquery_is_skipped_when_bigquery_is_not_configured`.**
+  - `task.python_callable` is the plain function behind `@task`.
+  - `body.__globals__` is the DAG file's module namespace. DagBag imports DAG
+    files under generated module names, so `sys.modules["auth_events_incremental"]`
+    doesn't work.
+  - `monkeypatch.setitem(body.__globals__, "pipeline_settings", ...)` swaps
+    the settings reader for one returning settings without BigQuery.
+    `monkeypatch` restores it after the test.
+  - Calling `body({})` must raise `AirflowSkipException` mentioning
+    "not configured".
+- 8 tests pass inside the rebuilt image
+  (`bench/results/2026-12-23-m6-bigquery/output.txt`).

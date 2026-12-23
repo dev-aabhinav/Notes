@@ -138,3 +138,49 @@ Secrets come from Connections read inside tasks, never at parse time. Retries
 back off exponentially and only the last failure alerts. Backfills are native
 `airflow backfill create` runs, and the task recognises them by run type and
 ignores the watermark."
+
+## M6: the `sync_bigquery` task (added 2026-12-23)
+```python
+@task
+def sync_bigquery(load_summary: dict[str, Any]) -> dict[str, Any]:
+    settings = pipeline_settings()
+    if not settings.bigquery_enabled:
+        raise AirflowSkipException("BigQuery not configured (BIGQUERY_PROJECT is empty)")
+    from pipeline import bigquery_sync as bq
+    ...
+sync_bigquery(load(extract()))
+```
+- **`load_summary` is unused.** Taking `load`'s return value is how TaskFlow
+  wires "run after load". A failed load therefore marks this task
+  `upstream_failed`, and nothing is copied from a failed load.
+- **`AirflowSkipException`.** Ends the task as *skipped* (pink), not
+  *success*.
+  - "Success" would claim a copy happened.
+  - Skipped tasks don't fail the run, so a stack without BigQuery stays
+    green.
+  - It lives in `airflow.sdk.exceptions` in Airflow 3.
+- **The check comes before the import.** With BigQuery off, the Google
+  libraries are never loaded in the task.
+- **Retries, timeout and alert** come from `DEFAULT_ARGS`, like the other
+  tasks. If the copy fails for good:
+  - the alert fires;
+  - PostgreSQL is already loaded and the watermark has moved;
+  - the next run copies the day again, because its fingerprint wasn't
+    recorded.
+- **`today=datetime.now(UTC).date()`.** Not the data interval: the sync isn't
+  about this run's interval but about every changed day in the lookback.
+
+### Real behaviour (2026-12-23)
+- The DAG file is mounted live, so the 09:15 run, scheduled minutes after the
+  edit, already had the new task.
+- Result: extract success, load success, `sync_bigquery` skipped with
+  "BigQuery not configured (BIGQUERY_PROJECT is empty)".
+- That run's containers still had the M5 image without
+  `pipeline/bigquery_sync.py`. It worked because the import comes after the
+  skip.
+
+### Test
+- `tests/dags/test_dag_integrity.py::test_incremental_run_settings` checks
+  the wiring `extract → load → sync_bigquery`.
+- `test_sync_bigquery_is_skipped_when_bigquery_is_not_configured` calls the
+  task body with BigQuery off and expects `AirflowSkipException`.

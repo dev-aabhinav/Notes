@@ -186,3 +186,19 @@ default. Notes on specific lines:
   progress.
 - **`.rstrip("/")`**: URLs like `http://keycloak:8080//admin/...`; some servers
   reject double slashes.
+
+## M6: BigQuery settings (added 2026-12-23)
+| Setting | Default | Why |
+|---|---|---|
+| `BIGQUERY_PROJECT` | empty | Empty = BigQuery off (task skipped, CLI refuses) |
+| `BIGQUERY_DATASET` | `auth_events` | Names the dataset; validated before use in SQL |
+| `BIGQUERY_LOCATION` | `US` | Where the dataset lives; fixed once created |
+| `BIGQUERY_SYNC_LOOKBACK_DAYS` | 30 (min 1) | How many recent days are checked for changes each run |
+| `BIGQUERY_MAX_BYTES_BILLED` | 100 MiB (min 10 MiB) | Hard cap per query; BigQuery refuses bigger queries instead of billing them |
+| `GOOGLE_APPLICATION_CREDENTIALS` | empty | Path to the service-account key file |
+
+- `bigquery_enabled` needs **both** a project and a key path, so half a
+  configuration never tries to connect.
+- Why the 10 MiB minimum: BigQuery bills at least 10 MB per query, so a lower
+  cap would refuse every query.
+- Tests: `tests/unit/test_bigquery_sync.py::test_bigquery_settings_defaults_and_validation`.
