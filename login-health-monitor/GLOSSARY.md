@@ -82,3 +82,15 @@ Counts: 2, 3, 3, 4, **100**.
 - **Poisson distribution:** how many independent arrivals to expect in a period.
 - **Open loop / closed loop:** users arrive on schedule / each waits for the previous answer.
 - **Coordinated omission:** a closed-loop test hides slowness, because it sends less while the server is slow.
+
+## Metrics in practice (M2)
+- **`rate` / `increase`:** a counter's growth per second / over the whole window.
+- **Recording rule:** a query whose result is saved as a new metric.
+- **`le`:** "less than or equal", the label holding a bucket's limit.
+- **`histogram_quantile`:** estimates a percentile from buckets.
+- **Relabeling:** changing or dropping labels and metrics while they are read.
+- **Churn:** series constantly ending and starting, usually because a label holds an ID.
+- **Connection pool:** a set of open database connections shared by many requests. *A few keys that people borrow and return.*
+- **Garbage collection (GC):** Java pausing to clean up memory.
+- **Provisioning:** configuring a tool from files at startup.
+- **Snapshot (gauge sampling):** a gauge shows only the moment it was read. What happens between two reads is invisible.

@@ -24,3 +24,10 @@ The loop that ties the parts together. Python runs `__main__.py` for `python -m 
 
 ## Weakness to know about
 If it hangs or keeps failing, only the log shows it. M2 adds metrics and M3 adds the alert.
+
+## Added in M2: metrics
+- **`start_http_server(8000)`** serves `/metrics` from a background thread.
+- **`Counter`** for things that only add up, **`Gauge`** for values that move both ways.
+- **We publish a time, not an age.** If the loop froze, a published age of "20 seconds" would stay at 20 forever and look healthy. With a time, `time() - timestamp` keeps growing.
+- **Labels:** only `stream`, with two values. No user names.
+- *Limit:* before the first successful round these gauges do not exist. An alert on "too old" would then stay silent, so M3 must also check for missing data.

@@ -22,3 +22,16 @@ In M0 the only target is Prometheus itself. Real targets arrive in M2.
 - `job_name: prometheus` becomes the label `job="prometheus"` on every series.
 - `targets: ["localhost:9090"]` becomes the label `instance`. The path `/metrics` is assumed.
 - `static_configs` means a fixed list. Large systems use service discovery instead, because targets come and go.
+
+## Added in M2
+
+**Seven jobs.** Host names such as `keycloak` are service names in Docker Compose.
+
+**`keycloak:9000`** is the management port. It is not published outside Docker, because metrics can reveal internals.
+
+**`metric_relabel_configs`** edits samples *after* reading and *before* storing.
+- **`action: drop` / `keep`**: throw away or keep by name. cAdvisor offered 1,240 samples per read and we store 50.
+- **`target_label: service`**: turns `login-health-monitor-keycloak-1` into `keycloak`. `(.+)` captures the middle part.
+- **`labeldrop: id|image|name`**: a recreated container gets a new ID. If the ID stayed a label, every restart would start new series. This is **churn**, a common cause of memory trouble.
+
+*Do not confuse it with `relabel_configs`*, which runs *before* reading and decides which targets to read.

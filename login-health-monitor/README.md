@@ -20,4 +20,10 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    3. `collector/events.py.md`, `keycloak.py.md`, **`store.py.md`** (the most important), `__main__.py.md`
    4. `tests/collector-and-simulator-tests.md`, `scripts/reconcile-and-smoke.md`
    Then ADRs 0014 and 0015 in the project repo.
-6. `INTERVIEW_PREP.md`: grows every milestone.
+6. `milestones/M2-summary.md`, then the M2 walkthroughs:
+   1. **`prometheus/rules/login_recording.yml.md`** (`rate`, histograms, percentiles: the most important), then its test
+   2. `prometheus/prometheus.yml.md`, section "Added in M2"
+   3. `grafana/build.py.md`, `scripts/check_dashboards.py.md`
+   4. `keycloak-db-and-events-db-users.md`, and the M2 sections of `docker-compose.yml.md` and `collector/__main__.py.md`
+   Then ADRs 0016 to 0018 and `docs/MONITORING.md` in the project repo.
+7. `INTERVIEW_PREP.md`: grows every milestone.
