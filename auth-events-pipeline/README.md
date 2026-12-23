@@ -114,4 +114,15 @@ me only: never copy them into the public project repo.
       `docker-compose.yml.md`, `.env.example.md`, `tests/unit/test_simulator.py.md`,
       `tests/unit/test_config.py.md`, `tests/dags/test_dag_integrity.py.md`
     Then the project's ADR 0027 and the RUNBOOK's "Summaries and the dashboard" section.
-12. `INTERVIEW_PREP.md`: grows each milestone.
+12. `milestones/M8-summary.md` (measured numbers, and a finding), then the M8 walkthroughs:
+    - `walkthrough/bench/m8/common.py.md` (ground truth, percentiles)
+    - `walkthrough/bench/m8/reconcile.py.md` (the check everything else relies on)
+    - `walkthrough/bench/m8/session.sh.md`
+    - `walkthrough/bench/m8/run_stats.py.md`
+    - `walkthrough/bench/m8/inject.py.md` (bad and late events)
+    - `walkthrough/bench/m8/backfill.py.md` (backfill and crash on real data)
+    - `walkthrough/bench/m8/dashboard_queries.py.md`
+    - M8 section in `walkthrough/pyproject.toml.md`
+    Then the project's `bench/results/2026-12-23-m8-measurements/README.txt` and the
+    README's "Measured results".
+13. `INTERVIEW_PREP.md`: grows each milestone.

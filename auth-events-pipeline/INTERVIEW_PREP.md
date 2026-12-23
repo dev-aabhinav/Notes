@@ -276,5 +276,44 @@ To be written in M9.
     - Days older than 3 need a manual rebuild.
     - There is no alerting on findings yet; that is a natural next step.
 
+61. **How did you prove no event is lost or duplicated?**
+    - Not with the pipeline's own counters, because a bug could fool those
+      too.
+    - A reconcile script reads Keycloak's own event tables (the ground
+      truth) and compares them with the warehouse, key by key, per day.
+      Every event must be loaded exactly once or quarantined.
+    - Comparing sets catches a missing event hidden behind an extra one;
+      comparing totals doesn't.
+62. **How did you test crash safety on real data?**
+    - In a scratch database, a child process loads thousands of real events
+      and is killed with `os._exit(9)` at each of four checkpoints,
+      including right after the upsert and before the watermark update.
+    - After each kill: no rows, no watermark, no staging table. The next
+      load completes, the one after changes nothing, and the reconcile is
+      clean.
+    - `os._exit` skips Python's cleanup, so only PostgreSQL's transaction
+      rollback is being tested.
+63. **How did you test late data?**
+    - I wrote valid events into Keycloak's database with old timestamps,
+      after the watermark had passed them.
+    - An event 2 minutes before the watermark was caught by the overlap.
+    - Events 23 minutes, about 2 days and about 3½ days before were missed,
+      by design, and found by the reconcile.
+    - A backfill of those windows inserted exactly those events. The
+      summaries picked up the day inside the 3-day lookback at the next
+      hourly rebuild; the older day needed the manual rebuild.
+64. **Why inject bad events into Keycloak instead of the pipeline's input?**
+    - It proves the whole path: real API, extract, transform, quarantine,
+      load.
+    - Copying a real event and breaking one field means exactly one rule
+      should fire, so the check compares rule sets exactly.
+    - Rules Keycloak itself makes impossible (realm filter, primary key) are
+      covered by unit tests, and the docs say which.
+65. **Your p95 is from 16 runs. Is that meaningful?**
+    - Only as a description of what happened: with nearest rank, p95 of 16
+      values is the maximum.
+    - Every percentile is printed with `n`, the per-run raw data is saved,
+      and the README says "over a 4-hour session" rather than implying more.
+
 ## Resume bullets
 Not written yet: they will be built only from measured numbers (M8/M9).

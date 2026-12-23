@@ -359,6 +359,26 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Mutation testing (by hand)**: break the code on purpose and check a test
   fails; proves the tests can catch that bug.
 
+## Measurement (M8)
+- **Ground truth**: an independent record of what really happened, here
+  Keycloak's own event tables. Compare against it instead of trusting the
+  pipeline's counters.
+- **Reconciliation**: comparing two copies key by key (as sets), not just
+  totals. Equal totals can hide one missing and one extra.
+- **p50 / p95 / max**: the typical value, a bad-but-normal value, the worst
+  seen. **Nearest rank**: p95 of 16 values is the 16th; say `n` with every
+  percentile.
+- **Load latency**: time from an event happening to it being queryable;
+  dominated here by the 15-minute schedule, not by processing.
+- **Fault injection**: making something fail on purpose (kill the process at
+  a checkpoint, write a broken event) to prove the recovery path works.
+- **Scratch database**: a throwaway copy of the schema for an experiment, so
+  live data is never touched.
+- **Spike**: a burst of traffic far above normal (here 10× for 10 minutes),
+  used to measure peak rows per run.
+- **Partition pruning**: the planner skipping partitions the WHERE clause
+  rules out; shown with EXPLAIN.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.
