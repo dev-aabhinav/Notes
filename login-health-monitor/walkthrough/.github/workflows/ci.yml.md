@@ -1,0 +1,17 @@
+# `.github/workflows/ci.yml`
+
+## What this file is for
+On every push to `main` and every pull request, GitHub starts a fresh machine and runs the checks. **Hostel:** a second guard repeats the inspection and does not take your word for it.
+
+## Line by line
+- **`on:`** when to run.
+- **`permissions: contents: read`**: the job's GitHub token can read code but not change it. *If removed:* a compromised dependency might get write access, depending on the repo's settings.
+- **`runs-on: ubuntu-latest`**: a fresh Linux machine that already has Docker, which promtool needs.
+- **`timeout-minutes: 10`**: the default limit is 6 hours, so a hung job would waste a lot of time.
+- **`actions/checkout@v7`**: downloads the code. *If removed:* the machine is empty.
+- **`actions/setup-python@v7`** with `"3.13"`: the quotes matter. Unquoted `3.10` would be read as the number 3.1.
+- **`cache: pip`**: reuses downloaded packages until `requirements-dev.txt` changes.
+- **`run: ./scripts/check.sh`**: needs the file to be executable (`chmod +x`), which git remembers.
+
+## Trade-off
+`@v7` accepts updates within version 7. Pinning a full commit hash is stricter and safer against a hijacked action, but harder to read and maintain.
