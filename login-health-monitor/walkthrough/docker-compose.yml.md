@@ -38,3 +38,11 @@ Describes five containers and starts them in the right order. **Hostel:** the op
 
 ## `.dockerignore`
 It ignores everything (`*`), then allows two folders. An allow-list is safer: a new secret file is excluded without anyone remembering to add it.
+
+## Added in M2
+- **`KC_HTTP_METRICS_SLOS`**: the bucket limits in milliseconds. They are close together around 50 to 250 ms, where logins usually fall, because percentiles are only as exact as the buckets.
+- **`KC_DB_POOL_MAX_SIZE: "20"`**: a known maximum, so "nearly full" has a meaning.
+- **`mem_limit: 2g`**: Java sizes its heap from the memory it sees. Without a limit it saw the whole machine, and the dashboard showed a heap limit of 11 GB.
+- **`node-exporter`** uses `pid: host` and mounts `/` read-only, to see the machine and not its own container.
+- **`cadvisor`** needs containerd's socket. Without it, it ran, reported "healthy" and listed no containers.
+- **Ports 9090 and 3000** are open to this machine only. Prometheus has no login at all.

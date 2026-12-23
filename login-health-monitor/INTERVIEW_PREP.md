@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M1 that means: Keycloak, realistic synthetic traffic, an event collector that counts exactly, one tested alert rule, and CI that runs the whole stack. Metrics, dashboards and anomaly detection do not exist yet.
+Grows with each milestone. **Only claim what is built.** After M1 that means: Keycloak, realistic synthetic traffic, an event collector that counts exactly, live metrics, three dashboards, one tested alert rule, and CI that runs the whole stack. Alert routing and anomaly detection do not exist yet.
 
 ## The why
 Login systems tend to fail quietly. A slow database, an attack at night or a creeping error rate may go unnoticed until users complain. I wanted to detect these automatically, measure how fast, and find out when a fixed threshold is enough and when it is not.
@@ -15,12 +15,16 @@ Add these points:
 3. **Why two baselines.** A rolling window is surprised every morning; a seasonal one needs weeks of history. I compare them on labelled data.
 4. **Honesty.** Traffic is synthetic, and every number comes from a saved run.
 
-## Debugging stories (all true, from M1)
+## Debugging stories (all true)
 **The 401 with the right role.** The collector had the correct permission but the Admin API refused it. I decoded the token, compared it with one that worked, and saw a missing scope, `kc-admin-api`. Keycloak's notes explained that admin tokens must now be issued specifically for the Admin API. I added the scope to two clients instead of disabling the check.
 
 **The health check that lied.** Services started too early even though Docker said Keycloak was healthy. My check searched the reply for "UP", and one sub-check was UP while the whole was not. I now check the HTTP status. Lesson: a health check must test the thing you depend on.
 
 **The wrong assumption.** I treated only 401 as "wrong password", but the token endpoint returns 400 with `invalid_grant`. Typos were logged as faults. I asked the real server and fixed it, with a test.
+
+**The monitor that monitored nothing (M2).** cAdvisor ran and reported "healthy" but listed no containers. Its log showed that it could not reach containerd, which current Docker uses to store images. My first fix found the containers but under raw IDs, because the wrong handler had claimed them. Removing one flag gave real names. Lesson: "healthy" does not mean "useful".
+
+**The reassuring "no data" (M2).** A broken panel showed "no data" in green. I made missing data grey, and wrote a check that runs every dashboard query in CI and fails on an empty result.
 
 ## Resume bullets
 None yet. They will be built only from measured results (M6 and M7).
