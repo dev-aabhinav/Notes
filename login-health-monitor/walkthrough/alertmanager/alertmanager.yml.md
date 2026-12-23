@@ -31,6 +31,7 @@ sequenceDiagram
 - **`=~`** means "matches this pattern", and `|` means "or".
 - *If removed:* the database outage would have sent four alerts instead of one.
 - **It depends on order.** Alertmanager checks at the moment of sending, so the cause must fire first. That is why causes have the shortest `for:`.
+- **`RecentOutage`** keeps silencing for 8 minutes after an outage. See `availability.yml.md`.
 - **By name, not by severity.** "Critical silences warning" is shorter, but then a Keycloak outage would hide a dead collector, which is a separate problem.
 - A misspelled name is not an error. It just never matches. A test in `test_repo_rules.py` checks every name.
 

@@ -34,6 +34,14 @@ stateDiagram-v2
 
 **Labels or annotations?** Labels identify an alert. Never put a changing value such as "7.3%" in a label: every change would create a new alert.
 
+## `RecentOutage`: a helper that tells nobody
+The login alerts look at the last 5 minutes. When the database comes back, those 5 minutes are still full of errors, so they keep firing while `DatabaseDown` is already over. Nothing silences them any more, and two false alerts go out. **This happened in our test.**
+- **`ALERTS{...}[8m]`** with `max_over_time`: "was one of the causes firing at any time in the last 8 minutes?"
+- It silences the symptoms in Alertmanager and is itself routed to a receiver called `nobody`.
+- **Hostel:** the power is back, but the queue at the gate needs a few minutes to clear. The clerk does not report the queue as a new problem.
+- *If removed:* every outage ends with false alarms, just when people are tired of alarms.
+- *The price:* a real problem that remains after an outage is reported up to 8 minutes late.
+
 ## The other three
 - **`DatabaseDown` uses `pg_up`, not `up`.** The exporter keeps running when PostgreSQL dies. It answers Prometheus happily and reports `pg_up 0`. With `up` we would never notice.
 - **`CollectorDown`** is a warning: logins still work, and nothing is lost if it returns within 14 days.

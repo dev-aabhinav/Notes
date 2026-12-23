@@ -3,7 +3,7 @@
 Date: 2026-12-23
 
 ## What was built
-- **Eleven alerts** in two rule files: causes (something is down) and symptoms (logins fail or are slow).
+- **Eleven alerts and one silent helper** in two rule files: causes (something is down) and symptoms (logins fail or are slow).
 - **Alertmanager** with grouping, inhibition and repeat times.
 - **A webhook receiver** that logs every alert with its arrival time.
 - **A runbook entry for each alert**, checked by a test.
@@ -24,7 +24,7 @@ flowchart LR
 
 ## What we found by testing
 - **An alert that could never fire.** `SlowLogins` joined two series with different labels. Valid syntax, no error, no result. The unit test caught it.
-- **Inhibition works.** We stopped the database for about four minutes: four alerts fired, one was sent.
+- **Inhibition worked during the outage but not after it.** We stopped the database for about four minutes: four alerts fired and one was sent. But when the database returned, two false alerts went out, because symptoms look back over 5 minutes. `RecentOutage` was added to fix that (unit-tested; live repeat of the outage still running).
 - **The first live test proved less than it claimed.** It was too short for symptoms to fire. Now a separate test checks inhibition.
 - **Limits belong to a traffic level.** Our CI traffic is 75 times the default, and there `ManyFailedLogins` would fire on typing mistakes alone.
 
