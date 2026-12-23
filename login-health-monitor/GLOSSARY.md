@@ -59,3 +59,26 @@ Counts: 2, 3, 3, 4, **100**.
 - **CI:** the same checks run by GitHub on every push.
 - **Idempotent:** safe to repeat; the result is the same as doing it once.
 - **Least privilege:** give each part only the access it needs.
+
+## Login systems (M1)
+- **Realm / client / service account:** a separate world of users / an app that uses Keycloak / a program's own login.
+- **Access token / refresh token:** a short-lived pass / a longer-lived slip used to get a new pass.
+- **Authorization code flow:** the browser gets a one-time code, and the app swaps it for tokens.
+- **PKCE:** proof that the app swapping the code is the one that asked for it.
+- **Scope / audience:** what a token may be used for / whom it was issued for.
+- **Credential stuffing:** trying leaked name and password pairs on many accounts. **Brute force:** trying many passwords on one account.
+
+## Collecting data (M1)
+- **Polling:** asking repeatedly for news.
+- **Watermark (bookmark):** how far we have read.
+- **At-least-once:** nothing is missed, but something may arrive twice.
+- **Deduplication:** ignoring the second copy, here by event ID.
+- **Transaction:** a group of changes that all happen or none do.
+- **Upsert:** insert a row, or update it if it exists.
+- **HMAC:** a hash that needs a secret key.
+- **Reconciliation:** comparing two independent records of the same thing.
+
+## Generating traffic (M1)
+- **Poisson distribution:** how many independent arrivals to expect in a period.
+- **Open loop / closed loop:** users arrive on schedule / each waits for the previous answer.
+- **Coordinated omission:** a closed-loop test hides slowness, because it sends less while the server is slow.

@@ -15,3 +15,10 @@ On every push to `main` and every pull request, GitHub starts a fresh machine an
 
 ## Trade-off
 `@v7` accepts updates within version 7. Pinning a full commit hash is stricter and safer against a hijacked action, but harder to read and maintain.
+
+## Added in M1: the `end-to-end` job
+It runs beside `checks`, on its own machine.
+- **`cp .env.example .env`**: placeholder passwords. The stack lives for minutes on a private machine, so no real secret is needed.
+- **`docker compose up -d --build --wait`**: `--wait` returns only when every service is running or healthy, and fails otherwise.
+- **`SIM_PEAK_LOGINS_PER_MINUTE: "3000"`**: a normal environment variable wins over `.env`. CI may run at 3 a.m. simulator time, when traffic is only 2% of the peak.
+- **`if: failure()`**: print logs only when something broke. The machine is deleted afterwards, so this is the only evidence.

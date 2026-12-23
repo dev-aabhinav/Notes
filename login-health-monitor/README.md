@@ -14,4 +14,10 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    5. `scripts/check.sh.md`, then `.github/workflows/ci.yml.md`
    6. `pyproject.toml.md`
    7. `.env.example.md`
-5. `INTERVIEW_PREP.md`: grows every milestone.
+5. `milestones/M1-summary.md`, then the M1 walkthroughs:
+   1. `docker-compose.yml.md`, `keycloak/demo-realm.json.md`
+   2. `simulator/pattern.py.md`, `people.py.md`, `keycloak.py.md`, `__main__.py.md`
+   3. `collector/events.py.md`, `keycloak.py.md`, **`store.py.md`** (the most important), `__main__.py.md`
+   4. `tests/collector-and-simulator-tests.md`, `scripts/reconcile-and-smoke.md`
+   Then ADRs 0014 and 0015 in the project repo.
+6. `INTERVIEW_PREP.md`: grows every milestone.
