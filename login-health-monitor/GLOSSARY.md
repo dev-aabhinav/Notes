@@ -121,3 +121,13 @@ Counts: 2, 3, 3, 4, **100**.
 - **Cold start:** a new installation has no history yet.
 - **Backfill:** adding data for past times. Ours is invented.
 - **Roll-up:** fine detail summed into bigger steps, here hours.
+
+## Fault injection (M5)
+- **Fault injection / chaos engineering:** causing trouble on purpose to see whether the system notices and recovers.
+- **Proxy:** a program in the middle that passes traffic on.
+- **Toxic:** Toxiproxy's word for a fault on the way, such as a delay.
+- **Round trip:** one question to the database and its answer. Many round trips turn a small delay into a big one.
+- **Network partition:** both sides run, but cannot reach each other.
+- **Checksum (SHA-256):** a fingerprint of a file. A single changed byte gives a different one.
+- **Monotonic clock:** only moves forward; right for measuring how long something took.
+- **CPU quota:** how much processor time a container may use.

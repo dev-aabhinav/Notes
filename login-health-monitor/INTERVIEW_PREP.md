@@ -36,6 +36,10 @@ Add these points:
 
 **The threshold I underestimated (M4).** I had written that my fixed limits miss a night attack of five guesses a minute. The end-to-end test showed a fixed alert arriving 11 seconds before the anomaly alert, because at night a few failures ruin the success rate. I corrected the documents and looked for the attack size where the anomaly detector really adds something. Lesson: test the claim, not only the feature.
 
+**The stopwatch that was wrong (M5).** My tool causes a fault and times the alert. Its first version waited until Prometheus showed no alerts before starting the next fault. In the log I saw "resolved" messages from the last fault arriving in the middle of the next one. Alertmanager still held the old group, and a change to an existing group may wait two minutes instead of ten seconds. My numbers would have been wrong without any error. I now also wait for every "resolved". Lesson: check the measuring tool before you believe the measurement.
+
+**The alert that fired and told nobody (M5).** I cut the link to the database and saw my connection-pool alert firing in Prometheus, but it never reached the receiver. The number of waiting requests rose and fell in waves, because they gave up together. The alert lasted one evaluation, less than Alertmanager's 30 seconds of waiting. Lesson: "fires in Prometheus" and "reaches a person" are two different tests.
+
 ## Resume bullets
 None yet. They will be built only from measured results (M6 and M7).
 

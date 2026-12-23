@@ -25,3 +25,7 @@ It runs beside `checks`, on its own machine.
 
 ## Added in M3: the `alert-path` job
 Runs `alert_test.sh` on its own machine with normal traffic, beside the other two jobs.
+
+## Added in M4 and M5
+- **`anomaly-path`**: the slow night attack, at a simulated 3 a.m.
+- **`faults`**: two quick faults that do not depend on traffic. All nine would take over an hour.

@@ -41,7 +41,7 @@ docker compose up -d --build --wait
 ```bash
 ./scripts/anomaly_test.sh
 ```
-It needs a freshly started stack at simulated night (put the output of `./scripts/night_zone.sh` into `.env` as `SIM_TIMEZONE`) and takes 5 to 12 minutes. Dashboard: http://localhost:3000/d/anomalies
+It needs a freshly started stack at simulated night (put the output of `./scripts/zone_at.sh 3` into `.env` as `SIM_TIMEZONE`) and takes 5 to 12 minutes. Dashboard: http://localhost:3000/d/anomalies
 
 ## 10 interview questions
 

@@ -38,4 +38,8 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    3. `prometheus/rules/anomaly_alerts.yml.md`
    4. `tests/anomaly-tests.md`, `anomaly/backfill-and-attack.md`
    Then ADR 0021 and `docs/ANOMALY_DETECTION.md` in the project repo.
-9. `INTERVIEW_PREP.md`: grows every milestone.
+9. `milestones/M5-summary.md`, then the M5 walkthroughs:
+   1. **`chaos/runner.py.md`** (how to time a fault honestly), `chaos/scenarios-and-stack.md`
+   2. `toxiproxy/Dockerfile.md`, `tests/chaos-tests.md`
+   Then ADR 0009 again and `docs/CHAOS.md` in the project repo.
+10. `INTERVIEW_PREP.md`: grows every milestone.
