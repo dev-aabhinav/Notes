@@ -2,7 +2,7 @@
 
 Webhook and grouping with a real PostgreSQL. Run it with `pytest -m db`.
 
-- **`server`** starts a temporary PostgreSQL (`scripts/temporary_postgres.py`). `scope="session"` means once for all tests.
+- **`server`** is in `conftest.py`, because two test files use it. pytest finds fixtures in a file of that name by itself. It starts a temporary PostgreSQL (`scripts/temporary_postgres.py`), and `scope="session"` means once for all tests.
 - **`database`** creates an empty database for every test, so no test depends on another.
 - **`monkeypatch.setattr(main, "all_checks", ...)`**: replaces the twenty real questions with two. One answers, one always fails.
 

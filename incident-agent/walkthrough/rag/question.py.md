@@ -8,7 +8,10 @@ What do we actually ask the search? An incident is not a sentence. It is six ale
 - `quantiles(values, n=10)` gives nine borders that cut the sorted values into ten equal parts. We use the lowest and the highest border, so one odd value does not make itself normal.
 - Twice as high, or half as low, counts as unusual. This is a simple rule, not statistics.
 - **"no data any more"** is a finding too. When Keycloak dies, its metrics do not go to zero. They stop.
+- It does not count for status codes: an error 500 that no longer occurs is good news.
 - Fewer than ten values: no judgement.
+
+**`ROUTINE`**: messages that appear at every start and mean nothing. *Without this list*, four of them pushed out everything else after each restart of Keycloak. The price: somebody must maintain it.
 
 **`main_login_error`**: an error that has only just appeared has no "usual". So for failed logins we simply name the most frequent error. My first version left this out, and the question for a rotated client secret did not contain `invalid_client_credentials`, the best clue of all. I only noticed because I read the question for a real incident.
 
