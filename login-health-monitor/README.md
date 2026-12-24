@@ -32,4 +32,14 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    3. `prometheus/tests/availability_test.yml.md`, `scripts/alert-tests.md`
    4. `receiver/__main__.py.md`
    Then ADRs 0019 and 0020 and `docs/ALERTING.md` in the project repo.
-8. `INTERVIEW_PREP.md`: grows every milestone.
+8. `milestones/M4-summary.md`, then the M4 walkthroughs:
+   1. **`anomaly/baselines.py.md`** (z-score, median, MAD, seasonality: the most important)
+   2. `anomaly/detectors.py.md`, `anomaly/store-and-main.md`
+   3. `prometheus/rules/anomaly_alerts.yml.md`
+   4. `tests/anomaly-tests.md`, `anomaly/backfill-and-attack.md`
+   Then ADR 0021 and `docs/ANOMALY_DETECTION.md` in the project repo.
+9. `milestones/M5-summary.md`, then the M5 walkthroughs:
+   1. **`chaos/runner.py.md`** (how to time a fault honestly), `chaos/scenarios-and-stack.md`
+   2. `toxiproxy/Dockerfile.md`, `tests/chaos-tests.md`
+   Then ADR 0009 again and `docs/CHAOS.md` in the project repo.
+10. `INTERVIEW_PREP.md`: grows every milestone.

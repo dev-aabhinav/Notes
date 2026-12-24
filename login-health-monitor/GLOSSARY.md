@@ -106,3 +106,28 @@ Counts: 2, 3, 3, 4, **100**.
 - **`absent()`:** true when a metric does not exist at all.
 - **Dead man's switch:** an alert that always fires; its *absence* means the monitoring is dead.
 - **Negative control:** breaking something on purpose to see that the test notices.
+
+## Anomaly detection (M4)
+- **Baseline:** what is normal, used for comparison.
+- **z-score:** distance from normal, in units of the usual variation.
+- **Standard deviation:** the typical distance from the mean.
+- **Median:** the middle value after sorting. One extreme value does not move it.
+- **MAD (median absolute deviation):** the middle of all distances from the median.
+- **Robust:** not easily distorted by a few extreme values.
+- **Seasonality:** a pattern that repeats, such as every day or week.
+- **Rolling window:** always the most recent stretch of time.
+- **Masking:** an anomaly raises the baseline and so hides the next one.
+- **Baseline poisoning:** an attacker makes bad behaviour look normal by repeating it.
+- **Cold start:** a new installation has no history yet.
+- **Backfill:** adding data for past times. Ours is invented.
+- **Roll-up:** fine detail summed into bigger steps, here hours.
+
+## Fault injection (M5)
+- **Fault injection / chaos engineering:** causing trouble on purpose to see whether the system notices and recovers.
+- **Proxy:** a program in the middle that passes traffic on.
+- **Toxic:** Toxiproxy's word for a fault on the way, such as a delay.
+- **Round trip:** one question to the database and its answer. Many round trips turn a small delay into a big one.
+- **Network partition:** both sides run, but cannot reach each other.
+- **Checksum (SHA-256):** a fingerprint of a file. A single changed byte gives a different one.
+- **Monotonic clock:** only moves forward; right for measuring how long something took.
+- **CPU quota:** how much processor time a container may use.

@@ -1,0 +1,31 @@
+# incident-agent learning notes
+
+Notes for https://github.com/dev-aabhinav/incident-agent.
+
+## Reading order
+1. `GLOSSARY.md`: the hospital analogy first, then skim the terms.
+2. `milestones/M0-summary.md`: what was decided and why, plus interview questions.
+3. In the project repo: `docs/ARCHITECTURE.md`, then these ADRs, which carry the core ideas:
+   1. 0003 (LangGraph: a workflow with an LLM inside, not an LLM in charge)
+   2. 0017 (recommend only)
+   3. 0008 (checking claims)
+   4. 0007 (hybrid retrieval)
+   5. 0018 (separate databases)
+
+   Read the other thirteen after them.
+4. `walkthrough/`, which mirrors the project's paths:
+   1. `tests/test_repo_rules.py.md` (the only real code so far)
+   2. `scripts/check.sh.md`, then `.github/workflows/ci.yml.md`
+   3. `pyproject.toml.md`
+   4. `.env.example.md`
+   5. `packages.md`
+5. `milestones/M1-summary.md`, then the M1 walkthroughs:
+   1. `docker-compose.yml.md` (the whole building on one page)
+   2. `simulator/people.py.md`, `keycloak.py.md`, **`traffic.py.md`** (async tasks), `__main__.py.md`
+   3. **`deploy/prometheus/rules/alerts.yml.md`** (PromQL: the most important), then `tests/alerts_test.yml.md` and `prometheus.yml.md`
+   4. `deploy/alloy/config.alloy.md`, `deploy/loki/loki.yml.md` (LogQL), `deploy/alertmanager/alertmanager.yml.md`
+   5. `deploy/keycloak/demo-realm.json.md`, `deploy/postgres/create-metrics-user.sh.md`, `deploy/toxiproxy/Dockerfile.md`
+   6. `scripts/`, `eval/baseline.py.md`, then the three test pages
+
+   Then ADRs 0019 to 0022 and `docs/RUNBOOK.md` in the project repo.
+6. `INTERVIEW_PREP.md`: grows every milestone.
