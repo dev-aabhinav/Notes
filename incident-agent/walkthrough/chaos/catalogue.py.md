@@ -15,7 +15,7 @@ The training exercises of the emergency ward. For each one, an actor knows the i
 |---|---|---|
 | `database_down` | Database container stopped | `pg_up` is 0, errors 500 |
 | `database_slow` | 120 ms added to each answer | Slow, but no errors, and the pool is partly used |
-| `network_partition` | Data is swallowed silently | Pool full, **but** the exporter still reaches the database |
+| `network_partition` | Data is swallowed silently | Every connection in use and none can be opened, **but** the exporter still reaches the database |
 | `pool_exhausted` | A forgotten transaction locks a table | Pool full **and** an exclusive lock in the database |
 | `keycloak_crash` | Process killed | Target down, no log line at the end |
 | `keycloak_memory` | Restarted with a limit that is too low | Many restarts, "Killed" in the log |
@@ -27,6 +27,9 @@ The training exercises of the emergency ward. For each one, an actor knows the i
 | `keycloak_cpu` | CPU limit too low | Slow while the database is fine, throttling |
 
 ## Lines worth explaining
+- **`CATALOGUE_VERSION`**: 2, because two faults changed after the first run. Results with different versions must not be mixed.
+- **`expected_alerts` of `network_partition`**: only `HighErrorRate`. The pool alert fires only if the pool had already grown to 18 connections before the cut. Something that depends on luck cannot be a "must".
+- **`"--cpus", "0.12"`**: found by trying. At 0.15 latency was right at the alert limit; at 0.10 many logins failed, so it looked like another fault. This depends on the computer.
 - **`docker("compose", "kill", ...)`**: SIGKILL cannot be caught, so Keycloak logs nothing. A real crash often looks like that.
 - **`_restart_keycloak_with_memory`**: the limit is changed while the container is stopped. Lowering it on a running container failed on my machine: "unable to set memory limit".
 - **`--memory-swap` equal to `--memory`**: no swap. *Without it,* the container could move memory to disk and become slow instead of being killed.

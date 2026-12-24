@@ -36,6 +36,12 @@ Add these points:
 
 **Two faults that looked the same (M2).** My "slow database" used a delay of 400 ms, and that also filled the connection pool, exactly like my "pool exhausted" fault. With 120 ms it is only slow. Lesson: test cases must be different in the way you think they are.
 
+**The failed check I kept (M2).** In the first full run, 11 of 12 faults set off the alerts I had predicted. When the network was cut, the pool alert stayed silent. The recorded metrics showed why: the pool had 16 connections, the alert needs 18, and a pool cannot grow without a network. My prediction was wrong. I corrected it and kept the failed run in the repo. Lesson: find the reason before changing the expectation.
+
+**The test that passed by luck (M2).** One fault passed, but with a recovery time of 0.0 seconds. Its latency was right at the alert limit, so the alert went on and off, and my check happened to look at the right moment. I made the fault stronger, and it has to be measured again. Lesson: read the numbers next to a "pass".
+
+**The undo that needed the broken thing (M2).** My reset command logs in to Keycloak to undo admin changes. With Keycloak throttled, the login timed out, the command crashed, and the CPU limit stayed. It now undoes system faults first and carries on after an error. Lesson: recovery tools must not depend on what they repair.
+
 ## Say plainly if asked
 - The traffic, users and incidents are synthetic.
 

@@ -17,4 +17,6 @@ with active(fault):
 ## `__main__.py`
 Three commands: `list`, `run` and `reset`. `argparse` builds the help text and refuses unknown faults, because of `choices=FAULTS`.
 
+**`reset()`** undoes every fault, and catches errors one by one. *The first version stopped at the first error:* Keycloak was still throttled, the admin login timed out, and the CPU limit was never removed. It now carries on, lists what failed and ends with an error code. The order comes from the catalogue: admin changes last, because undoing them needs a working Keycloak.
+
 `reset` is for the case that this program itself was killed and `finally` could not run.

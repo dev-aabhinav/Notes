@@ -28,4 +28,9 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    6. `scripts/`, `eval/baseline.py.md`, then the three test pages
 
    Then ADRs 0019 to 0022 and `docs/RUNBOOK.md` in the project repo.
-6. `INTERVIEW_PREP.md`: grows every milestone.
+6. `milestones/M2-summary.md`, then the M2 walkthroughs:
+   1. **`chaos/catalogue.py.md`** (the twelve faults: the most important), then `system.py.md` and `inject.py.md`
+   2. `simulator/attack.py.md`, `eval/verify_faults.py.md`, `tests/test_chaos.py.md`
+
+   Then ADR 0023 and `docs/EVALUATION.md` in the project repo.
+7. `INTERVIEW_PREP.md`: grows every milestone.
