@@ -78,6 +78,19 @@
 - **Brute force:** many passwords against one account. **Credential stuffing:** stolen passwords against many accounts.
 - **Connection pool:** open database connections kept ready for reuse.
 
+- **Table lock:** one transaction keeps a table for itself, and the others wait.
+- **Required action:** something Keycloak makes a user do before the next login, such as changing the password.
+
+## Faults
+- **Fault injection:** breaking something on purpose to see what happens.
+- **Ground truth / true cause:** the correct answer, known because we caused the fault.
+- **Network partition:** two parts of a system cannot reach each other, although both are running.
+- **OOM kill:** the kernel ends a process because its container has used all its memory ("out of memory").
+- **Crash loop:** start, crash, start, crash.
+- **CPU throttling:** a container has used its share of CPU time and must wait.
+- **Idempotent:** doing it twice has the same result as doing it once.
+- **SIGKILL:** ends a process at once. It gets no chance to clean up or log anything.
+
 ## Containers and async
 - **Docker Compose:** starts several containers from one file.
 - **Health check:** a command that tells Docker whether a container is ready, not only started.

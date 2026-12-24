@@ -10,6 +10,9 @@ Prometheus visits each target at regular intervals and stores the numbers it fin
 - **`job_name`** becomes the label `job` on every number from that target.
 - **`keycloak:9000`**: Keycloak keeps metrics and health on a separate management port, so they are not exposed with the login pages.
 
+- **`job_name: logs`** (added in M2): Alloy's own metrics, which include the number of log lines.
+- **Toxiproxy is missing on purpose** (ADR 0019).
+
 ## `metric_relabel_configs`
 Rules applied to each number after a scrape and before it is stored.
 1. **`action: keep`**: throw away containers other than `keycloak` and `keycloak-db`. *If removed,* the agent could see the simulator and the fault proxy (ADR 0019).
