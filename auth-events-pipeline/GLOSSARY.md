@@ -397,6 +397,20 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Event-listener SPI**: Keycloak's plug-in hook that runs code on every
   event. It is the "push" alternative to polling the events API.
 
+## Deployment (M9, demo VM)
+- **cloud-init / user data**: first-boot instructions that a cloud VM runs
+  once.
+- **Always Free (Oracle)**: resources that are not billed within fixed
+  limits. A1 Arm: 2 OCPUs and 12 GB (checked 2026-12-24).
+- **Bind address**: the IP a server listens on. 127.0.0.1 means this
+  machine only; 0.0.0.0 means every interface.
+- **SSH tunnel (`-L`)**: forwards a local port through SSH to a port on the
+  server, so private services feel local.
+- **Anonymous viewer**: Grafana access without an account, limited to the
+  Viewer role.
+- **`statement_timeout`**: PostgreSQL cancels any statement running longer.
+- **Idempotent setup script**: running it again gives the same result.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.

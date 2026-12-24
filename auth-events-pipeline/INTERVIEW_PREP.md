@@ -132,7 +132,7 @@ loaded:
 
 A recorded version is `docs/demo.gif` in the project repo.
 
-## Likely questions (70)
+## Likely questions (75)
 
 ### M0: decisions
 1. **Why Airflow 3 when most tutorials use 2?** Airflow 2 reached end of life
@@ -452,6 +452,32 @@ A recorded version is `docs/demo.gif` in the project repo.
     - Then: BigQuery as the primary store, which already replaces whole day
       partitions; chunked or distributed transforms; and streaming windows
       for real-time detection. Details in `docs/SYSTEM_DESIGN.md`.
+
+71. **How is the demo deployed?**
+    - One free Oracle Arm VM.
+    - A cloud-init script clones the repo, generates every secret on the VM
+      and runs the same Compose file.
+    - Only Grafana is public: read-only, anonymous, every login method off.
+    - Admin consoles listen on localhost and I reach them over an SSH
+      tunnel. (ADR 0029)
+72. **Why not just a firewall rule?** Docker's published ports are NAT
+    rules evaluated before ufw, so a ufw deny doesn't protect them. I bind
+    to 127.0.0.1 by default, on laptops too.
+73. **Anyone can view the dashboard. Can they hurt the warehouse?**
+    - A Grafana viewer can send raw SQL through the data source.
+    - The role is SELECT-only on summary tables (no raw IPs), with a 5 s
+      statement timeout and 10 connections at most.
+    - I tested it: a 30-second query was cancelled at 5.0 s, and `raw_events`
+      was denied.
+74. **How do you handle secrets on the server?** Generated there by a
+    standard-library script, written with mode 600 from the first byte, and
+    never overwritten, because PostgreSQL keeps the password it was
+    initialised with.
+75. **What did you verify, and what not?**
+    - Verified locally with the same Compose version Ubuntu ships: exposure,
+      auth refusals, query limits, a fresh install loading data, and arm64
+      builds under emulation.
+    - Not verified: a real Oracle VM. I say that rather than claim it.
 
 ## Resume bullets
 Built only from measured runs (`bench/results/` in the project repo, 2026-12-23,

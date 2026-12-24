@@ -194,3 +194,66 @@ PYTHONPATH=. .venv/bin/python -m bench.m8.reconcile
    findings. What would go wrong if it used the findings?
 5. Pick one row of SYSTEM_DESIGN's correctness table and explain the
    mechanism and its evidence without looking.
+
+## Addendum (2026-12-24): the public demo VM kit
+You asked to deploy, and chose Oracle Always Free with a public Grafana.
+
+**What was built**
+- `deploy/vm/` (cloud-init, `setup.sh`, `make_env.py`) and
+  `docs/DEPLOY_VM.md`.
+- ADR 0029.
+- Migration 006: dashboard role limits.
+- Every Compose port now binds to 127.0.0.1 by default. Grafana's
+  exposure and login are settings.
+
+**Why these choices**
+- Measured footprint: 2.8 GB of memory and about 7 GB of images. GCP's free
+  1 GB VM is too small.
+- Oracle's own page, checked 2026-12-24, gives A1 2 OCPU and 12 GB free
+  (halved during 2026).
+- Hetzner's cheapest suitable VM is €5.49 a month excl. VAT plus IPv4.
+
+**Problems found and fixed while building it**
+1. A Grafana viewer can send any SELECT through `/api/ds/query`. Added a
+   5 s statement timeout and a 10-connection cap. Tested: `pg_sleep(30)` was
+   cancelled at 5.0 s.
+2. Docker's published ports bypass ufw. The fix was the bind address, not a
+   firewall rule.
+3. `systemctl is-system-running` fails during boot, which would have
+   skipped the Docker restart under cloud-init. Replaced with a check for
+   `/run/systemd/system`.
+4. The first local test reused the main stack's volumes (same Compose
+   project name), and new passwords failed against old databases. That
+   confirmed why `make_env.py` never overwrites `.env`. The test was re-run
+   under its own project name.
+
+**Verified locally** (Compose 2.40.3, as on Ubuntu 24.04)
+- Only Grafana on 0.0.0.0. Anonymous view works; Explore, admin and write
+  APIs are refused.
+- Logging in with the real admin password is refused.
+- The fresh stack seeded 600 people and loaded 867 events in its first
+  run with data.
+- arm64 images built and imported under QEMU.
+- 245 unit and 92 integration tests passed; CI green.
+
+**Not done**: no real Oracle VM yet (that needs your account), so
+cloud-init at first boot, Oracle networking and setup time are not
+measured yet.
+
+**Q&A**
+1. *Why bind to 127.0.0.1 if there's a firewall?* Docker's NAT rules for
+   published ports run before ufw's, so a "denied" port is still reachable.
+   The bind address is the control that actually holds.
+2. *A public read-only dashboard: what can an attacker do?* Read synthetic
+   summaries, and send bounded SELECTs on granted tables: 5 s each, 10
+   connections at most, no raw data. They can't log in at all, because
+   every login method is off.
+3. *Why generate secrets on the VM?* They never travel or touch git. The
+   generator refuses to overwrite, because the databases keep their first
+   passwords.
+
+**Teach-back**
+1. Draw the path of a packet to `VM:8080` and say where it's stopped.
+2. Why does `SET ROLE dashboard_reader` not apply the statement timeout?
+3. What would happen on a second `setup.sh` run if `make_env.py`
+   regenerated `.env`?
