@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M3 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage and collects twenty pieces of evidence. No diagnosis exists yet.
+Grows with each milestone. **Only claim what is built.** After M4 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage and collects twenty pieces of evidence, and looks up runbooks and past incidents. No diagnosis exists yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -48,7 +48,15 @@ Add these points:
 
 **The peak from the last incident (M3).** I tried my evidence tools on the recorded history of all my faults before connecting them to anything. A summary said "highest: 55 waiting requests" for an incident that had nothing to do with the database. The number belonged to the incident before it. I added the time to every peak. Lesson: read your tool's output as if you had to diagnose with it.
 
+**The improvement that was none (M4).** My search has a re-ranking step. With thirty questions I had typed myself, it put the right document first in 27 cases instead of 22. Then I recorded real incidents, and the gain was gone: a right document was among the first three in 6 of 10, and in 7 of 10 without re-ranking. My typed questions were one line long. Real ones are a page of metrics and logs. Lesson: test with the kind of input that the system will really get.
+
+**The second exam (M4).** While improving the search question, I looked at ten recorded incidents. Their results could no longer count, because I had seen the answers. So I froze the code and recorded a new set. In the first three results, the search found 8 of 10 before and 6 of 10 now. The lower number is the one I quote. Lesson: data that you have tuned on cannot judge you.
+
+**The type checker I silenced (M4).** It said that a library did not have the function I was calling. I assumed that its type information was wrong and switched the check off. The program crashed at once: the library had a new version with a new interface. Lesson: before silencing a warning, prove it wrong.
+
 ## Say plainly if asked
+- The past incidents in the search are invented.
+- The search finds a right document for 6 of 10 unseen incidents. Ten is a small number.
 - The traffic, users and incidents are synthetic.
 - I chose the twenty evidence questions after seeing the faults, so they fit well.
 

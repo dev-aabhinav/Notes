@@ -34,6 +34,8 @@ The two scores cannot be added: one is a distance, the other a word count. So on
 ## `rerank`
 The cross-encoder reads the question with each of the ten texts and gives new scores.
 
+**Does it help?** With short questions, yes. With real incidents, no (`docs/RAG.md`). It is here because the plan contained it, and because only a measurement could tell.
+
 **What the score is not:** a probability. It is good for sorting. You cannot say "above 0 means that the runbook fits". `docs/RAG.md` shows this with measured numbers.
 
 ## `search`

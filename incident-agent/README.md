@@ -41,4 +41,12 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    5. The tests: `test_tools.py.md`, `test_recorded.py.md`, `test_app.py.md`, `integration/test_incidents.py.md`
 
    Then ADRs 0024 to 0026 and `docs/API.md` in the project repo.
-8. `INTERVIEW_PREP.md`: grows every milestone.
+8. `milestones/M4-summary.md`, then the M4 walkthroughs, in the order in which a question travels:
+   1. `runbooks/README.md`, `rag/chunks.py.md`, **`rag/models.py.md`** (embeddings and the re-ranker)
+   2. `app/migrations/002_knowledge.sql.md`, `rag/index.py.md`
+   3. `rag/question.py.md`, **`rag/search.py.md`** (the most important)
+   4. **`eval/retrieval.py.md`**, `eval/retrieval_labels.py.md`, `eval/collect_incidents.py.md`
+   5. `app/investigate.py.md` again, then `scripts/temporary_postgres.py.md` and the tests: `test_rag.py.md`, `fakes.py.md`, `integration/test_search.py.md`
+
+   Then ADRs 0005 to 0007 and 0027, and `docs/RAG.md` in the project repo.
+9. `INTERVIEW_PREP.md`: grows every milestone.
