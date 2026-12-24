@@ -132,5 +132,9 @@ me only: never copy them into the public project repo.
     - `walkthrough/bench/m8/detections.py.md`
     Then the project's `docs/SYSTEM_DESIGN.md`, ADR 0028,
     `bench/results/2026-12-23-m9-spike-crowd/README.txt` and `docs/demo.gif`.
+    Then the deploy kit: `walkthrough/deploy/vm/setup.sh.md`,
+    `walkthrough/deploy/vm/make_env.py.md`,
+    `walkthrough/sql/006_dashboard_limits.sql.md`, the project's
+    `docs/DEPLOY_VM.md` and ADR 0029.
 14. `INTERVIEW_PREP.md`: the story, the 30-second, 2-minute and 10-minute
-    versions, the demo script, 70 questions and the resume bullets.
+    versions, the demo script, 75 questions and the resume bullets.
