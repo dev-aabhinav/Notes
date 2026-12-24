@@ -1,6 +1,6 @@
 # `deploy/prometheus/rules/alerts.yml`
 
-Five alerts on symptoms (ADR 0020). This page also explains PromQL, the query language of Prometheus.
+Six alerts on symptoms (ADR 0020). This page also explains PromQL, the query language of Prometheus.
 
 ## PromQL in five minutes
 - **Selector:** `up{job="keycloak"}` is every series named `up` with that label. `=~` matches a pattern, `!=` means "is not".
@@ -18,7 +18,7 @@ Five alerts on symptoms (ADR 0020). This page also explains PromQL, the query la
 ## The rules
 - **`TargetDown`**: `up == 0`. Prometheus creates `up` itself on every scrape.
 - **`HighErrorRate`**: failed requests divided by all requests, above 5%.
-  - `status=~"5.."`: status codes from 500 to 599. A wrong password gives 400. *If 4xx counted too,* an attack or a few typos would look like a broken server.
+  - `status=~"5..|RESET"`: status codes from 500 to 599, **or** requests that the user gave up on (`RESET`). The second part was added in M2. With the network cut, Keycloak never answered, so there were no 5xx at all, and an alert on errors stayed silent while nobody could log in. A wrong password gives 400. *If 4xx counted too,* an attack or a few typos would look like a broken server.
   - `uri=~"/realms/.*"`: only real login traffic. *If removed,* Keycloak's own health check, which answers 503 while starting, would count as user errors.
 - **`HighLatency`**: p95 above 1 second.
   - A **histogram** counts requests in buckets: up to 0.5 s, up to 1 s and so on. `le` means "less than or equal".
@@ -27,5 +27,7 @@ Five alerts on symptoms (ADR 0020). This page also explains PromQL, the query la
 - **`DatabasePoolSaturated`**: 18 of 20 connections in use. Keycloak does not export the limit, so the number is written here, and a test compares it with `docker-compose.yml`.
 - **`FailedLoginSpike`**: more than 0.5 failed logins per second. `error!=""` selects failures, because the label is empty on success.
 
-## A known blind spot
-`HighErrorRate` counts finished requests. If Keycloak accepts a request and never answers, nothing is counted. M2 shows which faults behave like that.
+- **`LogVolumeHigh`** (added in M2): more than 20 log lines per second from one service. Alloy counts the lines, because Loki itself does not tell Prometheus.
+
+## A remaining blind spot
+If every thread is busy, Keycloak cannot serve `/metrics` either. Then only `TargetDown` is left, which says that something is wrong, but not what.

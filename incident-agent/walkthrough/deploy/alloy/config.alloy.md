@@ -11,6 +11,7 @@ Alloy collects logs. The file describes a pipeline: each block has an output tha
    - Keycloak writes JSON, so `stage.json` reads the field `level`.
    - PostgreSQL writes text such as `2026-01-01 10:00:00 UTC [42] ERROR:  ...`, so a pattern finds the word after the process number. Backslashes are doubled because the pattern is inside a string.
    - `stage.labels` turns the found value into a label.
+   - `stage.metrics` (added in M2) counts every line. Prometheus reads the counter for the alert `LogVolumeHigh`.
 5. **`loki.write`** sends everything to Loki.
 
 ## Why user names must not become labels
