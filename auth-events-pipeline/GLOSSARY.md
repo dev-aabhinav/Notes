@@ -379,6 +379,24 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Partition pruning**: the planner skipping partitions the WHERE clause
   rules out; shown with EXPLAIN.
 
+## Detection quality and design (M9)
+- **False positive / false alarm**: an alert on harmless behaviour. Here,
+  ordinary typos during a spike.
+- **Recall vs precision (plain words)**: "did we catch the real attacks?"
+  vs "were our alarms real?" A detector is judged on both.
+- **Simulation artefact**: a result caused by an unrealistic test input,
+  not by the system under test. Fix the input, not the system.
+- **Regression test**: a test that reproduces a bug that was found, so it
+  can't come back. Here it asserts the old shape fails *and* the new one
+  passes.
+- **Ground-truth labels**: knowing what really happened (the session log
+  says when attacks ran), so findings can be scored without trusting the
+  detector.
+- **System design write-up**: requirements → design → correctness →
+  measured performance → failure modes → scaling directions → trade-offs.
+- **Event-listener SPI**: Keycloak's plug-in hook that runs code on every
+  event. It is the "push" alternative to polling the events API.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.

@@ -54,3 +54,7 @@ It ignores everything (`*`), then allows two folders. An allow-list is safer: a 
 
 ## Added in M4
 - **`anomaly`** starts after the collector, which creates the tables it reads. `service_started` does not mean the tables exist yet, so the job also waits by itself.
+
+## Added in M5
+- **`toxiproxy`** stands between Keycloak and its database. Only `KC_DB_URL` changed: `toxiproxy:5432` instead of `keycloak-db:5432`.
+- **Port 8474** controls the proxy. Whoever reaches it can cut off the database, so it is open to this machine only.

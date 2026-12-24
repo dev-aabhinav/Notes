@@ -12,7 +12,9 @@ Two wrong passwords a minute for one fake account, at simulated night. This is *
 
 **Why two and not five?** I began with five, half the limit of `ManyFailedLogins`, and wrote that the fixed limits stay quiet. The test showed that I was wrong: `LoginSuccessRateLow` fired 11 seconds **before** the anomaly alert. At night few people log in, so 25 failures push the success rate down to 14%. With two a minute there are fewer than 20 attempts in 5 minutes, and that rule has no opinion.
 
-**`scripts/night_zone.sh`** prints a time zone where it is about 3 a.m. now, so the demo works at any hour. In names like `Etc/GMT-5` the sign is reversed: it is 5 hours *ahead* of UTC.
+**`scripts/zone_at.sh 3`** prints a time zone where it is about 3 a.m. now, so the demo works at any hour. In names like `Etc/GMT-5` the sign is reversed: it is 5 hours *ahead* of UTC.
+
+**Since M5** it has a second mode, `credential-stuffing`: 30 names a minute, one password each, from three addresses. Guesses start at **fixed times** (`begin + number * pause`), so slow answers do not slow the attack down: open loop, as in M1.
 
 ## `anomaly_test.sh`
 Backfill, attack, wait for the alert. It then checks four things: the right detector fired, no fixed limit did, the seasonal method saw it, and every query of the Anomalies dashboard returns data.
