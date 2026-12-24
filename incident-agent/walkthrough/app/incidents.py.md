@@ -26,7 +26,10 @@ For each alert:
 The severity can only go up. An incident with one critical alert stays critical, even if a warning arrives later.
 
 ## `save_evidence`
-In one transaction: the evidence, the mark `investigated_at` and the timeline entry. Either everything is there or nothing, so "half investigated" cannot exist.
+In one transaction: the evidence and the timeline entry. Old evidence is deleted first, because an investigation can be repeated after a crash. *Without that*, the second attempt would fail on evidence E1 that already exists.
+
+## `save_documents` and `finish` (M4)
+`save_documents` stores what the search found and which question found it. `finish` sets the mark `investigated_at`, and only at the very end. If the service crashes between the steps, the mark is missing and the whole investigation runs again.
 
 ## `get_incident`
 **`ORDER BY length(ref), ref`**: as text, "E10" comes before "E2". Sorting by length first puts it right.

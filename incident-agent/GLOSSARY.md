@@ -42,6 +42,13 @@
 - **Re-ranker (cross-encoder):** a model that reads the query and one text together and scores the match. More accurate than comparing two embeddings, but slower.
 - **pgvector:** a PostgreSQL extension that stores and compares vectors.
 - **HNSW:** an index that makes vector search faster but can miss some matches.
+- **Vector:** a list of numbers, seen as a direction.
+- **Cosine distance:** how different two directions are. 0 means the same.
+- **Token:** a word or part of a word. Models count in tokens.
+- **ONNX:** a file format for finished models, independent of the library that trained them.
+- **Ablation:** leaving out one part to see what it contributes.
+- **MRR (mean reciprocal rank):** 1 point for first place, 1/2 for second, 1/3 for third, then the average.
+- **Leakage:** the exam answers get into the learning material.
 
 ## Checking
 - **NLI (natural language inference):** given a premise and a statement, decide whether the premise supports it, contradicts it, or says nothing about it.

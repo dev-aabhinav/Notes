@@ -8,7 +8,7 @@ The front door.
 - **`Depends(...)`**: "before this function, call that one and give me the result". `WithService` is a short name for it.
 
 ## `lifespan`
-Code before `yield` runs at the start, code after it at the end. It opens the connections, creates the tables, and **picks up incidents whose investigation was interrupted**.
+Code before `yield` runs at the start, code after it at the end. It opens the connections, creates the tables, loads the two search models, brings new runbooks into the index (since M4), and **picks up incidents whose investigation was interrupted**.
 
 `async with (...)` closes everything at the end, also after an error.
 
@@ -16,6 +16,9 @@ Code before `yield` runs at the start, code after it at the end. It opens the co
 - **`asyncio.create_task(work)`**: starts the work and returns immediately.
 - **`self._tasks.add(task)`**: looks useless and is not. asyncio keeps only a weak reference, so Python may delete a running task. *Without this line,* an investigation could vanish now and then, which is very hard to find.
 - **`add_done_callback(discard)`**: removes it when it is finished. Otherwise the set would grow forever.
+
+## `load_models` (M4)
+A function with one line. It exists so that a test can replace it and does not need the real models. This is the simplest form of **dependency injection**.
 
 ## `check_secret`
 - Alertmanager sends `Authorization: Bearer <secret>`.
