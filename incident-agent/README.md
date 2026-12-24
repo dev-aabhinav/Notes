@@ -33,4 +33,12 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    2. `simulator/attack.py.md`, `eval/verify_faults.py.md`, `tests/test_chaos.py.md`
 
    Then ADR 0023 and `docs/EVALUATION.md` in the project repo.
-7. `INTERVIEW_PREP.md`: grows every milestone.
+7. `milestones/M3-summary.md`, then the M3 walkthroughs, in the order in which an alert travels:
+   1. **`app/main.py.md`** (FastAPI, background tasks), **`app/incidents.py.md`** (grouping, transactions, the lock)
+   2. `app/models.py.md`, `app/db.py.md`, `app/migrations/001_incidents.sql.md` (data model), `app/config.py.md`
+   3. `app/investigate.py.md`, `tools/gather.py.md`, `tools/evidence.py.md`, `tools/http.py.md`
+   4. **`tools/prometheus.py.md`** and **`tools/loki.py.md`** (PromQL and LogQL), `tools/keycloak.py.md`
+   5. The tests: `test_tools.py.md`, `test_recorded.py.md`, `test_app.py.md`, `integration/test_incidents.py.md`
+
+   Then ADRs 0024 to 0026 and `docs/API.md` in the project repo.
+8. `INTERVIEW_PREP.md`: grows every milestone.

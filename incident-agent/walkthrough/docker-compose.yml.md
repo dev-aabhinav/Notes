@@ -38,6 +38,9 @@ Describes ten containers, how they find each other and in which order they start
   - `privileged: true`: gives it nearly full access to the host. Acceptable only for a local demo.
 - **`prometheus`**: `retention.time=7d` deletes old data after a week.
 - **`alertmanager`**, **`loki`**: see their own pages.
+- **`agent-db`** (M3): a second PostgreSQL, for the agent. It sits in its own network `agent`, so nothing in the watched system can reach it.
+- **`app`** (M3): the web service. It is in both networks. It has **no** Docker socket. It does **not** wait for Keycloak at the start: an agent for outages must also start during one.
+- **`secrets:`** (M3): Alertmanager can read its password only from a file. Compose takes the value from `.env` and shows it to the container as `/run/secrets/webhook_secret`. *If we wrote it into `alertmanager.yml`,* it would be in git.
 - **`alloy`**: `--server.http.listen-addr=0.0.0.0:12345` lets Prometheus read its metrics, which by default only Alloy itself can reach. It mounts Docker's socket to read logs. `:ro` protects only the socket *file*. A program can still send any command through it, so this is powerful access.
 
 ## `volumes`

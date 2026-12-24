@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M2 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, plus twelve scripted faults with known true causes. No agent exists yet.
+Grows with each milestone. **Only claim what is built.** After M3 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage and collects twenty pieces of evidence. No diagnosis exists yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -42,8 +42,15 @@ Add these points:
 
 **The undo that needed the broken thing (M2).** My reset command logs in to Keycloak to undo admin changes. With Keycloak throttled, the login timed out, the command crashed, and the CPU limit stayed. It now undoes system faults first and carries on after an error. Lesson: recovery tools must not depend on what they repair.
 
+**The right role and still refused (M3).** The agent has its own Keycloak account with a single right: reading events. The token contained the right, and Keycloak answered 401. The cause was not permission but audience: the token was not marked as meant for the admin API, and this version checks that. I found it by looking at Keycloak's own list of scopes. It would have been quicker to use the administrator's account, and wrong. Lesson: 401 means "I do not accept this token", 403 means "you may not do this".
+
+**The cause without a log level (M3).** When Keycloak runs out of memory, the only clear line is "Killed". A shell script prints it, so it has no log level, and a search for errors does not find it. I search for everything that is not marked as harmless. Lesson: filter out what you know is unimportant, not in what you think is important.
+
+**The peak from the last incident (M3).** I tried my evidence tools on the recorded history of all my faults before connecting them to anything. A summary said "highest: 55 waiting requests" for an incident that had nothing to do with the database. The number belonged to the incident before it. I added the time to every peak. Lesson: read your tool's output as if you had to diagnose with it.
+
 ## Say plainly if asked
 - The traffic, users and incidents are synthetic.
+- I chose the twenty evidence questions after seeing the faults, so they fit well.
 
 ## Resume bullets
 None yet. They will be built only from measured results (M8).

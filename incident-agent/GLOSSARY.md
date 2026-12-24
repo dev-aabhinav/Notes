@@ -91,6 +91,22 @@
 - **Idempotent:** doing it twice has the same result as doing it once.
 - **SIGKILL:** ends a process at once. It gets no chance to clean up or log anything.
 
+## Web service and storage
+- **Webhook:** another program calls our address when something happens.
+- **Fingerprint:** a short value calculated from an alert's labels. Same labels, same fingerprint.
+- **Deduplication:** recognising that something has arrived twice.
+- **202 Accepted:** "I have it, and I am still working on it."
+- **401 and 403:** "I do not accept who you say you are" and "I know who you are, and you may not".
+- **Bearer token:** whoever carries it is let in, like a cinema ticket.
+- **Audience (`aud`):** for whom a token is meant.
+- **Service account:** an account for a program.
+- **Transaction:** several changes that all happen or none.
+- **Race condition:** the result depends on who is faster.
+- **Advisory lock:** a lock in PostgreSQL whose meaning we define ourselves.
+- **Migration:** a numbered file that changes the database tables, run once.
+- **Foreign key:** a column that must point to an existing row in another table.
+- **Constant-time comparison:** takes equally long for every wrong password.
+
 ## Containers and async
 - **Docker Compose:** starts several containers from one file.
 - **Health check:** a command that tells Docker whether a container is ready, not only started.
