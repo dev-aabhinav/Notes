@@ -52,6 +52,8 @@ Add these points:
 
 **The second exam (M4).** While improving the search question, I looked at ten recorded incidents. Their results could no longer count, because I had seen the answers. So I froze the code and recorded a new set. In the first three results, the search found 8 of 10 before and 6 of 10 now. The lower number is the one I quote. Lesson: data that you have tuned on cannot judge you.
 
+**The alert about yesterday's logs (M4).** A live test failed because "log flood" was firing, although the database wrote almost nothing. After a restart, my log collector had read the whole old log again, with an earlier flood in it, and counted every line as new. I now drop lines that are older than five minutes. My first test of that passed without testing anything, because a quick restart does not cause a second reading. I only believed the repair after I had seen the problem happen and the lines being dropped. Lesson: a test of a repair must first be able to show the problem.
+
 **The type checker I silenced (M4).** It said that a library did not have the function I was calling. I assumed that its type information was wrong and switched the check off. The program crashed at once: the library had a new version with a new interface. Lesson: before silencing a warning, prove it wrong.
 
 ## Say plainly if asked

@@ -8,6 +8,7 @@ Alloy collects logs. The file describes a pipeline: each block has an output tha
    - The second copies the Compose service name to `service`. `__meta_...` labels exist only during this step and are then dropped, so what you want to keep must be copied.
 3. **`loki.source.docker`** reads the logs of those containers.
 4. **`loki.process`** finds the log level. Each `stage.match` handles one format:
+   - **`stage.drop`** comes first and throws away lines older than five minutes (added in M4). After a container restart, Alloy reads the whole old log again. *Without this*, a restarted database set off "log flood", because the lines of a flood 25 minutes earlier were counted a second time. A live test found this by chance, right after a fault run.
    - Keycloak writes JSON, so `stage.json` reads the field `level`.
    - PostgreSQL writes text such as `2026-01-01 10:00:00 UTC [42] ERROR:  ...`, so a pattern finds the word after the process number. Backslashes are doubled because the pattern is inside a string.
    - `stage.labels` turns the found value into a label.

@@ -45,6 +45,7 @@ With the first column alone, I would say "re-ranking improves the search". The s
 - **My memory of a library was out of date.** The type checker complained about `tokenizers`. I told it to be quiet, and the program crashed at the first run. The library has a new interface. The type checker had been right.
 - **I read the questions, not only the scores.** The question for a rotated secret did not contain the decisive error name. Start-up messages filled the space. Both were visible at a glance.
 - **A test that could not fail.** I changed OR to AND in the word search. It then finds nothing for real incidents, and all tests passed. Now there is one that fails.
+- **A false alarm from old logs.** After a longer restart of the database, the log collector read the whole old log again and counted it as new. An alert "log flood" fired with nobody flooding anything. This bug was there since M2. My first check of the repair used a quick restart, which does not trigger the problem, so it proved nothing. Only a database that was down for over a minute showed that the repair works: 15,876 old lines dropped, no alert.
 - **The missing normal value.** For a cut network, the best clue is that the monitoring still reaches the database. That is normal, so my question leaves it out. The search finds the wrong runbooks.
 
 ## How to run and test
