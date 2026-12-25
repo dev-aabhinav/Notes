@@ -13,7 +13,7 @@ Alerts that ask "can people log in, and quickly?". **Hostel:** the queue is slow
 **2. `and` compares labels.** Both sides must have the same labels, or nothing matches. `on ()` means "ignore all labels".
 - **This was a real bug.** `SlowLogins` compared a series without labels with one that has `le="+Inf"`. No error, valid syntax, and the alert **could never fire**. The unit test found it.
 
-**3. Longer `for:` for noisier signals.** Errors get 2 minutes, latency 5.
+**3. Longer `for:` for noisier signals.** Errors and failed logins get 1 minute, latency 2 (before M6: 2, 2 and 5).
 
 ## Alert by alert
 - **`HighErrorRate`**: 5xx only. A wrong password is not a server error.
@@ -30,3 +30,12 @@ Alerts that ask "can people log in, and quickly?". **Hostel:** the queue is slow
 
 ## What it cannot see
 Three failures a minute at 3 a.m. are many times more than usual, but far below 10. That is why M4 exists.
+
+## Changed in M6
+**Shorter `for:`.** The metric is an average over 5 minutes, so one slow login hardly moves it. That is already caution. Another 5 minutes of `for:` was the same caution twice, and took 301 of 364 seconds.
+
+**`DatabasePoolNearlyFull`: `sum(max_over_time(agroal_awaiting_count[1m])) > 0`**
+- **`max_over_time(x[1m])`**: the highest value of the last minute.
+- **Why:** requests queue and give up together, in waves: 4, 2, 0, 0, 1, 3 ... With the current value, each 0 started `for: 1m` again. The highest value of a minute stays above 0 between the waves.
+- **Why one blip still does not alert:** a single value stays visible for less than 60 seconds, and `for: 1m` needs 60. A test proves it.
+- *If undone:* the alert was sent in 3 of 8 runs instead of 8 of 8.

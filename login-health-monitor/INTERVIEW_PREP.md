@@ -40,8 +40,12 @@ Add these points:
 
 **The alert that fired and told nobody (M5).** I cut the link to the database and saw my connection-pool alert firing in Prometheus, but it never reached the receiver. The number of waiting requests rose and fell in waves, because they gave up together. The alert lasted one evaluation, less than Alertmanager's 30 seconds of waiting. Lesson: "fires in Prometheus" and "reaches a person" are two different tests.
 
+**The 300 seconds that did nothing (M6).** My slow-login alert took 364 seconds. I split the time into steps and found that 301 were one setting, `for: 5m`, on a metric that was already averaged over 5 minutes. I cut it to 2 minutes and measured 178 seconds. I also checked an unchanged detector as a control and the normal hours for false alarms. Lesson: measure the parts, not only the whole.
+
+**The zero that did not mean never (M6).** My check for false alarms reported "0 seconds over the limit", and I wrote "not at a single check". Then I reread my script: one isolated check would also have shown as 0. I corrected the text to what the data proves, "never two checks in a row". The conclusion stayed the same, because the alerts need a full minute. Lesson: know what your tool prints in the edge case before you quote it.
+
 ## Resume bullets
-None yet. They will be built only from measured results (M6 and M7).
+Not written yet. Measured so far (M6): 55 s median for a Keycloak crash, 364 → 178 s for a slow database, 8 of 8 against 0 of 8 for the slow attack. More follows in M7.
 
 ## Still to write
 The 10-minute version, the demo script and the full set of 50 questions. For now, use the 10 in `milestones/M0-summary.md`.

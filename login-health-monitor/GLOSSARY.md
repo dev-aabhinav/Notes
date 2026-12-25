@@ -131,3 +131,12 @@ Counts: 2, 3, 3, 4, **100**.
 - **Checksum (SHA-256):** a fingerprint of a file. A single changed byte gives a different one.
 - **Monotonic clock:** only moves forward; right for measuring how long something took.
 - **CPU quota:** how much processor time a container may use.
+
+## Measuring (M6)
+- **Detection time:** from the start of a fault until the alert reaches a person (here: the receiver).
+- **Median:** the middle value after sorting. Half the runs were faster, half slower.
+- **Baseline measurement:** the numbers before a change. Without them "faster" means nothing.
+- **Control:** something you did not change. If it changes too, something else is going on. Here: the anomaly job.
+- **Stratified sampling:** spreading the tries evenly over all situations instead of trusting chance.
+- **Raw data:** every single run, not only the summary, so others can check the result.
+- **Side by side:** several independent copies measured at the same time on one machine.

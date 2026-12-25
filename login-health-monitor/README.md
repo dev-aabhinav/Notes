@@ -42,4 +42,8 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
    1. **`chaos/runner.py.md`** (how to time a fault honestly), `chaos/scenarios-and-stack.md`
    2. `toxiproxy/Dockerfile.md`, `tests/chaos-tests.md`
    Then ADR 0009 again and `docs/CHAOS.md` in the project repo.
-10. `INTERVIEW_PREP.md`: grows every milestone.
+10. `milestones/M6-summary.md`, then the M6 walkthroughs:
+    1. **`bench/detection.py.md`** (where the seconds go), `bench/report-and-copies.md`
+    2. `tests/bench-tests.md`, and "Changed in M6" in `prometheus/rules/login_alerts.yml.md`
+    Then ADRs 0022 and 0023 and "Measured detection times" in `docs/CHAOS.md`.
+11. `INTERVIEW_PREP.md`: grows every milestone.

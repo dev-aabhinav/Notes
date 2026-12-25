@@ -25,3 +25,8 @@ Small helpers for Docker, HTTP and JSON. **Only the standard library**, so you c
 ## `__main__.py`
 - **`SIGTERM` becomes `sys.exit`**: Python then runs `finally`. *If removed:* a polite "please stop" from the system would leave the fault in place.
 - **Exit code 1** if a fault was not detected, so CI fails.
+
+## Added in M6
+- **`COPY` and `PROJECT`** come from the environment, so the same toolkit works on one of several stacks. Both are normally unset.
+- **`run_scenario` returns a `Run`**: start time, all alerts and the detection time. `bench/` needs more than one number.
+- **`before_injecting`**: a function called after calm and before the fault. `bench/` uses it to vary the starting moment.
