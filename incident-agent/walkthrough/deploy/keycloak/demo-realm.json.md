@@ -12,3 +12,9 @@ The JSON file is **generated**. Fifty users written by hand would drift away fro
 - **`directAccessGrantsEnabled: True`**: allows login with one request (ADR 0022).
 - **`fullScopeAllowed: False`**: with the old default, Keycloak wrote a warning on **every login**. The first run had 94 of those warnings and almost nothing else. An agent reading capped logs would have seen only noise.
 - **`json.dumps(..., indent=2)`**: readable, so a change shows clearly in git.
+
+## Added in M3: the agent's own account
+- **`serviceAccountsEnabled: True`**: the client `incident-agent` can log in as itself, without a person.
+- **`clientRoles: {"realm-management": ["view-events"]}`**: the only right it has.
+- **`clientScopeMappings`**: a right must be granted **and** allowed into the token, because `fullScopeAllowed` is off.
+- **`defaultClientScopes`** with `kc-admin-api`: marks the token as meant for the admin API. *Without it,* Keycloak answers 401, although the right is there.

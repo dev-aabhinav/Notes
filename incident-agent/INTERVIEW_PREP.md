@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M1 that means: a Keycloak login system with synthetic traffic, metrics, logs and five tested alerts, all started with Docker Compose. No agent exists yet.
+Grows with each milestone. **Only claim what is built.** After M4 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage and collects twenty pieces of evidence, and looks up runbooks and past incidents. No diagnosis exists yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -28,8 +28,39 @@ Add these points:
 
 **The 503 that was not an error (M1).** Keycloak's own health check answers 503 while it starts and is counted with normal requests. My error-rate alert would have called every restart an outage for users. I limited it to login addresses, and a rule test keeps it that way.
 
+**The outage without errors (M2).** I cut the network between Keycloak and its database. Nobody could log in, and my error alert stayed silent. Keycloak never answered, so there were no 5xx responses to count. Users gave up, and Keycloak recorded that as status `RESET`. I now count those as errors. Lesson: "no errors" and "no answers" look the same if you only count errors.
+
+**The evidence that disappeared (M2).** In the same fault, the metrics vanished after about half a minute. All 50 worker threads were waiting for the database, and the metrics page needs a thread too. I raised the number, so the evidence lasts long enough for the alerts. Lesson: monitoring that shares resources with the service fails together with it.
+
+**The undo that did nothing (M2).** I limited Keycloak's CPU and removed the limit with `--cpus 0`. Docker accepted it and kept the limit. I noticed because I checked the setting afterwards. Otherwise every later test would have run on a slow Keycloak. Lesson: verify the clean-up as carefully as the change.
+
+**Two faults that looked the same (M2).** My "slow database" used a delay of 400 ms, and that also filled the connection pool, exactly like my "pool exhausted" fault. With 120 ms it is only slow. Lesson: test cases must be different in the way you think they are.
+
+**The failed check I kept (M2).** In the first full run, 11 of 12 faults set off the alerts I had predicted. When the network was cut, the pool alert stayed silent. The recorded metrics showed why: the pool had 16 connections, the alert needs 18, and a pool cannot grow without a network. My prediction was wrong. I corrected it and kept the failed run in the repo. Lesson: find the reason before changing the expectation.
+
+**The test that passed by luck (M2).** One fault passed, but with a recovery time of 0.0 seconds. Its latency was right at the alert limit, so the alert went on and off, and my check happened to look at the right moment. I made the fault stronger and ran it three times. Lesson: read the numbers next to a "pass".
+
+**The undo that needed the broken thing (M2).** My reset command logs in to Keycloak to undo admin changes. With Keycloak throttled, the login timed out, the command crashed, and the CPU limit stayed. It now undoes system faults first and carries on after an error. Lesson: recovery tools must not depend on what they repair.
+
+**The right role and still refused (M3).** The agent has its own Keycloak account with a single right: reading events. The token contained the right, and Keycloak answered 401. The cause was not permission but audience: the token was not marked as meant for the admin API, and this version checks that. I found it by looking at Keycloak's own list of scopes. It would have been quicker to use the administrator's account, and wrong. Lesson: 401 means "I do not accept this token", 403 means "you may not do this".
+
+**The cause without a log level (M3).** When Keycloak runs out of memory, the only clear line is "Killed". A shell script prints it, so it has no log level, and a search for errors does not find it. I search for everything that is not marked as harmless. Lesson: filter out what you know is unimportant, not in what you think is important.
+
+**The peak from the last incident (M3).** I tried my evidence tools on the recorded history of all my faults before connecting them to anything. A summary said "highest: 55 waiting requests" for an incident that had nothing to do with the database. The number belonged to the incident before it. I added the time to every peak. Lesson: read your tool's output as if you had to diagnose with it.
+
+**The improvement that was none (M4).** My search has a re-ranking step. With thirty questions I had typed myself, it put the right document first in 27 cases instead of 22. Then I recorded real incidents, and the gain was gone: a right document was among the first three in 6 of 10, and in 7 of 10 without re-ranking. My typed questions were one line long. Real ones are a page of metrics and logs. Lesson: test with the kind of input that the system will really get.
+
+**The second exam (M4).** While improving the search question, I looked at ten recorded incidents. Their results could no longer count, because I had seen the answers. So I froze the code and recorded a new set. In the first three results, the search found 8 of 10 before and 6 of 10 now. The lower number is the one I quote. Lesson: data that you have tuned on cannot judge you.
+
+**The alert about yesterday's logs (M4).** A live test failed because "log flood" was firing, although the database wrote almost nothing. After a restart, my log collector had read the whole old log again, with an earlier flood in it, and counted every line as new. I now drop lines that are older than five minutes. My first test of that passed without testing anything, because a quick restart does not cause a second reading. I only believed the repair after I had seen the problem happen and the lines being dropped. Lesson: a test of a repair must first be able to show the problem.
+
+**The type checker I silenced (M4).** It said that a library did not have the function I was calling. I assumed that its type information was wrong and switched the check off. The program crashed at once: the library had a new version with a new interface. Lesson: before silencing a warning, prove it wrong.
+
 ## Say plainly if asked
+- The past incidents in the search are invented.
+- The search finds a right document for 6 of 10 unseen incidents. Ten is a small number.
 - The traffic, users and incidents are synthetic.
+- I chose the twenty evidence questions after seeing the faults, so they fit well.
 
 ## Resume bullets
 None yet. They will be built only from measured results (M8).

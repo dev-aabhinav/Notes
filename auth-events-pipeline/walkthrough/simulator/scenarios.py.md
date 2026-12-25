@@ -105,3 +105,54 @@ each of 15 doors, one door every 8 seconds, and never gets in.
 
 **What would break if removed:** the dashboard and the spray rule would have
 nothing to detect, and the rule would be tested only with hand-made rows.
+
+## M9: a spike is more people, not faster people (added 2026-12-23)
+**What changed.**
+- `plan_spike(rng, crowd, ...)` takes a **crowd** instead of the regular
+  residents.
+- New `spike_crowd(residents, seed, multiplier=SPIKE_MULTIPLIER)` returns
+  `multiplier × residents` people: 600 for the default 60.
+- `SPIKE_MULTIPLIER = 10` is a module constant, so the plan's rate and the
+  crowd's size can't drift apart.
+
+**Why.**
+- M8 measured the old spike. It ran the normal mix at 10× the rate over the
+  **same 60 people**, so each of them visited about 33 times in 10 minutes.
+- Normal traffic includes typos (8% of visits have 1–2 wrong passwords, 2%
+  give up after 2–3). With 33 visits, ordinary people reached 10 failures in
+  10 minutes: the brute-force threshold.
+- The result was 24 false findings, every one peaking in a spike.
+- A real busy hour (results day at the gate) is **more people**, each
+  behaving normally. With 600 people at 10× the rate, each person's visit
+  rate equals the normal one.
+
+**Plain English.** On results day the gate is crowded because the whole
+campus comes, not because the same 60 residents walk through the gate 33
+times each.
+
+**How the crowd stays consistent with the regulars.**
+- `make_residents(count, seed)` draws people one after another from its own
+  `random.Random(seed)`. Asking for 600 draws the same first 60 people as
+  asking for 60, then 540 more.
+- So `spike_crowd(60, 42)[:60] == make_residents(60, 42)`. The regulars are
+  a prefix of the crowd. A test checks this.
+
+**Edge cases and tests** (`tests/unit/test_simulator.py`):
+- `test_the_spike_crowd_starts_with_the_regular_residents`: 600 people, the
+  first 60 are the regulars, all usernames unique.
+- `test_a_spike_adds_people_not_speed`, the M8 regression, over 20 seeds:
+  - The worst person's failures in a 10-minute spike are counted for the old
+    shape (60 people) and the new one (the crowd).
+  - Old: **at or above** `BRUTE_FORCE_FAILURES` for every seed (11–19
+    failures), which reproduces what M8 measured.
+  - New: **below** it for every seed (5–8).
+  - The threshold is imported from `pipeline/summaries.py`, so changing the
+    rule re-checks the simulator.
+- `test_spike_visits_per_person_match_normal`: visits per person in a spike
+  are within 0.8–1.25× of normal.
+- `test_spike_is_several_times_busier_than_normal`: still more than 5× the
+  visits in total.
+
+**What would break if reverted.** Every spike would again produce false
+brute-force findings, and the detection numbers would measure the
+simulator's shape instead of the rule.

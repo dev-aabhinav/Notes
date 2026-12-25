@@ -379,6 +379,38 @@ without ever duplicating an entry (idempotent load), one book per day
 - **Partition pruning**: the planner skipping partitions the WHERE clause
   rules out; shown with EXPLAIN.
 
+## Detection quality and design (M9)
+- **False positive / false alarm**: an alert on harmless behaviour. Here,
+  ordinary typos during a spike.
+- **Recall vs precision (plain words)**: "did we catch the real attacks?"
+  vs "were our alarms real?" A detector is judged on both.
+- **Simulation artefact**: a result caused by an unrealistic test input,
+  not by the system under test. Fix the input, not the system.
+- **Regression test**: a test that reproduces a bug that was found, so it
+  can't come back. Here it asserts the old shape fails *and* the new one
+  passes.
+- **Ground-truth labels**: knowing what really happened (the session log
+  says when attacks ran), so findings can be scored without trusting the
+  detector.
+- **System design write-up**: requirements → design → correctness →
+  measured performance → failure modes → scaling directions → trade-offs.
+- **Event-listener SPI**: Keycloak's plug-in hook that runs code on every
+  event. It is the "push" alternative to polling the events API.
+
+## Deployment (M9, demo VM)
+- **cloud-init / user data**: first-boot instructions that a cloud VM runs
+  once.
+- **Always Free (Oracle)**: resources that are not billed within fixed
+  limits. A1 Arm: 2 OCPUs and 12 GB (checked 2026-12-24).
+- **Bind address**: the IP a server listens on. 127.0.0.1 means this
+  machine only; 0.0.0.0 means every interface.
+- **SSH tunnel (`-L`)**: forwards a local port through SSH to a port on the
+  server, so private services feel local.
+- **Anonymous viewer**: Grafana access without an account, limited to the
+  Viewer role.
+- **`statement_timeout`**: PostgreSQL cancels any statement running longer.
+- **Idempotent setup script**: running it again gives the same result.
+
 ## Docker (M1)
 - **Image / container / volume**: template / running instance / storage that
   survives the container.

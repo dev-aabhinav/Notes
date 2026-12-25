@@ -7,3 +7,8 @@ Prometheus decides **whether** something is wrong. Alertmanager decides **who he
 - **`group_interval: 1m`**: when a new alert joins the group, wait at least this long before sending an update.
 - **`repeat_interval: 4h`**: remind people if it is still firing.
 - **`receivers`**: `incident-agent` has a name and no address yet. The webhook comes in M3. Until then, alerts are only visible on the page at port 9093.
+
+## Added in M3: `webhook_configs`
+- **`send_resolved: true`**: also report when an alert is over.
+- **`credentials_file`**: the secret comes from a file, because this configuration is public.
+- If the agent does not answer, Alertmanager tries again.

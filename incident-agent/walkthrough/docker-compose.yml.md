@@ -21,9 +21,11 @@ Describes ten containers, how they find each other and in which order they start
   - `start --import-realm`: production mode, and load `demo-realm.json` if the realm does not exist yet.
   - `KC_DB_URL: ...//postgres:5432`: this is the proxy, not the database.
   - `KC_DB_POOL_MAX_SIZE: "20"`: a **connection pool** keeps open connections ready for reuse, because opening one is slow. If all are busy, requests wait. Twenty is small on purpose.
+  - `KC_HTTP_POOL_MAX_THREADS: "200"` (added in M2): a **thread** handles one request at a time. The default is 50, and the metrics page uses the same threads. With the network cut, 50 waiting logins used them all, and Prometheus could not read anything. The evidence vanished when it was needed most. More threads delay that moment; they do not remove it.
   - `KC_PROXY_HEADERS: xforwarded`: take the client's address from the `X-Forwarded-For` header. *Without it,* every login would come from the simulator's address, and a brute-force attack from one address would be invisible.
   - `KC_HTTP_METRICS_HISTOGRAMS_ENABLED`: *without it,* there are no buckets and p95 cannot be calculated.
   - `KC_LOG_CONSOLE_OUTPUT: json`: one line per event. A normal Java stack trace is 50 or more lines, and Loki would store each as a separate entry.
+  - `restart: on-failure` (added in M2): Docker starts Keycloak again when it crashes or runs out of memory, but not after an explicit stop or kill. That is what makes "killed again and again" possible.
   - `mem_limit: 1g`: *without it,* Keycloak could take all the machine's memory, and there would be no limit to compare usage with.
   - **The health check** speaks HTTP by hand through bash's `/dev/tcp`, because the image has no curl. It reads only the first line and looks for ` 200 `. *If it searched the body for "UP",* it would pass while Keycloak is DOWN, because the body lists several checks and some of them stay UP.
 - **`simulator`**: waits until Keycloak is healthy.
@@ -36,7 +38,10 @@ Describes ten containers, how they find each other and in which order they start
   - `privileged: true`: gives it nearly full access to the host. Acceptable only for a local demo.
 - **`prometheus`**: `retention.time=7d` deletes old data after a week.
 - **`alertmanager`**, **`loki`**: see their own pages.
-- **`alloy`**: mounts Docker's socket to read logs. `:ro` protects only the socket *file*. A program can still send any command through it, so this is powerful access.
+- **`agent-db`** (M3): a second PostgreSQL, for the agent. It sits in its own network `agent`, so nothing in the watched system can reach it.
+- **`app`** (M3): the web service. It is in both networks. It has **no** Docker socket. It does **not** wait for Keycloak at the start: an agent for outages must also start during one.
+- **`secrets:`** (M3): Alertmanager can read its password only from a file. Compose takes the value from `.env` and shows it to the container as `/run/secrets/webhook_secret`. *If we wrote it into `alertmanager.yml`,* it would be in git.
+- **`alloy`**: `--server.http.listen-addr=0.0.0.0:12345` lets Prometheus read its metrics, which by default only Alloy itself can reach. It mounts Docker's socket to read logs. `:ro` protects only the socket *file*. A program can still send any command through it, so this is powerful access.
 
 ## `volumes`
 Named volumes survive `docker compose down`. With `down -v` they are deleted.

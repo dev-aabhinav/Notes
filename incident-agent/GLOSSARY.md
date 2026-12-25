@@ -42,6 +42,13 @@
 - **Re-ranker (cross-encoder):** a model that reads the query and one text together and scores the match. More accurate than comparing two embeddings, but slower.
 - **pgvector:** a PostgreSQL extension that stores and compares vectors.
 - **HNSW:** an index that makes vector search faster but can miss some matches.
+- **Vector:** a list of numbers, seen as a direction.
+- **Cosine distance:** how different two directions are. 0 means the same.
+- **Token:** a word or part of a word. Models count in tokens.
+- **ONNX:** a file format for finished models, independent of the library that trained them.
+- **Ablation:** leaving out one part to see what it contributes.
+- **MRR (mean reciprocal rank):** 1 point for first place, 1/2 for second, 1/3 for third, then the average.
+- **Leakage:** the exam answers get into the learning material.
 
 ## Checking
 - **NLI (natural language inference):** given a premise and a statement, decide whether the premise supports it, contradicts it, or says nothing about it.
@@ -77,6 +84,35 @@
 - **Password grant:** logging in with one request instead of a login page. For tests only.
 - **Brute force:** many passwords against one account. **Credential stuffing:** stolen passwords against many accounts.
 - **Connection pool:** open database connections kept ready for reuse.
+
+- **Table lock:** one transaction keeps a table for itself, and the others wait.
+- **Required action:** something Keycloak makes a user do before the next login, such as changing the password.
+
+## Faults
+- **Fault injection:** breaking something on purpose to see what happens.
+- **Ground truth / true cause:** the correct answer, known because we caused the fault.
+- **Network partition:** two parts of a system cannot reach each other, although both are running.
+- **OOM kill:** the kernel ends a process because its container has used all its memory ("out of memory").
+- **Crash loop:** start, crash, start, crash.
+- **CPU throttling:** a container has used its share of CPU time and must wait.
+- **Idempotent:** doing it twice has the same result as doing it once.
+- **SIGKILL:** ends a process at once. It gets no chance to clean up or log anything.
+
+## Web service and storage
+- **Webhook:** another program calls our address when something happens.
+- **Fingerprint:** a short value calculated from an alert's labels. Same labels, same fingerprint.
+- **Deduplication:** recognising that something has arrived twice.
+- **202 Accepted:** "I have it, and I am still working on it."
+- **401 and 403:** "I do not accept who you say you are" and "I know who you are, and you may not".
+- **Bearer token:** whoever carries it is let in, like a cinema ticket.
+- **Audience (`aud`):** for whom a token is meant.
+- **Service account:** an account for a program.
+- **Transaction:** several changes that all happen or none.
+- **Race condition:** the result depends on who is faster.
+- **Advisory lock:** a lock in PostgreSQL whose meaning we define ourselves.
+- **Migration:** a numbered file that changes the database tables, run once.
+- **Foreign key:** a column that must point to an existing row in another table.
+- **Constant-time comparison:** takes equally long for every wrong password.
 
 ## Containers and async
 - **Docker Compose:** starts several containers from one file.

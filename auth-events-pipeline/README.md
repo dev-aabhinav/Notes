@@ -125,4 +125,16 @@ me only: never copy them into the public project repo.
     - M8 section in `walkthrough/pyproject.toml.md`
     Then the project's `bench/results/2026-12-23-m8-measurements/README.txt` and the
     README's "Measured results".
-13. `INTERVIEW_PREP.md`: grows each milestone.
+13. `milestones/M9-summary.md` (the spike fix and the finish), then:
+    - M9 sections in `walkthrough/simulator/scenarios.py.md`,
+      `walkthrough/simulator/__main__.py.md` and
+      `walkthrough/tests/unit/test_simulator.py.md`
+    - `walkthrough/bench/m8/detections.py.md`
+    Then the project's `docs/SYSTEM_DESIGN.md`, ADR 0028,
+    `bench/results/2026-12-23-m9-spike-crowd/README.txt` and `docs/demo.gif`.
+    Then the deploy kit: `walkthrough/deploy/vm/setup.sh.md`,
+    `walkthrough/deploy/vm/make_env.py.md`,
+    `walkthrough/sql/006_dashboard_limits.sql.md`, the project's
+    `docs/DEPLOY_VM.md` and ADR 0029.
+14. `INTERVIEW_PREP.md`: the story, the 30-second, 2-minute and 10-minute
+    versions, the demo script, 75 questions and the resume bullets.

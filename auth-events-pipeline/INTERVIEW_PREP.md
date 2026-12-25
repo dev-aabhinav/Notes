@@ -1,35 +1,138 @@
 # Interview prep: auth-events-pipeline
 
-Status: started in M0, grows every milestone. **No numbers yet**: every
-number here must come from `bench/results/` in the project repo. All data in
-the project is synthetic.
+Status: final (M9). Every number here comes from `bench/results/` in the
+project repo, measured on one machine (4 vCPU, 15.7 GiB RAM) with synthetic
+data. Say "synthetic" whenever you quote a number.
 
 ## Why I built this (the story)
-Identity servers produce a constant stream of security-relevant events: every
-login, failed password, token refresh and admin change. Security and product
-teams want to ask questions of that stream ("who failed to log in 20 times in
-five minutes?", "who changed roles yesterday?"), but raw events are nested JSON,
-in an API that pages, filters by time and keeps them only for a while. I wanted
-to build a pipeline that turns them into **trustworthy tables**: one that
-handles re-runs, crashes and late-arriving data correctly, so the numbers
-don't change depending on how many times a job ran.
+Identity servers produce a constant stream of security-relevant events:
+every login, failed password, token refresh and admin change. Security and
+product teams want to ask questions of that stream:
+- "Who failed to log in 20 times in five minutes?"
+- "Who changed roles yesterday?"
 
-## 30-second version (draft, finalised in M9)
-"I built a batch pipeline in Airflow that pulls authentication events from
-Keycloak's Admin API every 15 minutes, using a watermark with an overlap window
-so late events aren't missed. It flattens and validates them, quarantines bad
-rows with a reason, and loads them idempotently into a day-partitioned
-PostgreSQL table and BigQuery. The watermark moves in the same transaction as
-the load, so crashes and re-runs never create duplicates or lose data. A daily
-DAG builds security summaries, and Grafana shows them with pipeline health."
+But the raw events are nested JSON, behind an API that pages, filters by
+time and keeps them only for a week. I wanted to build a pipeline that turns
+them into **trustworthy tables**: one that handles re-runs, crashes and
+late-arriving data correctly, so the numbers don't depend on how many times
+a job ran. Then I wanted to **prove** it with measurements, not assert it.
 
-## 2-minute and 10-minute versions
-To be written once the pipeline exists (M5+), so they describe real behaviour.
+The measuring paid off twice:
+- It confirmed the guarantees: 0 duplicates and 0 missing events, checked
+  key by key against Keycloak.
+- It found a real problem: under a traffic spike my brute-force rule raised
+  24 false alarms. I traced the cause to how the simulator modelled spikes,
+  fixed it with a regression test, and re-measured.
+
+## 30-second version
+"I built an Airflow pipeline that copies authentication events from
+Keycloak every 15 minutes into a day-partitioned PostgreSQL warehouse, with
+an optional BigQuery copy. It reads from a watermark with a 10-minute
+overlap, validates every row into a quarantine table, and upserts with the
+watermark in the same transaction. I proved it: over a 4-hour synthetic
+session, all 44,172 Keycloak events were loaded once or quarantined, with 0
+duplicates. Killing the load at every checkpoint kept nothing. An hourly job
+builds summaries and brute-force and spray detection on a Grafana
+dashboard."
+
+## 2-minute version
+1. **Problem.** Keycloak keeps auth events for 7 days, behind a paging API.
+   I want them permanent, exactly once, and queryable.
+2. **Extract.**
+   - Every 15 minutes, Airflow reads from the stored watermark minus 10
+     minutes, paging by time.
+   - It stores every raw page, so I can replay any run without asking
+     Keycloak again.
+3. **Transform.**
+   - pandas: UTC times, usernames, categories, and IPs replaced by a keyed
+     hash.
+   - 16 validation rules; a bad row goes to quarantine with every rule it
+     broke.
+4. **Load.**
+   - Staging, then `INSERT ... ON CONFLICT` into a table partitioned by day,
+     keyed by Keycloak's event id.
+   - The watermark moves in the same transaction. A crash keeps both or
+     neither, and the overlap's re-reads come back as "unchanged".
+5. **Reports.** An hourly DAG rebuilds the last 3 days of summaries, so late
+   events count. Brute-force and spray rules use sliding windows. Grafana
+   reads through a SELECT-only role.
+6. **Proof.**
+   - A reconcile script compares the warehouse with Keycloak's own tables,
+     key by key.
+   - 4-hour session: 44,172 events, 0 duplicates, 0 missing.
+   - Killed at 4 checkpoints: nothing kept.
+   - Late events: inside the overlap, picked up automatically; beyond it,
+     found and backfilled.
+   - Normal runs take about 1.4 s, spike runs about 2.6 s (p50).
+7. **Lesson.** Measuring found 24 false brute-force alerts under spikes,
+   caused by the simulator's spike shape. Fixed with a regression test and
+   re-measured.
+
+## 10-minute version (outline; draw the diagram first)
+1. **Diagram** (1 min): Keycloak → extract → `raw_events` → transform →
+   quarantine / staging → fact (day partitions) → summaries → Grafana;
+   BigQuery copy on the side; Airflow around it.
+2. **The extract window** (1.5 min):
+   - Why a watermark: so each run knows where to resume.
+   - Why an overlap: Keycloak can commit an event after its timestamp.
+   - Why the watermark never jumps a gap: I found that bug myself in M5.
+     866 events were missing and I backfilled them; ADR 0025.
+3. **Exactly once** (2 min):
+   - The event key, `ON CONFLICT ... WHERE content IS DISTINCT FROM`, and
+     one transaction with the watermark.
+   - Show the crash test: `os._exit(9)` at 4 checkpoints on 6,586 real
+     events, nothing kept.
+4. **Data quality** (1 min): 16 rules, quarantine with all reasons, and 50
+   injected bad events all caught with exactly the expected reasons.
+5. **Late data** (1 min):
+   - The overlap catches up to 10 minutes.
+   - The reconcile finds anything later, and a backfill loads exactly the
+     missing events.
+   - The summaries' 3-day lookback; a manual rebuild for older days.
+6. **Detection** (1.5 min):
+   - Sliding-window SQL for brute force and spray.
+   - The false positive from disabled accounts (M7).
+   - The spike false positives (M8) and their fix (M9). How I tell a
+     detection problem from a simulation problem.
+7. **Operations** (1 min): retries and webhook alerts, the maintenance DAG,
+   the RUNBOOK, `pipeline_runs` metrics, CI with unit, DAG and integration
+   tests.
+8. **Scale** (1 min, from SYSTEM_DESIGN.md):
+   - Push via an event-listener SPI and a queue instead of polling.
+   - BigQuery as the primary store.
+   - Streaming windows for real-time detection.
+   - Say clearly that scale was not measured.
 
 ## 2-minute demo script
-To be written in M9.
+With the stack running (`docker compose up -d`) and the 4-hour session data
+loaded:
+1. **(15 s) README "Measured results"**: "Every number here has a dated raw
+   output in `bench/results/`; the data is synthetic."
+2. **(25 s) Airflow, http://localhost:8081**:
+   - `auth_events_incremental`: a run every 15 minutes, extract → load,
+     `sync_bigquery` skipped because BigQuery isn't configured.
+   - Open the `load` task of one run, XCom tab: the counts it returned
+     (inserted, unchanged, quarantined).
+3. **(30 s) Grafana, http://localhost:3000, "Auth events" dashboard**:
+   - Logins per hour, with the spikes visible.
+   - Minutes behind.
+   - Suspicious activity: the brute-force and spray findings.
+   - The "synthetic data" note.
+4. **(30 s) Terminal:**
+   ```bash
+   PYTHONPATH=. .venv/bin/python -m bench.m8.reconcile
+   ```
+   One line per day, then `RESULT: OK`: "This compares the warehouse with
+   Keycloak's own tables, key by key."
+5. **(20 s) Terminal:**
+   ```bash
+   docker compose run --rm pipeline run --backfill --start <hour> --end <hour+1> --run-id demo-rerun
+   ```
+   "Same hour again: 0 inserted, everything unchanged. That's idempotency."
 
-## Likely questions (grows each milestone; target 50 by M9)
+A recorded version is `docs/demo.gif` in the project repo.
+
+## Likely questions (75)
 
 ### M0: decisions
 1. **Why Airflow 3 when most tutorials use 2?** Airflow 2 reached end of life
@@ -315,5 +418,86 @@ To be written in M9.
     - Every percentile is printed with `n`, the per-run raw data is saved,
       and the README says "over a 4-hour session" rather than implying more.
 
+66. **Your detection raised 24 false alarms. How did you find the cause?**
+    - First I checked where they were. Every false finding's peak 10-minute
+      window overlapped a spike; none was outside one. So it was about the
+      traffic, not about these accounts.
+    - Then I read the simulator: a spike made the same 60 people log in 10×
+      as often, about 33 visits each in 10 minutes. Ordinary typos added up
+      to 10 failures.
+    - Real spikes are more people. I fixed the simulator, not the rule.
+67. **Why not just raise the threshold?** That fits the detector to the
+    test data and weakens detection of slower guessing. The traffic shape
+    was the bug. I kept the rule and changed the unrealistic input.
+68. **How do you know the fix worked?**
+    - A regression test over 20 seeds: the old shape crosses the threshold
+      every time (11–19 failures for the worst person), the new one never
+      does (5–8).
+    - The same 4-hour session with the same seeds: 0 false findings
+      instead of 24, with the same 4 of 5 attacks flagged.
+    - The measuring tool itself reproduces the 24 on the old session, which
+      shows it measures what it claims.
+69. **One attack was never flagged. Why is that acceptable?** It targeted an
+    account the simulator had already disabled. Keycloak answered
+    `user_disabled` 41 times; the account can't be broken into. The rule
+    excludes those failures on purpose, because counting them was itself a
+    false positive in M7. The failures still show per user on the
+    dashboard.
+70. **How would this scale to millions of events a day?**
+    - I didn't measure that, so no numbers.
+    - The first bottleneck is polling Keycloak's REST API. I'd switch to an
+      event-listener SPI pushing to a queue.
+    - The idempotent load (event key, `ON CONFLICT`, partitions) doesn't
+      care where rows come from.
+    - Then: BigQuery as the primary store, which already replaces whole day
+      partitions; chunked or distributed transforms; and streaming windows
+      for real-time detection. Details in `docs/SYSTEM_DESIGN.md`.
+
+71. **How is the demo deployed?**
+    - One free Oracle Arm VM.
+    - A cloud-init script clones the repo, generates every secret on the VM
+      and runs the same Compose file.
+    - Only Grafana is public: read-only, anonymous, every login method off.
+    - Admin consoles listen on localhost and I reach them over an SSH
+      tunnel. (ADR 0029)
+72. **Why not just a firewall rule?** Docker's published ports are NAT
+    rules evaluated before ufw, so a ufw deny doesn't protect them. I bind
+    to 127.0.0.1 by default, on laptops too.
+73. **Anyone can view the dashboard. Can they hurt the warehouse?**
+    - A Grafana viewer can send raw SQL through the data source.
+    - The role is SELECT-only on summary tables (no raw IPs), with a 5 s
+      statement timeout and 10 connections at most.
+    - I tested it: a 30-second query was cancelled at 5.0 s, and `raw_events`
+      was denied.
+74. **How do you handle secrets on the server?** Generated there by a
+    standard-library script, written with mode 600 from the first byte, and
+    never overwritten, because PostgreSQL keeps the password it was
+    initialised with.
+75. **What did you verify, and what not?**
+    - Verified locally with the same Compose version Ubuntu ships: exposure,
+      auth refusals, query limits, a fresh install loading data, and arm64
+      builds under emulation.
+    - Not verified: a real Oracle VM. I say that rather than claim it.
+
 ## Resume bullets
-Not written yet: they will be built only from measured numbers (M8/M9).
+Built only from measured runs (`bench/results/` in the project repo, 2026-12-23,
+one 4 vCPU machine, synthetic data). Pick 3–4; say "synthetic load test" if
+asked.
+
+- Built an Airflow 3 pipeline that extracts Keycloak authentication events
+  every 15 minutes (watermark + 10-minute overlap) into a day-partitioned
+  PostgreSQL warehouse. In a 4-hour synthetic load test, all 44,172 events
+  were loaded exactly once or quarantined: 0 duplicates and 0 missing,
+  verified event by event against the source.
+- Made loads crash-safe by committing rows and the watermark in one
+  transaction. Killing the loader with `os._exit` at 4 checkpoints on 6,586
+  events left no partial data, and re-running a window inserted 0 rows.
+- Handled 10× traffic spikes in 2.6 s per 15-minute run (p50, about 5,600
+  new rows), against 1.4 s normally. Backfilled 11,805 events over 5 days in
+  under 2.6 s. Validation quarantined 50 of 50 injected bad events with the
+  exact rule.
+- Wrote sliding-window SQL detection for brute-force and password-spray
+  attacks, shown on a provisioned Grafana dashboard. Load testing exposed 24
+  false alerts caused by an unrealistic traffic model. I fixed the simulator
+  with a regression test and re-measured: 0 false alerts, with every attack
+  on an enabled account still caught.

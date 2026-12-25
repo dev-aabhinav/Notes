@@ -55,3 +55,32 @@ docker compose run --rm simulator run --mode admin --seed 7
   output is `{"login_failed": 15, "run": "spray", "seconds": 112.4}` (live,
   2026-12-23 09:58Z).
 - The imports were re-sorted by ruff (`I001`) when `plan_spray` was added.
+
+## M9: the spike crowd (added 2026-12-23)
+- **Who exists.**
+  ```python
+  regulars = int(os.environ.get("SIM_RESIDENTS", "60"))
+  crowd = spike_crowd(regulars, seed=base_seed)
+  residents = crowd[:regulars]
+  ```
+  The regulars are taken *from* the crowd, which makes the prefix
+  relationship visible in the code, not only in a test.
+- **`seed` and `forever` create the whole crowd** (600 Keycloak users). The
+  first run after the upgrade created the 540 new ones. When I ran `seed`
+  right after restarting the always-on `simulator` service, both seeded at
+  once: one created 258, the other 282. `create_user` answers Keycloak's
+  HTTP 409 ("already exists") by returning False, not by failing, so
+  concurrent seeding is safe. A check against
+  Keycloak's `user_entity` confirmed all 600 exist.
+- **`build_plan(..., crowd=...)`** passes the crowd to `spike` only. Normal,
+  quiet, brute-force, spray and admin still use the 60 regulars, so normal
+  traffic is unchanged from M8. `crowd or residents` keeps old callers
+  working.
+- **Test:** `test_build_plan_sends_the_spike_to_the_crowd`.
+  - A spike plan must include people beyond the regulars; a normal plan
+    mustn't.
+  - Mistyped usernames (`<name>x`, which produce `user_not_found`) are
+    mapped back with `removesuffix("x")`. Without that, the typo names
+    looked like "new people", and a mutation that sent the spike back to the
+    regulars **survived**. I caught it by running the mutation, then fixed
+    the assertion; now the mutation fails the test.

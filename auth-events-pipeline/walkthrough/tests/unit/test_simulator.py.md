@@ -36,3 +36,27 @@ seed 5, 15 accounts and 120 s, checks:
 - one IP, which is one of the `ATTACKER_IPS`;
 - every visit fails with exactly one wrong password;
 - all of them start inside the duration.
+
+## M9 (added 2026-12-23)
+Four tests for the spike crowd; the reasons are in `simulator/scenarios.py.md`
+(M9 section):
+- `test_the_spike_crowd_starts_with_the_regular_residents`;
+- `test_a_spike_adds_people_not_speed` (the M8 regression, 20 seeds, with
+  the threshold imported from `pipeline.summaries`);
+- `test_spike_visits_per_person_match_normal`;
+- `test_build_plan_sends_the_spike_to_the_crowd`.
+
+**Technique: reproduce the bug before you fix it.** The regression test
+asserts *both* that the old shape crosses the threshold and that the new one
+doesn't. If the first assertion ever stopped holding (say the threshold were
+raised), the test would no longer prove anything, and it would fail and say
+so.
+
+**Technique: a mutation check by hand.**
+1. Change `plan_spike(rng, crowd or residents, ...)` back to
+   `plan_spike(rng, residents, ...)`.
+2. Run the tests and confirm one fails.
+3. Restore the file.
+
+The first version of the wiring test passed even with the mutation, because
+of the typo usernames. Fixed, see `simulator/__main__.py.md`.
