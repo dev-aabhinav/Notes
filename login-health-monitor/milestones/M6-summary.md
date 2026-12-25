@@ -54,7 +54,7 @@ Keycloak crash, median of each step: 8 + 6 + 31 + 10 seconds. The median of the 
 | Median and worst, no average | One slow run distorts nothing and hides nothing | One more number to explain |
 | A miss counts as slowest | A blind rule cannot look fast | |
 | Different starting moments | No lucky timing | More waiting |
-| Four copies at once | 5 hours instead of 20 | They share one machine, so we save its load |
+| Four copies at once | About 6 hours instead of 23 | They share one machine, so we save its load |
 
 ## What to say honestly
 - One machine, invented traffic, faults that begin at once.
