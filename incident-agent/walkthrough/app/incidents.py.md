@@ -28,8 +28,8 @@ The severity can only go up. An incident with one critical alert stays critical,
 ## `save_evidence`
 In one transaction: the evidence and the timeline entry. Old evidence is deleted first, because an investigation can be repeated after a crash. *Without that*, the second attempt would fail on evidence E1 that already exists.
 
-## `save_documents` and `finish` (M4)
-`save_documents` stores what the search found and which question found it. `finish` sets the mark `investigated_at`, and only at the very end. If the service crashes between the steps, the mark is missing and the whole investigation runs again.
+## `save_documents` (M4) and `save_diagnosis` (M5)
+`save_documents` stores what the search found and which question found it. `save_diagnosis` stores the result and sets the mark `investigated_at`, in one transaction and only at the very end. If the service crashes between the steps, the mark is missing and the whole investigation runs again.
 
 ## `get_incident`
 **`ORDER BY length(ref), ref`**: as text, "E10" comes before "E2". Sorting by length first puts it right.

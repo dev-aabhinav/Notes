@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M4 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage and collects twenty pieces of evidence, and looks up runbooks and past incidents. No diagnosis exists yet.
+Grows with each milestone. **Only claim what is built.** After M5 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage, collects twenty pieces of evidence, looks up runbooks and past incidents, and runs a LangGraph agent with a checked form and a fixed list of actions. **The LLM is a mock.** There is no real diagnosis and no accuracy yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -56,7 +56,10 @@ Add these points:
 
 **The type checker I silenced (M4).** It said that a library did not have the function I was calling. I assumed that its type information was wrong and switched the check off. The program crashed at once: the library had a new version with a new interface. Lesson: before silencing a warning, prove it wrong.
 
+**The step that never came (M5).** Before building the agent, I tried LangGraph in a file of thirty lines. A step failed, my fallback ran, and the program ended normally. Only then did I see that the following steps had never run. After an error handler, LangGraph stops unless the handler names the next step. In the real agent, that would have meant: when the LLM is down, the incident silently gets no report. The same file showed that my rule for repeating after a time-out never matched, because LangGraph's error has another type. Lesson: test how a library fails, not only how it works.
+
 ## Say plainly if asked
+- No language model is connected yet. The diagnosis comes from a mock that says so.
 - The past incidents in the search are invented.
 - The search finds a right document for 6 of 10 unseen incidents. Ten is a small number.
 - The traffic, users and incidents are synthetic.
