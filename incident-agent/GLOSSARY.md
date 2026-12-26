@@ -82,6 +82,18 @@
 - **Cache:** keeping an answer to use it again.
 - **Telemetry:** usage data that a program sends to its makers.
 
+## Web UI and chat
+- **Frontend / backend:** what runs in the browser, and what runs on the server.
+- **React, component, state, props:** see `walkthrough/web/overview.md`.
+- **Single-page app:** one page whose content is exchanged by JavaScript.
+- **Polling:** asking again every few seconds.
+- **XSS:** getting foreign code into a page, so that it runs in somebody's browser.
+- **DNS rebinding:** a website gives its own name the address of your computer, to reach services there.
+- **Defanging:** writing an address so that nobody can click it by accident.
+- **At least once:** a message is never lost but can come twice.
+- **Bot token:** the password of a chat bot.
+- **Multi-stage build:** building in one image and copying only the result into another.
+
 ## Monitoring
 - **Prometheus:** collects numbers (metrics) at regular intervals.
 - **Loki:** stores logs. It indexes only labels, not every word.

@@ -17,6 +17,15 @@ Code before `yield` runs at the start, code after it at the end. It opens the co
 - **`self._tasks.add(task)`**: looks useless and is not. asyncio keeps only a weak reference, so Python may delete a running task. *Without this line,* an investigation could vanish now and then, which is very hard to find.
 - **`add_done_callback(discard)`**: removes it when it is finished. Otherwise the set would grow forever.
 
+## What people can change (M7)
+`decide`, `resolve` and `edit_runbook`. In `resolve`, closing the incident and saving the note are in one transaction: both or neither.
+
+## `TrustedHostMiddleware` (M7)
+There is no login, so nobody from outside may get in. The port is open on your computer only. But your *browser* is on your computer too. A bad website can give its own name the address 127.0.0.1 and then talk to our service through your browser (**DNS rebinding**). The request still carries the bad name, so we refuse names we do not know.
+
+## `app.mount("/", ...)` at the end (M7)
+Serves the finished web pages. It must be last: it answers *every* address, so anything after it would never be reached.
+
 ## `make_llm(...)` at the start (M5)
 An unknown provider stops the service before it opens anything.
 

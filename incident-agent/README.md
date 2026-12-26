@@ -62,4 +62,11 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    3. `app/migrations/004_verification.sql.md`, `tests/test_verify.py.md`
 
    Then `docs/GROUNDING.md`, `docs/SAFETY.md` and ADR 0029 in the project repo.
-11. `INTERVIEW_PREP.md`: grows every milestone.
+11. `milestones/M7-summary.md`, then the M7 walkthroughs:
+   1. **`web/overview.md`** (the UI in five ideas)
+   2. **`app/notify.py.md`**, `app/notes.py.md`
+   3. `app/migrations/005_people.sql.md`, `deploy/chat/receiver.py.md`, `tests/test_notify.py.md`
+   4. The new parts in `app/main.py.md`, `app/incidents.py.md` and `rag/index.py.md`
+
+   Then ADR 0012 and 0030 in the project repo.
+12. `INTERVIEW_PREP.md`: grows every milestone.

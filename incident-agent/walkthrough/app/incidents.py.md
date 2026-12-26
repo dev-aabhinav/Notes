@@ -29,7 +29,10 @@ The severity can only go up. An incident with one critical alert stays critical,
 In one transaction: the evidence and the timeline entry. Old evidence is deleted first, because an investigation can be repeated after a crash. *Without that*, the second attempt would fail on evidence E1 that already exists.
 
 ## `save_documents` (M4) and `save_diagnosis` (M5)
-`save_documents` stores what the search found and which question found it. `save_diagnosis` stores the result and sets the mark `investigated_at`, in one transaction and only at the very end. If the service crashes between the steps, the mark is missing and the whole investigation runs again.
+`save_documents` stores what the search found and which question found it. `save_diagnosis` stores the result. `finish` (M7) sets the mark `investigated_at`, only at the very end.
+
+## `decide` and `resolve` (M7)
+The conditions are inside the `UPDATE ... WHERE`: still open, already investigated. *If we asked first and changed afterwards*, two people could close the same incident at the same moment. `rowcount` says whether anything was changed. If not, the API answers 409, "this does not fit the current state". If the service crashes between the steps, the mark is missing and the whole investigation runs again.
 
 ## `get_incident`
 **`ORDER BY length(ref), ref`**: as text, "E10" comes before "E2". Sorting by length first puts it right.

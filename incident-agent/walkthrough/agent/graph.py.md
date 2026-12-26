@@ -12,7 +12,7 @@ The doctor's round, step by step. The most important file of M5.
 You could write all this as five function calls in a row. What LangGraph saves us is the code for time limits, repeats and fallbacks.
 
 ## `TIMEOUTS` and `ATTEMPTS`
-The time budget. 15 + 15 + 2×30 + 10 + 3×5 = 115 seconds in the worst case. A test calculates it, so nobody can raise one number without noticing.
+The time budget. 15 + 15 + 2×30 + 10 + 3×5 + 3×5 + 3×5 = 145 seconds in the worst case. A test calculates it, so nobody can raise one number without noticing.
 
 ## `State`
 A `dataclass` with types. If a step reads `state.documnts`, the type checker complains before anything runs.
@@ -42,9 +42,11 @@ What each node gets:
 - **`verify`** (M6): runs the claim check in a **thread**. The model computes without a pause. *Without the thread*, the whole service would stand still, and not even the time limit would work. The timeline gets only numbers ("1 of 2 claims") and never the LLM's unchecked words.
 - **`recommend`**: one line, because the rules are in `recommend.py` and can be tested alone.
 - **`report`**: saves everything.
+- **`post`** (M7): sends the message. If the chat is down, the timeline says so, and the incident is still complete.
+- **`finish`** (M7): sets the mark "investigated". It comes *after* the message. If the service crashes in between, you may get the message twice. With the other order, you might never get it. This is called **at least once**.
 
 ## The fallbacks
-`without_evidence`, `no_documents`, `no_diagnosis` and `not_verified` write into the timeline what failed, and go on.
+`without_evidence`, `no_documents`, `no_diagnosis`, `not_verified` and `not_posted` write into the timeline what failed, and go on.
 
 **`not_verified`** (M6): if the check breaks, nothing is claimed. The other choice would be to show the unchecked diagnosis. This is the question "**fail closed or fail open?**": a door that stays locked in a power cut, or one that opens.
 

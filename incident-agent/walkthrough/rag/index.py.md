@@ -15,3 +15,6 @@ Keeps the database in step with the files.
 - `stored.pop(...)` takes each file off the list. What remains at the end no longer exists as a file and is deleted.
 - **`WHERE file_hash IS NOT NULL`**: documents without a hash did not come from files. These will be the real incidents that people resolve in M7. *Without this condition*, every restart would delete them.
 - If somebody edits a runbook in the web UI, the text in the database changes and the file does not. The hash stays the same, so the edit survives a restart. If the file changes later, the file wins. That is a decision, not a law of nature.
+
+## `edit_document` (M7)
+Saves a new text for a runbook and keeps the *old* hash of the file. At the next start, `load_files` compares this hash with the file, sees no change and leaves your edit alone. *With no hash*, the document would look new, and the file would overwrite your edit. A test restarts the service to check this.

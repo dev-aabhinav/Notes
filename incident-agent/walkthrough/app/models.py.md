@@ -1,5 +1,7 @@
 # `app/models.py`
 
+**New in M7:** `Resolution`, `Decision` and `NewText` are what the web UI may send. Each text has a maximum length. `action_description` is a **computed field**: it is not stored, but added when the answer is sent.
+
 **Pydantic** checks data against types. FastAPI uses it twice: for what comes in, and for what goes out.
 
 - **`Literal["firing", "resolved"]`**: any other word gives an error 422 before our code runs.

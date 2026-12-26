@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M6 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage, collects twenty pieces of evidence, looks up runbooks and past incidents, and runs a LangGraph agent with a checked form, a claim check with a local model, a budget for the LLM and a fixed list of actions. **The LLM is a mock.** There is no real diagnosis and no accuracy yet.
+Grows with each milestone. **Only claim what is built.** After M7 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage, collects twenty pieces of evidence, looks up runbooks and past incidents, and runs a LangGraph agent with a checked form, a claim check with a local model, a budget for the LLM, a fixed list of actions, a chat message and a web UI in which a person decides, resolves and edits runbooks. **The LLM is a mock.** There is no real diagnosis and no accuracy yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -66,7 +66,15 @@ Add these points:
 
 **The library that phoned home (M6).** In the container's log I saw a warning about a "telemetry device ID". The library that runs my small models sends usage data to its maker by default. I read its privacy file and switched it off before it is loaded. Lesson: read the warnings, also those of libraries.
 
+**The link in our own message (M7).** The chat message quotes evidence, and evidence contains user names that anyone can choose. Chat apps turn addresses into links by themselves. So an attacker could have placed a link in a message from the team's own tool, which people trust. I write addresses so that they cannot be clicked, and our own link is the only one. Lesson: ask where text goes next, and not only where it comes from.
+
+**The words that got lost (M7).** My eight UI tests passed. Then I let a real browser click through the running system, and it typed so quickly that it changed the text between saving and loading. The change disappeared. A fast person could do the same. The editor is now locked for that moment. Lesson: a test in a simulated browser does not replace one in a real browser.
+
+**The agent does not learn from itself (M7).** Resolved incidents become notes for the next search. The easy way would have been to save the agent's diagnosis. But a wrong one would come back later as a source and confirm itself. So only the text of a person is saved. Lesson: be careful with loops in which a system reads its own answers.
+
 ## Say plainly if asked
+- I tested the Telegram message against a local copy of the interface. (Change this once you have sent a real one.)
+- The web UI has no login and is made for one computer.
 - The claim check removes more than half of the true claims in my test. It is a strict filter.
 - The 60 test claims were written for the test and do not come from a real language model.
 - An attacker who can write into the evidence can support a false claim. What limits the damage is the fixed list and the person who decides.
