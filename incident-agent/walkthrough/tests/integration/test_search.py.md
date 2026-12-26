@@ -6,4 +6,4 @@ The search index with a real PostgreSQL. Run it with `pytest -m db`.
 - **Whole documents, once each**: found by a section, returned in full.
 - **The index follows the files**: unchanged files are skipped, changed ones replaced, deleted ones removed, and a document that did not come from a file stays.
 
-`run` creates an empty database and gives it to the inner function `work`.
+`in_database` (in `conftest.py`) creates an empty database and gives it to the inner function `work`.

@@ -50,6 +50,18 @@
 - **MRR (mean reciprocal rank):** 1 point for first place, 1/2 for second, 1/3 for third, then the average.
 - **Leakage:** the exam answers get into the learning material.
 
+## Agent
+- **Graph, node, edge:** a drawing of the steps, one step, and the arrow to the next one.
+- **State:** what the steps hand to each other.
+- **Conditional edge / routing:** code that decides which step comes next.
+- **Checkpoint:** a saved copy of the state, to continue after an interruption.
+- **Structured output:** the LLM answers with fields in a fixed form and not with free text.
+- **JSON schema:** the description of such a form.
+- **System prompt:** our instructions, separate from the data.
+- **Fallback:** what happens when the normal way fails.
+- **Graceful degradation:** doing less when something is broken, instead of nothing.
+- **Time budget:** the longest time that all attempts together may take.
+
 ## Checking
 - **NLI (natural language inference):** given a premise and a statement, decide whether the premise supports it, contradicts it, or says nothing about it.
 - **LLM judge:** a separate LLM call that evaluates something another call wrote.

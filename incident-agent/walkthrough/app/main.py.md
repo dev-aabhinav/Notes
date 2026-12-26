@@ -17,6 +17,9 @@ Code before `yield` runs at the start, code after it at the end. It opens the co
 - **`self._tasks.add(task)`**: looks useless and is not. asyncio keeps only a weak reference, so Python may delete a running task. *Without this line,* an investigation could vanish now and then, which is very hard to find.
 - **`add_done_callback(discard)`**: removes it when it is finished. Otherwise the set would grow forever.
 
+## `make_llm(...)` at the start (M5)
+An unknown provider stops the service before it opens anything.
+
 ## `load_models` (M4)
 A function with one line. It exists so that a test can replace it and does not need the real models. This is the simplest form of **dependency injection**.
 

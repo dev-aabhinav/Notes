@@ -36,7 +36,7 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
 7. `milestones/M3-summary.md`, then the M3 walkthroughs, in the order in which an alert travels:
    1. **`app/main.py.md`** (FastAPI, background tasks), **`app/incidents.py.md`** (grouping, transactions, the lock)
    2. `app/models.py.md`, `app/db.py.md`, `app/migrations/001_incidents.sql.md` (data model), `app/config.py.md`
-   3. `app/investigate.py.md`, `tools/gather.py.md`, `tools/evidence.py.md`, `tools/http.py.md`
+   3. `tools/gather.py.md`, `tools/evidence.py.md`, `tools/http.py.md`
    4. **`tools/prometheus.py.md`** and **`tools/loki.py.md`** (PromQL and LogQL), `tools/keycloak.py.md`
    5. The tests: `test_tools.py.md`, `test_recorded.py.md`, `test_app.py.md`, `integration/test_incidents.py.md`
 
@@ -46,7 +46,14 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    2. `app/migrations/002_knowledge.sql.md`, `rag/index.py.md`
    3. `rag/question.py.md`, **`rag/search.py.md`** (the most important)
    4. **`eval/retrieval.py.md`**, `eval/retrieval_labels.py.md`, `eval/collect_incidents.py.md`
-   5. `app/investigate.py.md` again, then `scripts/temporary_postgres.py.md` and the tests: `test_rag.py.md`, `fakes.py.md`, `integration/test_search.py.md`
+   5. `scripts/temporary_postgres.py.md` and the tests: `test_rag.py.md`, `fakes.py.md`, `integration/test_search.py.md`
 
    Then ADRs 0005 to 0007 and 0027, and `docs/RAG.md` in the project repo.
-9. `INTERVIEW_PREP.md`: grows every milestone.
+9. `milestones/M5-summary.md`, then the M5 walkthroughs:
+   1. **`agent/graph.py.md`** (LangGraph: state, nodes, edges, fallbacks)
+   2. **`agent/diagnosis.py.md`** (structured output), `agent/recommend.py.md` (the allowed list)
+   3. `agent/prompt.py.md`, `agent/llm.py.md`, `app/migrations/003_diagnosis.sql.md`
+   4. `tests/test_agent.py.md`
+
+   Then ADR 0028 and `docs/AGENT_DESIGN.md` in the project repo.
+10. `INTERVIEW_PREP.md`: grows every milestone.
