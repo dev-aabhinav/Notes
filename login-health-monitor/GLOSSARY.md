@@ -140,3 +140,14 @@ Counts: 2, 3, 3, 4, **100**.
 - **Stratified sampling:** spreading the tries evenly over all situations instead of trusting chance.
 - **Raw data:** every single run, not only the summary, so others can check the result.
 - **Side by side:** several independent copies measured at the same time on one machine.
+
+## Judging a detector (M7)
+- **Precision:** of all alarms, the share that was real.
+- **Recall:** of all incidents, the share that was found.
+- **False alarm (false positive):** an alarm without an incident.
+- **Miss (false negative):** an incident without an alarm.
+- **Labelled data:** cases whose true answer is known.
+- **Tuning on the test data:** changing the detector until it does well on the very cases used to judge it. The result then means nothing.
+- **Seed:** the starting number of a random generator. The same seed gives the same "random" data.
+- **Overhead:** what the watching itself costs.
+- **Interpolation:** guessing a value between two known points. Prometheus does it for percentiles inside a bucket.
