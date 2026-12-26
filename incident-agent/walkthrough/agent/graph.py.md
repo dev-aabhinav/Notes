@@ -12,7 +12,7 @@ The doctor's round, step by step. The most important file of M5.
 You could write all this as five function calls in a row. What LangGraph saves us is the code for time limits, repeats and fallbacks.
 
 ## `TIMEOUTS` and `ATTEMPTS`
-The time budget. 15 + 15 + 2×30 + 3×5 = 105 seconds in the worst case. A test calculates it, so nobody can raise one number without noticing.
+The time budget. 15 + 15 + 2×30 + 10 + 3×5 = 115 seconds in the worst case. A test calculates it, so nobody can raise one number without noticing.
 
 ## `State`
 A `dataclass` with types. If a step reads `state.documnts`, the type checker complains before anything runs.
@@ -39,11 +39,14 @@ What each node gets:
 - **`gather`**: asks the twenty questions, saves the answers and reads them back. So the LLM sees exactly what a person will see later.
 - **`retrieve`**: writes the search question and searches (M4).
 - **`diagnose`**: asks the LLM and checks the form. A wrong form gets **one** second chance, and the LLM is told what was wrong. Why only one? A model that fails twice will probably fail again, and each attempt costs time and money.
+- **`verify`** (M6): runs the claim check in a **thread**. The model computes without a pause. *Without the thread*, the whole service would stand still, and not even the time limit would work. The timeline gets only numbers ("1 of 2 claims") and never the LLM's unchecked words.
 - **`recommend`**: one line, because the rules are in `recommend.py` and can be tested alone.
 - **`report`**: saves everything.
 
 ## The fallbacks
-`without_evidence`, `no_documents` and `no_diagnosis` write into the timeline what failed, and go on.
+`without_evidence`, `no_documents`, `no_diagnosis` and `not_verified` write into the timeline what failed, and go on.
+
+**`not_verified`** (M6): if the check breaks, nothing is claimed. The other choice would be to show the unchecked diagnosis. This is the question "**fail closed or fail open?**": a door that stays locked in a power cut, or one that opens.
 
 **Trap 2: `Command(goto=...)`.** After an error handler, LangGraph does not follow the arrows in the drawing. It *stops*, without an error. The handler must name the next step. *Without `goto`*, an incident with a failed diagnosis would never get a report, and nobody would see why. I found this with a small experiment before writing the agent.
 

@@ -8,7 +8,7 @@ The hospital's list of approved medicines, and the pharmacist who compares each 
 1. Unknown cause: call a person.
 2. Action not on the list: call a person.
 3. Low confidence: call a person.
-4. Otherwise: the action of the first cause.
+4. Otherwise (the claim check ran before): the action of the first cause.
 
 **Why code and not the prompt?** The prompt says "choose only from this list" too. But a prompt is a request, and code is a rule. If a log line tricks the LLM into "delete_all_users", the result is the same as for a typing error: call a person.
 

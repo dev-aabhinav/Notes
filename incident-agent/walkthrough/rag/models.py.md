@@ -28,6 +28,10 @@ In the ward: the embedder is the nurse who knows on which shelf to look. The re-
 - `[:, 0]`: the model returns numbers for every token. This one was trained to collect the meaning of the whole text in the first token. Other models use the average. *With the wrong choice*, everything still runs and is simply worse.
 - Dividing by `norm` gives each list the length 1, so only the direction counts.
 
+**`EntailmentModel`** (M6) judges claims, see `verify/claims.py.md`. It comes from another family and has its own filling token, number 1. *With the wrong one*, the positions of the words would be counted wrongly.
+
+**`ORT_DISABLE_TELEMETRY`** (M6): ONNX Runtime sends usage data to Microsoft by default. The switch must be set *before* `import onnxruntime`, so this import stands below the others. I noticed it only because of a warning in the container's log.
+
 **`download`** checks the hash before saving, never afterwards. A file that is already there and correct is skipped.
 
 ## How do we know that it is right?
