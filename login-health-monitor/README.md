@@ -46,4 +46,8 @@ Notes for https://github.com/dev-aabhinav/login-health-monitor.
     1. **`bench/detection.py.md`** (where the seconds go), `bench/report-and-copies.md`
     2. `tests/bench-tests.md`, and "Changed in M6" in `prometheus/rules/login_alerts.yml.md`
     Then ADRs 0022 and 0023 and "Measured detection times" in `docs/CHAOS.md`.
-11. `INTERVIEW_PREP.md`: grows every milestone.
+11. `milestones/M7-summary.md`, then the M7 walkthroughs:
+    1. **`bench/quality-and-labelled.md`** (precision and recall), `tests/quality-tests.md`
+    2. `bench/overhead-p95-week.md`
+    Then ADR 0024, "How good is it?" in `docs/ANOMALY_DETECTION.md` and the last two sections of `docs/MONITORING.md`.
+12. `INTERVIEW_PREP.md`: grows every milestone.

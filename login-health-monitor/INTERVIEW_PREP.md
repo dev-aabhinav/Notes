@@ -44,8 +44,12 @@ Add these points:
 
 **The zero that did not mean never (M6).** My check for false alarms reported "0 seconds over the limit", and I wrote "not at a single check". Then I reread my script: one isolated check would also have shown as 0. I corrected the text to what the data proves, "never two checks in a row". The conclusion stayed the same, because the alerts need a full minute. Lesson: know what your tool prints in the edge case before you quote it.
 
+**The detector that looked perfect (M7).** An earlier check on clean simulated weeks showed no false alarm for my seasonal method. I did not trust it, because the weeks followed exactly the pattern the method expects. So I added holidays, busy days and mornings with many typing mistakes, and fixed them before looking at any result. Precision was 54%. I published that and not the perfect one. Lesson: a test that cannot fail proves nothing.
+
+**The number that looked too good (M7).** My fixed limits seemed to catch every small attack, although their limit was above the size of those attacks. I suspected a bug in my test and traced single cases. It was real: a second rule, the success rate, catches them when few normal people log in. Lesson: check good surprises as carefully as bad ones.
+
 ## Resume bullets
-Not written yet. Measured so far (M6): 55 s median for a Keycloak crash, 364 → 178 s for a slow database, 8 of 8 against 0 of 8 for the slow attack. More follows in M7.
+Not written yet. Measured so far (M6): 55 s median for a Keycloak crash, 364 → 178 s for a slow database, 8 of 8 against 0 of 8 for the slow attack. M7 adds, on **simulated** weeks: recall 51% with fixed limits, 84% with anomaly detection added, at 54% precision; and 0.047 cores and 685 MB for the monitoring.
 
 ## Still to write
 The 10-minute version, the demo script and the full set of 50 questions. For now, use the 10 in `milestones/M0-summary.md`.
