@@ -56,4 +56,10 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    4. `tests/test_agent.py.md`
 
    Then ADR 0028 and `docs/AGENT_DESIGN.md` in the project repo.
-10. `INTERVIEW_PREP.md`: grows every milestone.
+10. `milestones/M6-summary.md`, then the M6 walkthroughs:
+   1. **`verify/claims.py.md`** (the claim check), `eval/grounding.py.md` (how good it is)
+   2. **`agent/budget.py.md`**, `tools/redact.py.md`
+   3. `app/migrations/004_verification.sql.md`, `tests/test_verify.py.md`
+
+   Then `docs/GROUNDING.md`, `docs/SAFETY.md` and ADR 0029 in the project repo.
+11. `INTERVIEW_PREP.md`: grows every milestone.

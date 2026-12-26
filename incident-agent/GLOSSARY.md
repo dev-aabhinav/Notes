@@ -63,9 +63,24 @@
 - **Time budget:** the longest time that all attempts together may take.
 
 ## Checking
+- **Grounding:** every statement stands on evidence that can be looked up.
+- **Hallucination:** a statement that sounds right and stands on nothing.
+- **Entailment:** one text follows from another.
+- **Fail closed / fail open:** if a check breaks, block everything, or let everything through.
 - **NLI (natural language inference):** given a premise and a statement, decide whether the premise supports it, contradicts it, or says nothing about it.
 - **LLM judge:** a separate LLM call that evaluates something another call wrote.
 - **Ablation:** switching one part off to see how much it helped.
+
+## Safety
+- **Prompt injection:** text from outside that tries to give the LLM orders.
+- **Defence in depth:** several layers, because each one can fail.
+- **Redaction:** removing secrets from a text.
+- **Session ID:** a value that proves you are logged in. Whoever has it may be able to act as you.
+- **ReDoS:** a text built to keep a pattern search busy for a very long time.
+- **Audit log:** a record of who did what and when, to look at later.
+- **Race condition:** two things happen at the same moment, and the result depends on luck.
+- **Cache:** keeping an answer to use it again.
+- **Telemetry:** usage data that a program sends to its makers.
 
 ## Monitoring
 - **Prometheus:** collects numbers (metrics) at regular intervals.

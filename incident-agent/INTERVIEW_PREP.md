@@ -1,6 +1,6 @@
 # Interview prep
 
-Grows with each milestone. **Only claim what is built.** After M5 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage, collects twenty pieces of evidence, looks up runbooks and past incidents, and runs a LangGraph agent with a checked form and a fixed list of actions. **The LLM is a mock.** There is no real diagnosis and no accuracy yet.
+Grows with each milestone. **Only claim what is built.** After M6 that means: a Keycloak login system with synthetic traffic, metrics, logs and six tested alerts, twelve scripted faults with known true causes, and a service that opens an incident for each outage, collects twenty pieces of evidence, looks up runbooks and past incidents, and runs a LangGraph agent with a checked form, a claim check with a local model, a budget for the LLM and a fixed list of actions. **The LLM is a mock.** There is no real diagnosis and no accuracy yet.
 
 ## The why
 On-call engineers spend the first minutes of every incident collecting the same evidence and searching old runbooks. I wanted to see whether an agent can do that reliably, and how to stop it from inventing causes.
@@ -10,9 +10,9 @@ On-call engineers spend the first minutes of every incident collecting the same 
 
 ## 2 minutes
 Add these points:
-1. **The LLM is not in charge.** The steps are fixed in code. The LLM only writes the diagnosis and judges claims.
+1. **The LLM is not in charge.** The steps are fixed in code. The LLM only writes the diagnosis.
 2. **It cannot do damage.** The tools only read. Fixes come from a fixed list enforced in code, and a person carries them out.
-3. **The claims are checked.** Code first checks that the cited evidence exists and the numbers match. Then a separate call judges each claim against only its own evidence.
+3. **The claims are checked.** Code first checks that the cited evidence exists and the numbers match. Then a small local model judges each claim against only its own evidence. It is strict: in my test, 1 of 15 false claims got through, and 9 of 15 true ones were removed.
 4. **It can be measured.** I inject each fault and store the true cause where the agent cannot see it. Some faults have no runbook, to see whether it admits it does not know.
 
 ## Decision stories (all true)
@@ -58,7 +58,18 @@ Add these points:
 
 **The step that never came (M5).** Before building the agent, I tried LangGraph in a file of thirty lines. A step failed, my fallback ran, and the program ended normally. Only then did I see that the following steps had never run. After an error handler, LangGraph stops unless the handler names the next step. In the real agent, that would have meant: when the LLM is down, the incident silently gets no report. The same file showed that my rule for repeating after a time-out never matched, because LangGraph's error has another type. Lesson: test how a library fails, not only how it works.
 
+**The word that stopped everything (M6).** I wrote patterns that remove passwords from logs. My tests hung. The patterns needed quadratic time for a long word, and a word with 100,000 letters kept them busy for minutes. Anyone who can write into our logs could have stopped the agent, with a feature that I had built for safety. I limited the repetitions and added nine nasty lines as tests. Lesson: a safety feature is also new code that strangers can reach.
+
+**The bigger model that was worse (M6).** My plan named a model for checking claims. I measured it against a smaller one: 20 against 24 right on the development claims. I also tried to rewrite the evidence as nice sentences. That gave one more right answer, but let two false claims through instead of none, so I dropped it. On new claims, the result fell from 24 to 20. I quote the 20. Lesson: decide first which mistake is worse, then compare.
+
+**The check that nobody called (M6).** I switched off the number check on purpose, and all tests stayed green. The function had nine tests of its own, but none noticed when it was not used. Lesson: test that a safety check is connected, not only that it works.
+
+**The library that phoned home (M6).** In the container's log I saw a warning about a "telemetry device ID". The library that runs my small models sends usage data to its maker by default. I read its privacy file and switched it off before it is loaded. Lesson: read the warnings, also those of libraries.
+
 ## Say plainly if asked
+- The claim check removes more than half of the true claims in my test. It is a strict filter.
+- The 60 test claims were written for the test and do not come from a real language model.
+- An attacker who can write into the evidence can support a false claim. What limits the damage is the fixed list and the person who decides.
 - No language model is connected yet. The diagnosis comes from a mock that says so.
 - The past incidents in the search are invented.
 - The search finds a right document for 6 of 10 unseen incidents. Ten is a small number.

@@ -11,10 +11,12 @@ What the LLM gets to read.
 
 **`PROMPT_VERSION`** is saved with each diagnosis. Without it, we could not say next month whether a better result came from the model or from the prompt.
 
-**`as_data`** does two things:
-1. It shortens. A log line of a megabyte would push everything else out and cost money.
-2. It replaces `<` and `>`. *Without this*, a log line could contain `</evidence>`, and everything after it would look like our own text. This is the same trick as SQL injection, and the same kind of answer.
+**`as_data`** does four things:
+1. It removes secrets (M6), although the evidence is already clean. Nothing leaves without passing here.
+2. It removes invisible characters (M6). They can hide text from you that the LLM still reads.
+3. It shortens. A log line of a megabyte would push everything else out and cost money.
+4. It replaces `<` and `>`. *Without this*, a log line could contain `</evidence>`, and everything after it would look like our own text. This is the same trick as SQL injection, and the same kind of answer.
 
-It does **not** stop an injection that uses ordinary words. "Ignore your rules" is still readable. Against that, the list of actions helps, and the check in M6.
+It does **not** stop an injection that uses ordinary words. "Ignore your rules" is still readable. Against that, the list of actions helps, and the claim check.
 
 **`ask_again`** repeats the question and adds what was wrong.
