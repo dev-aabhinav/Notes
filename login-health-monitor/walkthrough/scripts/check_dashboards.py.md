@@ -15,3 +15,9 @@ On its first run it reported that the collector could not be read. The dashboard
 
 ## Added in M4
 **`--anomalies`** checks only the Anomalies dashboard. It needs history and a real finding, which only `anomaly_test.sh` prepares. A normal run says that it left this dashboard out.
+
+## Added in M8
+**`cause_one_refused_request`**: asks for a realm that does not exist, so Keycloak answers 404.
+- The 4xx panel needs at least one refused request. Before, the check hoped that a mobile user mistypes in time. On a Saturday nobody did, and the build failed although nothing was broken.
+- Why this request? It creates no login event, so the comparison of totals in `smoke_test.sh` is not disturbed.
+- Why not add the query to `MAY_BE_EMPTY`? Then a misspelled metric name in that panel would no longer be noticed.
