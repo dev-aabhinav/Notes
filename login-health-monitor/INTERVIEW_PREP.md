@@ -290,6 +290,8 @@ First the week of normal traffic. Then a holiday calendar, an outside watchdog, 
 
 **The number that looked too good (M7).** My fixed limits seemed to catch every small attack, although their limit was above the size of those attacks. I suspected a bug in my test and traced single cases. It was real: a second rule, the success rate, catches them when few normal people log in. Lesson: check good surprises as carefully as bad ones.
 
+**The build that failed on a Saturday (M8).** After a change to documents only, my end-to-end check failed: one panel had no data. I could have pressed "run again". Instead I read the log. The panel shows refused requests, and those happen only when a mobile user mistypes. My simulator has 60% less traffic at weekends, so in 90 seconds nobody did. The check now causes one refused request itself, one that creates no login event. Lesson: a test that sometimes fails has a reason, and a rerun hides it.
+
 ## Resume bullets
 Every number comes from a saved run in `bench/results/monitoring/`. Use three or four.
 
