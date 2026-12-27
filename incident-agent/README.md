@@ -69,4 +69,10 @@ Notes for https://github.com/dev-aabhinav/incident-agent.
    4. The new parts in `app/main.py.md`, `app/incidents.py.md` and `rag/index.py.md`
 
    Then ADR 0012 and 0030 in the project repo.
-12. `INTERVIEW_PREP.md`: grows every milestone.
+12. `milestones/M8-summary.md`, then the M8 walkthroughs:
+   1. **`eval/record.py.md`** (measuring), **`eval/diagnosis.py.md`** (the exam)
+   2. `eval/stopwatch.py.md`, `eval/dashboard.py.md`, `tests/test_evaluation.py.md`
+
+   Then ADR 0031 and `docs/EVALUATION.md` in the project repo.
+13. `milestones/M9-summary.md`: what is finished, what is open, the headline numbers.
+14. **`INTERVIEW_PREP.md`**: explanations for 30 seconds, 2 and 10 minutes, the demo script, 50 questions, resume bullets.

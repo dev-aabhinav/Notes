@@ -94,6 +94,15 @@
 - **Bot token:** the password of a chat bot.
 - **Multi-stage build:** building in one image and copying only the result into another.
 
+## Evaluation
+- **Ground truth:** the answer that is known to be right. Here: the fault that we caused.
+- **Baseline:** a simple method that yours has to beat.
+- **Ablation:** leaving a part out to see what it is worth.
+- **top-1 / top-3:** the first answer is right / one of the first three is.
+- **Median / p95:** the middle value / the value that 95 of 100 stay below.
+- **Blind grading:** judging without knowing whose answer it is.
+- **Contamination:** traces of one test in the next one.
+
 ## Monitoring
 - **Prometheus:** collects numbers (metrics) at regular intervals.
 - **Loki:** stores logs. It indexes only labels, not every word.
